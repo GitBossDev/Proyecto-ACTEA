@@ -1,5 +1,79 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+# Proyecto ACTEA - Backend API
+
+Panel de administración backend construido con **Laravel 12** y **Filament 3**.
+
+## 🚀 Inicio Rápido
+
+### Instalación
+
+```bash
+# Instalar dependencias
+composer install
+
+# Configurar entorno
+cp .env.example .env
+php artisan key:generate
+
+# Configurar base de datos en .env
+# Ejecutar migraciones
+php artisan migrate
+
+# Crear usuario admin
+php artisan make:filament-user
+
+# Iniciar servidor
+php artisan serve
+```
+
+**Panel Admin:** http://localhost:8000/admin
+
+## 📚 Documentación
+
+### 🗺️ **[Índice Completo de Documentación](INDICE_DOCUMENTACION.md)**
+
+### Documentación Principal
+- **[Próximos Pasos](PROXIMOS_PASOS.md)** - ⭐ Empieza aquí
+- **[Documentación Backend Completa](DocBackend.md)** - Referencia completa
+- **[Instalación de Filament](INSTALL_FILAMENT.md)** - Guía de instalación
+- **[Ejemplos Prácticos](EJEMPLOS_FILAMENT.md)** - Código listo para usar
+- **[Comandos de Referencia](COMANDOS_REFERENCIA.md)** - Todos los comandos
+- **[Estructura de Filament](ESTRUCTURA_FILAMENT.md)** - Arquitectura del proyecto
+- **[Resumen de Implementación](RESUMEN_IMPLEMENTACION.md)** - Estado del proyecto
+
+## 🛠️ Tecnologías
+
+- **Laravel 12** - Framework PHP
+- **Filament 3.3** - Panel de administración
+- **PHP 8.2+** - Lenguaje
+- **MySQL/PostgreSQL** - Base de datos
+
+## 📦 Scripts Disponibles
+
+```bash
+composer setup              # Instalación inicial completa
+composer dev               # Entorno de desarrollo con hot reload
+composer test              # Ejecutar tests
+composer deploy:test       # Despliegue de prueba
+composer setup:production  # Despliegue a producción
+composer deploy:rollback   # Rollback en caso de problemas
+```
+
+## 🔒 Seguridad
+
+Este es un proyecto **backend-only**. Asegúrate de:
+- No exponer archivos `.env`
+- Usar contraseñas seguras
+- Configurar CORS apropiadamente
+- Mantener dependencias actualizadas
+
+## 📝 Licencia
+
+MIT License
+
+---
+
 <p align="center">
 <a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
