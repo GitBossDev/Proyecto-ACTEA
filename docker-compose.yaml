@@ -1,6 +1,9 @@
 services:
   nginx:
-    image: nginx:latest
+    # --- CAMBIO IMPORTANTE: Usamos build en lugar de image directa ---
+    build:
+      context: .
+      dockerfile: ./docker/production/nginx/Dockerfile
     container_name: laravel-nginx
     restart: always
     expose:
@@ -19,7 +22,7 @@ services:
       - "traefik.enable=true"
 
       # 1. Definir el dominio (Host)
-      - "traefik.http.routers.mi-proyecto-rtr.rule=Host(`proyectoactea.com`)"
+      - "traefik.http.routers.mi-proyecto-rtr.rule=Host(`tudominio.com`)"
 
       # 2. Activar HTTPS (usa el resolver de Coolify, normalmente 'letsencrypt')
       - "traefik.http.routers.mi-proyecto-rtr.tls=true"
