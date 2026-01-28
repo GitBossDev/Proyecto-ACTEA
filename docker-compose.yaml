@@ -1,0 +1,49 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: laravel-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./public:/var/www/public:ro
+      - ./docker/production/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - php-fpm
+    networks:
+      - laravel
+
+  php-fpm:
+    build:
+      context: .
+      dockerfile: ./docker/common/php-fpm/Dockerfile
+      target: production
+    command: sh -c "php artisan migrate --force && php-fpm"
+    container_name: laravel-php-fpm
+    # <--- RECOMENDADO: Si falla la migración (porque MySQL no está listo), reinicia y reintenta
+    restart: always
+    volumes:
+      - ./:/var/www
+      - ./storage:/var/www/storage
+    env_file:
+      - .env
+    # --- IMPORTANTE: Asegura que MySQL arranque antes ---
+    depends_on:
+      - mysql
+    networks:
+      - laravel
+
+  mysql:
+    image: mysql:8.0
+    container_name: laravel-mysql
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./docker/mysql-data:/var/lib/mysql
+    networks:
+      - laravel
+
+networks:
+  laravel:
