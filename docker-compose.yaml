@@ -11,7 +11,7 @@ services:
       - "80"
     volumes:
       - ./public:/var/www/public:ro
-      - ./docker/production/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/production/nginx/nginx.conf:/etc/nginx/nginx.conf
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - php-fpm
