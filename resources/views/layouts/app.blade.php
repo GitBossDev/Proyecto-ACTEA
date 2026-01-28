@@ -23,8 +23,29 @@ Aquí definimos los estilos base del body:
     del proyecto
  -->
 
-<body class="bg-blanco-roto text-negro-actea flex flex-col min-h-screen font-cuerpo">
+<body class="bg-blanco-fondo text-negro-profundo font-cuerpo flex flex-col min-h-screen">    <!-- 
+El x-header no es una etiqueta html que se lea en el navegador
+solamente es una directiva de laravel Blade.
+Laravel borra este texto y pega el contenido de 
+header.blade.app
+-->
+    <x-header />
 
+    <!-- 
+@yiel('content') es una directiva de blade
+sirve para tener el hueco vacio en el layout principal
+Le decimos que ahi hay contenido en la pagina, pero no 
+lo definimos
+-->
+    <main id="main-content" class="flex-grow">
+        @yield('content')
+    </main>
+
+<footer class="bg-verde-bosque text-blanco-nieve py-8">
+            <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2026 Proyecto ACTEA - IES Augusto Linares</p>
+        </div>
+    </footer>
 </body>
 
 </html>

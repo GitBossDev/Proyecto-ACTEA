@@ -28,11 +28,16 @@
 module.exports = {
     // Ahora vigilamos las vistas de Laravel
     content: [
-        "../resources/views/**/*.blade.php",
-        "../public/js/**/*.js",
+        "./resources/views/**/*.blade.php",
+        "./public/js/**/*.js",
     ],
     theme: {
         extend: {
+            // Ponemos un beakpoint personalizado para tablets
+            screens: {
+                'lg': '992px', // Forzamos el salto en 992px
+            },
+
             colors: {
                 'verde-bosque': '#004441',
                 'verde-cerceta': '#008071',
