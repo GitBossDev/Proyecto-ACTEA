@@ -24,27 +24,26 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Establecer directorio de trabajo
 WORKDIR /var/www
 
-# --- Stage 2: Production (Código y Optimizaciones) ---
+# --- Stage 2: Production ---
 FROM base as production
 
-# Copiar el código del proyecto al contenedor
-# Nota: Aunque el docker-compose usa volúmenes, esto es vital para despliegues reales sin volúmenes.
+# 1. Copiar el código
 COPY . /var/www
 
-# Ajustar permisos (Usuario www-data por defecto en Nginx/PHP)
+# 2. Copiar y preparar el ENTRYPOINT (Hacer esto COMO ROOT)
+# Pon esto ANTES de cambiar de usuario y ajustar permisos
+COPY docker/common/php-fpm/docker-entrypoint.sh /usr/local/bin/docker-entrypoint
+RUN chmod +x /usr/local/bin/docker-entrypoint
+
+# 3. Ajustar permisos de carpetas
 RUN chown -R www-data:www-data /var/www \
     && chmod -R 755 /var/www/storage
 
-# Cambiar al usuario www-data
+# 4. AHORA SÍ, cambiar al usuario www-data
 USER www-data
 
-# Instalar dependencias de PHP optimizadas para producción
-# (Asume que tienes un composer.lock)
+# 5. Instalar dependencias
 RUN composer install --no-dev --optimize-autoloader
-
-# Copiar el entrypoint
-COPY docker/common/php-fpm/docker-entrypoint.sh /usr/local/bin/docker-entrypoint
-RUN chmod +x /usr/local/bin/docker-entrypoint
 
 # Definir el entrypoint
 ENTRYPOINT ["docker-entrypoint"]
