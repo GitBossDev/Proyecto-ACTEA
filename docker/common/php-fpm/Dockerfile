@@ -1,5 +1,5 @@
 # --- Stage 1: Base (Dependencias) ---
-FROM php:8.2-fpm-alpine as base
+FROM php:8.2-fpm as base
 
 # Instalar dependencias del sistema necesarias para Laravel
 RUN apt-get update && apt-get install -y \
