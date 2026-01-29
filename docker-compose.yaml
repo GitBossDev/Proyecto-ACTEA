@@ -23,6 +23,7 @@ services:
       - "traefik.http.services.mi-proyecto-svc.loadbalancer.server.port=80"
 
   php-fpm:
+    working_dir: /var/www
     build:
       context: .
       dockerfile: ./docker/common/php-fpm/Dockerfile
