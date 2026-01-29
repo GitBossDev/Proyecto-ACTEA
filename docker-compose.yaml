@@ -10,17 +10,18 @@ services:
     volumes:
       - ./public:/var/www/public
       - ./docker/production/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
-      - /etc/letsencrypt:/etc/letsencrypt:ro
+      #- /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - php-fpm
     networks:
       - laravel
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.mi-proyecto-rtr.rule=Host(`proyectoactea.com`)"
-      - "traefik.http.routers.mi-proyecto-rtr.tls=true"
-      - "traefik.http.routers.mi-proyecto-rtr.tls.certresolver=letsencrypt"
-      - "traefik.http.services.mi-proyecto-svc.loadbalancer.server.port=80"
+      - coolify
+    #labels:
+    #  - "traefik.enable=true"
+    #  - "traefik.http.routers.mi-proyecto-rtr.rule=Host(`proyectoactea.com`)"
+    #  - "traefik.http.routers.mi-proyecto-rtr.tls=true"
+    #  - "traefik.http.routers.mi-proyecto-rtr.tls.certresolver=letsencrypt"
+    #  - "traefik.http.services.mi-proyecto-svc.loadbalancer.server.port=80"
 
   php-fpm:
     working_dir: /var/www
