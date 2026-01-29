@@ -40,7 +40,7 @@ RUN chown -R www-data:www-data /var/www \
     && chmod -R 755 /var/www
 
 # 4. AHORA SÍ, cambiar al usuario www-data
-USER www-data
+#USER www-data
 
 # 5. Instalar dependencias
 RUN composer install --no-dev --optimize-autoloader
