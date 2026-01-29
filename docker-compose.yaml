@@ -29,7 +29,7 @@ services:
       target: production
     # Se añade un pequeño delay para dar tiempo a MySQL a inicializar sus sockets
     #command: sh -c "sleep 10 && php artisan migrate --force && php-fpm"
-    command: sh -c "sleep 5 && php artisan migrate --force && php-fpm"
+    #command: sh -c "sleep 5 && php artisan migrate --force && php-fpm"
     container_name: laravel-php-fpm
     restart: always
     volumes:
