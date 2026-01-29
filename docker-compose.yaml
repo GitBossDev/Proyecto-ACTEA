@@ -37,7 +37,7 @@ services:
       - ./storage:/var/www/storage:rw
       #- ./artisan:/var/www/artisan:ro
       #- ./bootstrap/cache:/var/www/bootstrap/cache:rw
-    #  - ./:/var/www
+      - ./:/var/www
     env_file:
       - .env
     depends_on:
