@@ -37,7 +37,7 @@ RUN chmod +x /usr/local/bin/docker-entrypoint
 
 # 3. Ajustar permisos de carpetas
 RUN chown -R www-data:www-data /var/www \
-    && chmod -R 755 /var/www/storage
+    && chmod -R 755 /var/www
 
 # 4. AHORA SÍ, cambiar al usuario www-data
 USER www-data
