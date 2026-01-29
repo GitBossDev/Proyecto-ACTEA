@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alto Campoo Todo El Año</title>
+<!-- Icono de la página -->
+    <link rel="icon" type="image/x-icon" href="{{ asset('assets/favicon/favicon-96x96.png') }}">
     <!-- Esto sirve para importar el css y el javaScript con vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -23,7 +25,8 @@ Aquí definimos los estilos base del body:
     del proyecto
  -->
 
-<body class="bg-blanco-fondo text-negro-profundo font-cuerpo flex flex-col min-h-screen">    <!-- 
+<body class="bg-blanco-fondo text-negro-profundo font-cuerpo flex flex-col min-h-screen">    
+<!-- 
 El x-header no es una etiqueta html que se lea en el navegador
 solamente es una directiva de laravel Blade.
 Laravel borra este texto y pega el contenido de 
@@ -41,11 +44,13 @@ lo definimos
         @yield('content')
     </main>
 
-<footer class="bg-verde-bosque text-blanco-nieve py-8">
-            <div class="container mx-auto px-4 text-center">
-            <p>&copy; 2026 Proyecto ACTEA - IES Augusto Linares</p>
-        </div>
-    </footer>
+<!-- 
+El x-footer no es una etiqueta html que se lea en el navegador
+solamente es una directiva de laravel Blade.
+Laravel borra este texto y pega el contenido de 
+footer.blade.app
+-->
+    <x-footer />
 </body>
 
 </html>
