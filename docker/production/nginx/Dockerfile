@@ -10,4 +10,4 @@ COPY ./docker/production/nginx/nginx.conf /etc/nginx/nginx.conf
 
 # 2. IMPORTANTE: Copiamos el código de la carpeta public al contenedor de Nginx
 # Esto asegura que Nginx pueda servir los archivos estáticos directamente.
-COPY ./public /var/www/public
+COPY ./public /var/www/html
