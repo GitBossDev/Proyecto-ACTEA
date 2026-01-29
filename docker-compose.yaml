@@ -1,13 +1,11 @@
 services:
   nginx:
-    # --- CAMBIO IMPORTANTE: Usamos build en lugar de image directa ---
     build:
       context: .
       dockerfile: ./docker/production/nginx/Dockerfile
     container_name: laravel-nginx
     restart: always
     expose:
-      # Dile a Coolify que este contenedor escucha internamente en el 80, HTTPS 443 va aparte
       - "80"
     volumes:
       - ./public:/var/www/public:ro
@@ -17,18 +15,11 @@ services:
       - php-fpm
     networks:
       - laravel
-    # --- AQUÍ ESTÁ LA MAGIA PARA COOLIFY / TRAEFIK ---
     labels:
       - "traefik.enable=true"
-
-      # 1. Definir el dominio (Host)
       - "traefik.http.routers.mi-proyecto-rtr.rule=Host(`tudominio.com`)"
-
-      # 2. Activar HTTPS (usa el resolver de Coolify, normalmente 'letsencrypt')
       - "traefik.http.routers.mi-proyecto-rtr.tls=true"
       - "traefik.http.routers.mi-proyecto-rtr.tls.certresolver=letsencrypt"
-
-      # 3. Decirle a qué puerto interno mandar el tráfico (el 80 de nginx)
       - "traefik.http.services.mi-proyecto-svc.loadbalancer.server.port=80"
 
   php-fpm:
@@ -36,20 +27,21 @@ services:
       context: .
       dockerfile: ./docker/common/php-fpm/Dockerfile
       target: production
-    command: sh -c "php artisan migrate --force && php-fpm"
+    # Se añade un pequeño delay para dar tiempo a MySQL a inicializar sus sockets
+    command: sh -c "sleep 10 && php artisan migrate --force && php-fpm"
     container_name: laravel-php-fpm
-    # <--- RECOMENDADO: Si falla la migración (porque MySQL no está listo), reinicia y reintenta
     restart: always
     volumes:
       - ./:/var/www
       - ./storage:/var/www/storage
     env_file:
       - .env
-    # --- IMPORTANTE: Asegura que MySQL arranque antes ---
     depends_on:
       - mysql
     networks:
-      - laravel
+      laravel:
+        aliases:
+          - php-fpm
 
   mysql:
     image: mysql:8.0
@@ -64,5 +56,4 @@ services:
 
 networks:
   laravel:
-    aliases:
-      - php-fpm
+    driver: bridge
