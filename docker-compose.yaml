@@ -34,7 +34,11 @@ services:
     container_name: laravel-php-fpm
     restart: always
     volumes:
-      - ./:/var/www
+      - ./storage:/var/www/storage:rw
+      - ./artisan:/var/www/artisan:ro
+      #- ./bootstrap/cache:/var/www/bootstrap/cache:rw
+      - .env:/var/www/.env:ro
+    #  - ./:/var/www
     env_file:
       - .env
     depends_on:
