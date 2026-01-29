@@ -34,9 +34,19 @@ module.exports = {
     theme: {
         extend: {
             // Ponemos un beakpoint personalizado para tablets
-            screens: {
-                'lg': '992px', // Forzamos el salto en 992px
-            },
+            // screens: {
+            //     'tablet': '768px',
+            // },
+            // Los tamaños por defecto de Tailwind
+            // Para que los tengas de referencia, no necesitas escribir esto en el config, ya existen:
+
+            // sm: 640px (Móviles grandes)
+
+            // md: 768px (Tablets 📱)
+
+            // lg: 1024px (Laptops/PCs)
+
+            // xl: 1280px (Monitores grandes)
 
             colors: {
                 'verde-bosque': '#004441',
