@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+cd /var/www # Asegura que estamos donde está el archivo artisan
+
+
 # 1. Generar Key si no existe (Solo si APP_KEY está vacío en el .env o variables)
 # Nota: Esto modificará el .env dentro del contenedor efímero.
 if [ -z "$APP_KEY" ]; then
