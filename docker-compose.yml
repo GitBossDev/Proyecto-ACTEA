@@ -1,0 +1,42 @@
+# Docker Compose para servicios adicionales del proyecto ACTEA
+# Incluye LibreTranslate para traducción automática
+
+version: '3.8'
+
+services:
+  # Servicio de traducción LibreTranslate
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    container_name: actea_libretranslate
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      # Host y puerto del servicio
+      LT_HOST: "0.0.0.0"
+      LT_PORT: "5000"
+      
+      # Solo cargar modelos español-inglés (optimización)
+      LT_LOAD_ONLY: "es,en"
+      
+      # Deshabilitar límite de caracteres
+      LT_CHAR_LIMIT: "10000"
+      
+      # Opcional: Habilitar modo API solamente (sin interfaz web)
+      # LT_API_KEYS: "true"
+      
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Volumen persistente para modelos descargados (opcional)
+    # volumes:
+    #   - libretranslate_data:/home/libretranslate/.local
+
+# Volúmenes (descomentar si se usa persistencia)
+# volumes:
+#   libretranslate_data:
+#     driver: local
