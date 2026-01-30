@@ -8,7 +8,15 @@
 <!-- Icono de la página -->
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/favicon/favicon-96x96.png') }}">
     <!-- Esto sirve para importar el css y el javaScript con vite -->
+     <!-- IMPORTANTE TENERLO ANTES DE LEAFLET -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <!-- Leaflet, hoja de estilos -->
+    <link rel="stylesheet" href="{{ asset('assets/vendor/leaflet/dist/leaflet.css') }}" />
+    <!-- Leaflet, javaScript -->
+    <script src="{{ asset('assets/vendor/leaflet/dist/leaflet.js') }}"></script>
+    <!-- Leaflet, gpx.js -->
+    <script src="{{ asset('assets/vendor/leaflet/gpx.js') }}"></script>
 </head>
 
 <!-- 
