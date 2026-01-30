@@ -179,6 +179,9 @@ php artisan route:list
 # Ver rutas de Filament
 php artisan route:list --path=admin
 
+# Ver rutas de API
+php artisan route:list --path=api
+
 # Ver configuración
 php artisan config:show filament
 
