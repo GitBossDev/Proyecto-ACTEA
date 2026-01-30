@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class News extends Model
@@ -21,10 +23,6 @@ class News extends Model
         'content',
         'title_en',
         'content_en',
-        'main_image',
-        'main_image_filename',
-        'pdf_file',
-        'pdf_filename',
         'published_at',
         'status',
         'user_id',
@@ -37,7 +35,7 @@ class News extends Model
     /**
      * Atributos que deben ser agregados a las representaciones del modelo
      */
-    protected $appends = ['main_image_preview_url'];
+    protected $appends = ['main_image_url', 'main_image_preview_url'];
 
     /**
      * Generar slug automáticamente al crear o actualizar
@@ -47,9 +45,8 @@ class News extends Model
         parent::boot();
 
         static::creating(function ($news) {
-            if (empty($news->slug)) {
-                $news->slug = static::generateUniqueSlug($news->title);
-            }
+            // Siempre generar slug único, incluso si ya tiene uno
+            $news->slug = static::generateUniqueSlug($news->title);
             
             // Asignar usuario autenticado automáticamente
             if (empty($news->user_id) && auth()->check()) {
@@ -81,22 +78,21 @@ class News extends Model
         $counter = 1;
 
         // Verificar si el slug existe, excluyendo el registro actual si es una actualización
-        $query = static::where('slug', $slug);
-        
-        if ($ignoreId) {
-            $query->where('id', '!=', $ignoreId);
-        }
-
-        // Si existe, agregar número incremental hasta encontrar uno único
-        while ($query->exists()) {
-            $counter++;
-            $slug = $originalSlug . '-' . $counter;
-            
+        while (true) {
             $query = static::where('slug', $slug);
             
             if ($ignoreId) {
                 $query->where('id', '!=', $ignoreId);
             }
+            
+            // Si no existe, usar este slug
+            if (!$query->exists()) {
+                break;
+            }
+            
+            // Si existe, incrementar contador
+            $counter++;
+            $slug = $originalSlug . '-' . $counter;
         }
 
         return $slug;
@@ -118,6 +114,36 @@ class News extends Model
         return $this->belongsToMany(Resource::class, 'news_resource')
             ->withPivot('type')
             ->withTimestamps();
+    }
+
+    /**
+     * Obtener imagen principal
+     */
+    public function mainImage(): ?Resource
+    {
+        return $this->resources()->wherePivot('type', 'main')->first();
+    }
+
+    /**
+     * Obtener imágenes de galería
+     */
+    public function galleryImages(): Collection
+    {
+        return $this->resources()
+            ->wherePivot('type', 'gallery')
+            ->where('type', 'image')
+            ->get();
+    }
+
+    /**
+     * Obtener archivos PDF
+     */
+    public function pdfs(): Collection
+    {
+        return $this->resources()
+            ->wherePivot('type', 'pdf')
+            ->where('type', 'document')
+            ->get();
     }
 
     /**
@@ -170,38 +196,21 @@ class News extends Model
     /**
      * Obtener URL completa de la imagen principal desde MinIO
      */
-    public function getMainImageUrlAttribute(): ?string
+    protected function mainImageUrl(): Attribute
     {
-        if (!$this->main_image) {
-            return null;
-        }
-
-        $bucket = config('filesystems.disks.minio.bucket');
-        $endpoint = config('filesystems.disks.minio.endpoint');
-        
-        return "{$endpoint}/{$bucket}/{$this->main_image}";
+        return Attribute::make(
+            get: fn () => $this->mainImage()?->url
+        );
     }
 
     /**
      * Obtener URL completa de la imagen preview desde MinIO
-     * 
-     * Genera automáticamente el path del preview reemplazando la extensión
-     * por _preview + extensión
      */
-    public function getMainImagePreviewUrlAttribute(): ?string
+    protected function mainImagePreviewUrl(): Attribute
     {
-        if (!$this->main_image) {
-            return null;
-        }
-
-        // Generar path del preview: imagen.jpg -> imagen_preview.jpg
-        $pathInfo = pathinfo($this->main_image);
-        $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
-        
-        $bucket = config('filesystems.disks.minio.bucket');
-        $endpoint = config('filesystems.disks.minio.endpoint');
-        
-        return "{$endpoint}/{$bucket}/{$previewPath}";
+        return Attribute::make(
+            get: fn () => $this->mainImage()?->preview_url
+        );
     }
 
     /**
@@ -209,11 +218,8 @@ class News extends Model
      */
     public function getPdfUrlAttribute(): ?string
     {
-        if (!$this->pdf_file) {
-            return null;
-        }
-
-        return \Storage::disk('minio')->url($this->pdf_file);
+        $pdf = $this->pdfs()->first();
+        return $pdf?->url;
     }
 
     /**

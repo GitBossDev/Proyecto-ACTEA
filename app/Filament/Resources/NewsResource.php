@@ -6,6 +6,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\NewsResource\Pages;
 use App\Models\News;
+use App\Models\Resource as ResourceModel;
 use App\Services\ImageService;
 use App\Services\PdfService;
 use App\Services\TranslationService;
@@ -78,7 +79,7 @@ class NewsResource extends Resource
                 Forms\Components\Section::make('Archivos Adjuntos')
                     ->description('Imagen principal y documento PDF opcional')
                     ->schema([
-                        Forms\Components\FileUpload::make('main_image')
+                        Forms\Components\FileUpload::make('main_image_temp')
                             ->label('Imagen Principal')
                             ->image()
                             ->imageEditor()
@@ -87,38 +88,49 @@ class NewsResource extends Resource
                                 '4:3',
                                 '1:1',
                             ])
-                            ->required()
+                            ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxSize(5120) // 5MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
-                            ->disk('minio')
-                            ->directory('news/images')
-                            ->visibility('public')
-                            ->saveUploadedFileUsing(function ($file) {
-                                $imageService = app(ImageService::class);
-                                $result = $imageService->processAndStore($file, 'news/images');
-                                
-                                return $result['path'];
-                            })
-                            ->deleteUploadedFileUsing(function ($file) {
-                                $imageService = app(ImageService::class);
-                                
-                                // Eliminar imagen optimizada
-                                $imageService->delete($file);
-                                
-                                // Generar y eliminar preview
-                                $pathInfo = pathinfo($file);
-                                $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
-                                $imageService->delete($previewPath);
-                            })
+                            ->disk('local')
+                            ->directory('temp')
                             ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
-                            ->live()
+                            ->afterStateUpdated(function ($state, Forms\Set $set, ?News $record) {
+                                if (!$state) return;
+                                
+                                $imageService = app(ImageService::class);
+                                $resource = $imageService->processAndStore($state, 'news/images');
+                                
+                                // Si el registro existe, vincular inmediatamente
+                                if ($record && $record->exists) {
+                                    // Eliminar imagen principal anterior
+                                    $oldMainImage = $record->mainImage();
+                                    if ($oldMainImage) {
+                                        $imageService->delete($oldMainImage->path, $oldMainImage);
+                                        $record->resources()->detach($oldMainImage->id);
+                                    }
+                                    
+                                    // Vincular nueva imagen
+                                    $record->resources()->attach($resource->id, ['type' => 'main']);
+                                }
+                                
+                                // Guardar resource_id temporalmente para el hook de creación
+                                $set('_main_image_resource_id', $resource->id);
+                            })
+                            ->dehydrated(false)
                             ->columnSpanFull(),
 
-                        Forms\Components\TextInput::make('main_image_filename')
-                            ->label('Nombre de la Imagen')
-                            ->maxLength(255)
-                            ->helperText('Nombre descriptivo para la imagen (ej: "Evento Verano 2026")')
-                            ->visible(fn (Forms\Get $get): bool => filled($get('main_image')))
+                        Forms\Components\TextInput::make('main_image_description')
+                            ->label('Descripción de la Imagen')
+                            ->maxLength(500)
+                            ->helperText('Texto alternativo o descripción de la imagen para SEO y accesibilidad')
+                            ->afterStateUpdated(function ($state, Forms\Get $get) {
+                                $resourceId = $get('_main_image_resource_id');
+                                if ($resourceId && $state) {
+                                    ResourceModel::find($resourceId)?->update(['description' => $state]);
+                                }
+                            })
+                            ->live(onBlur: true)
+                            ->visible(fn (Forms\Get $get): bool => filled($get('_main_image_resource_id')))
                             ->columnSpanFull(),
 
                         Forms\Components\FileUpload::make('pdf_file')
@@ -268,10 +280,12 @@ class NewsResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('main_image_preview_url')
+                Tables\Columns\ImageColumn::make('main_image_preview')
                     ->label('Imagen')
+                    ->getStateUsing(fn (News $record) => $record->mainImage()?->preview_url)
                     ->circular()
                     ->size(60),
+                    
 
                 Tables\Columns\TextColumn::make('title')
                     ->label('Título')

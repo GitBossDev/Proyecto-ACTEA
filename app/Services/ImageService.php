@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Resource;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -27,12 +28,14 @@ class ImageService
      * - Redimensionar para web (max 1920x1080)
      * - Generar versión preview (500px ancho)
      * - Optimizar calidad
+     * - Crear registro en la tabla resources
      * 
      * @param UploadedFile $file Archivo de imagen subido
      * @param string $folder Carpeta donde guardar (dentro de MinIO bucket)
-     * @return array ['path' => ruta_completa, 'preview_path' => ruta_preview]
+     * @param int|null $userId ID del usuario que sube la imagen
+     * @return Resource Registro del recurso creado
      */
-    public function processAndStore(UploadedFile $file, string $folder = 'news/images'): array
+    public function processAndStore(UploadedFile $file, string $folder = 'news/images', ?int $userId = null): Resource
     {
         // Generar nombre anónimo único usando ULID
         $baseFilename = Str::ulid()->toBase32();
@@ -60,25 +63,47 @@ class ImageService
         $previewPath = "{$folder}/{$previewFilename}";
         Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
         
-        return [
+        // Crear registro en la tabla resources
+        $resource = Resource::create([
+            'type' => 'image',
             'path' => $path,
-            'preview_path' => $previewPath,
-        ];
+            'filename' => $file->getClientOriginalName(),
+            'mime_type' => 'image/jpeg', // Siempre JPG después del procesamiento
+            'size' => strlen((string) $encodedOptimized),
+            'user_id' => $userId ?? auth()->id(),
+        ]);
+        
+        return $resource;
     }
 
     /**
-     * Eliminar imagen del storage
+     * Eliminar imagen del storage y su preview
+     * También elimina el registro del recurso si se proporciona
      * 
      * @param string|null $path Ruta del archivo a eliminar
+     * @param Resource|null $resource Recurso a eliminar de la BD
      * @return bool
      */
-    public function delete(?string $path): bool
+    public function delete(?string $path, ?Resource $resource = null): bool
     {
         if (!$path) {
             return false;
         }
 
-        return Storage::disk('minio')->delete($path);
+        // Eliminar archivo optimizado
+        $deleted = Storage::disk('minio')->delete($path);
+        
+        // Eliminar archivo preview
+        $pathInfo = pathinfo($path);
+        $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
+        Storage::disk('minio')->delete($previewPath);
+        
+        // Eliminar registro de la BD si se proporciona
+        if ($resource) {
+            $resource->delete();
+        }
+
+        return $deleted;
     }
 
     /**

@@ -90,4 +90,16 @@ class CreateNews extends CreateRecord
 
         return $data;
     }
+
+    /**
+     * Después de crear, vincular la imagen principal con la noticia
+     */
+    protected function afterCreate(): void
+    {
+        $resourceId = $this->data['_main_image_resource_id'] ?? null;
+        
+        if ($resourceId && $this->record) {
+            $this->record->resources()->attach($resourceId, ['type' => 'main']);
+        }
+    }
 }

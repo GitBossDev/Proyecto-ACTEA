@@ -170,12 +170,6 @@ class UserResource extends Resource
                 Tables\Actions\DeleteAction::make()
                     ->requiresConfirmation(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()
-                        ->requiresConfirmation(),
-                ]),
-            ])
             ->defaultSort('created_at', 'desc');
     }
 
