@@ -28,13 +28,13 @@ class ImageService
      * - Optimizar calidad
      * 
      * @param UploadedFile $file Archivo de imagen subido
-     * @param string $folder Carpeta donde guardar (dentro de storage/app/public)
-     * @return string Ruta del archivo guardado (relativa a storage/app/public)
+     * @param string $folder Carpeta donde guardar (dentro de MinIO bucket)
+     * @return string Ruta del archivo guardado (relativa al bucket)
      */
     public function processAndStore(UploadedFile $file, string $folder = 'news/images'): string
     {
-        // Generar nombre anónimo único
-        $filename = $this->generateAnonymousFilename() . '.jpg';
+        // Generar nombre anónimo único usando ULID
+        $filename = Str::ulid()->toBase32() . '.jpg';
         
         // Leer la imagen original
         $image = $this->imageManager->read($file->getPathname());
@@ -46,9 +46,9 @@ class ImageService
         // Convertir a JPG con calidad 85% (balance entre calidad y tamaño)
         $encodedImage = $image->toJpeg(quality: 85);
         
-        // Guardar en storage/app/public/{$folder}/{$filename}
+        // Guardar en MinIO: {$folder}/{$filename}
         $path = "{$folder}/{$filename}";
-        Storage::disk('public')->put($path, (string) $encodedImage);
+        Storage::disk('minio')->put($path, (string) $encodedImage, 'public');
         
         return $path;
     }
@@ -65,18 +65,22 @@ class ImageService
             return false;
         }
 
-        return Storage::disk('public')->delete($path);
+        return Storage::disk('minio')->delete($path);
     }
 
     /**
-     * Generar nombre de archivo anónimo único
-     * Formato: {timestamp}_{random_string}
+     * Obtener URL pública de la imagen
      * 
-     * @return string
+     * @param string|null $path Ruta del archivo en MinIO
+     * @return string|null URL completa del archivo
      */
-    protected function generateAnonymousFilename(): string
+    public function getUrl(?string $path): ?string
     {
-        return time() . '_' . Str::random(16);
+        if (!$path) {
+            return null;
+        }
+
+        return Storage::disk('minio')->url($path);
     }
 
     /**

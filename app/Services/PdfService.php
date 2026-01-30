@@ -14,16 +14,19 @@ class PdfService
      * Guardar PDF con nombre anonimizado
      * 
      * @param UploadedFile $file Archivo PDF subido
-     * @param string $folder Carpeta donde guardar
+     * @param string $folder Carpeta donde guardar en MinIO
      * @return array ['path' => ruta_archivo, 'original_name' => nombre_original]
      */
     public function store(UploadedFile $file, string $folder = 'news/pdfs'): array
     {
-        // Generar nombre anónimo único
-        $filename = $this->generateAnonymousFilename() . '.pdf';
+        // Generar nombre anónimo único usando ULID
+        $filename = Str::ulid()->toBase32() . '.pdf';
         
-        // Guardar archivo
-        $path = $file->storeAs($folder, $filename, 'public');
+        // Construir ruta completa
+        $path = "{$folder}/{$filename}";
+        
+        // Guardar archivo en MinIO
+        Storage::disk('minio')->put($path, $file->get(), 'public');
         
         return [
             'path' => $path,
@@ -43,17 +46,22 @@ class PdfService
             return false;
         }
 
-        return Storage::disk('public')->delete($path);
+        return Storage::disk('minio')->delete($path);
     }
 
     /**
-     * Generar nombre de archivo anónimo único
+     * Obtener URL pública del PDF
      * 
-     * @return string
+     * @param string|null $path Ruta del archivo en MinIO
+     * @return string|null URL completa del archivo
      */
-    protected function generateAnonymousFilename(): string
+    public function getUrl(?string $path): ?string
     {
-        return time() . '_' . Str::random(16);
+        if (!$path) {
+            return null;
+        }
+
+        return Storage::disk('minio')->url($path);
     }
 
     /**

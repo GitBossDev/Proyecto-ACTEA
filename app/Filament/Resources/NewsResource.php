@@ -90,16 +90,20 @@ class NewsResource extends Resource
                             ->required()
                             ->maxSize(5120) // 5MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
+                            ->disk('minio')
                             ->directory('news/images')
-                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB.')
+                            ->visibility('public')
+                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Almacenado en MinIO.')
                             ->columnSpanFull(),
 
                         Forms\Components\FileUpload::make('pdf_file')
                             ->label('Documento PDF (Opcional)')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240) // 10MB
+                            ->disk('minio')
                             ->directory('news/pdfs')
-                            ->helperText('Formato: PDF. Máximo 10MB.')
+                            ->visibility('public')
+                            ->helperText('Formato: PDF. Máximo 10MB. Almacenado en MinIO.')
                             ->live()
                             ->columnSpan(1),
 

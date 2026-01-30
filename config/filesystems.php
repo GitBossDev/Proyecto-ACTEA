@@ -60,6 +60,20 @@ return [
             'report' => false,
         ],
 
+        // MinIO - Almacenamiento local S3-compatible
+        'minio' => [
+            'driver' => 's3',
+            'key' => env('MINIO_ACCESS_KEY', 'actea_admin'),
+            'secret' => env('MINIO_SECRET_KEY', 'ActeaSecure2026!'),
+            'region' => env('MINIO_REGION', 'us-east-1'),
+            'bucket' => env('MINIO_BUCKET', 'actea'),
+            'url' => env('MINIO_URL', 'http://localhost:9000'),
+            'endpoint' => env('MINIO_ENDPOINT', 'http://localhost:9000'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

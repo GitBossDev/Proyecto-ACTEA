@@ -42,7 +42,7 @@ class News extends Model
 
         static::creating(function ($news) {
             if (empty($news->slug)) {
-                $news->slug = Str::slug($news->title);
+                $news->slug = static::generateUniqueSlug($news->title);
             }
             
             // Asignar usuario autenticado automáticamente
@@ -54,9 +54,46 @@ class News extends Model
         static::updating(function ($news) {
             // Regenerar slug si el título cambia
             if ($news->isDirty('title')) {
-                $news->slug = Str::slug($news->title);
+                $news->slug = static::generateUniqueSlug($news->title, $news->id);
             }
         });
+    }
+
+    /**
+     * Genera un slug único para la noticia
+     * 
+     * Si el slug ya existe, agrega un número incremental al final
+     * 
+     * @param string $title Título de la noticia
+     * @param int|null $ignoreId ID del registro a ignorar (para actualizaciones)
+     * @return string Slug único
+     */
+    protected static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $slug = Str::slug($title);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        // Verificar si el slug existe, excluyendo el registro actual si es una actualización
+        $query = static::where('slug', $slug);
+        
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        // Si existe, agregar número incremental hasta encontrar uno único
+        while ($query->exists()) {
+            $counter++;
+            $slug = $originalSlug . '-' . $counter;
+            
+            $query = static::where('slug', $slug);
+            
+            if ($ignoreId) {
+                $query->where('id', '!=', $ignoreId);
+            }
+        }
+
+        return $slug;
     }
 
     /**
@@ -125,19 +162,27 @@ class News extends Model
     // Métodos auxiliares
 
     /**
-     * Obtener URL completa de la imagen principal
+     * Obtener URL completa de la imagen principal desde MinIO
      */
     public function getMainImageUrlAttribute(): ?string
     {
-        return $this->main_image ? asset('storage/' . $this->main_image) : null;
+        if (!$this->main_image) {
+            return null;
+        }
+
+        return \Storage::disk('minio')->url($this->main_image);
     }
 
     /**
-     * Obtener URL completa del PDF
+     * Obtener URL completa del PDF desde MinIO
      */
     public function getPdfUrlAttribute(): ?string
     {
-        return $this->pdf_file ? asset('storage/' . $this->pdf_file) : null;
+        if (!$this->pdf_file) {
+            return null;
+        }
+
+        return \Storage::disk('minio')->url($this->pdf_file);
     }
 
     /**
