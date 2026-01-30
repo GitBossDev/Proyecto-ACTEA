@@ -22,6 +22,8 @@ class News extends Model
         'title_en',
         'content_en',
         'main_image',
+        'main_image_preview',
+        'main_image_filename',
         'pdf_file',
         'pdf_filename',
         'published_at',
@@ -171,6 +173,23 @@ class News extends Model
         }
 
         return \Storage::disk('minio')->url($this->main_image);
+    }
+
+    /**
+     * Obtener URL completa de la imagen preview desde MinIO
+     * 
+     * La imagen preview tiene el mismo nombre base pero con sufijo _preview
+     */
+    public function getMainImagePreviewUrlAttribute(): ?string
+    {
+        if (!$this->main_image) {
+            return null;
+        }
+
+        // Reemplazar .jpg por _preview.jpg
+        $previewPath = str_replace('.jpg', '_preview.jpg', $this->main_image);
+        
+        return \Storage::disk('minio')->url($previewPath);
     }
 
     /**

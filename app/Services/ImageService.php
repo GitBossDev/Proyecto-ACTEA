@@ -25,32 +25,45 @@ class ImageService
      * - Anonimizar nombre del archivo
      * - Convertir a JPG
      * - Redimensionar para web (max 1920x1080)
+     * - Generar versión preview (500px ancho)
      * - Optimizar calidad
      * 
      * @param UploadedFile $file Archivo de imagen subido
      * @param string $folder Carpeta donde guardar (dentro de MinIO bucket)
-     * @return string Ruta del archivo guardado (relativa al bucket)
+     * @return array ['path' => ruta_completa, 'preview_path' => ruta_preview]
      */
-    public function processAndStore(UploadedFile $file, string $folder = 'news/images'): string
+    public function processAndStore(UploadedFile $file, string $folder = 'news/images'): array
     {
         // Generar nombre anónimo único usando ULID
-        $filename = Str::ulid()->toBase32() . '.jpg';
+        $baseFilename = Str::ulid()->toBase32();
+        $filename = $baseFilename . '.jpg';
+        $previewFilename = $baseFilename . '_preview.jpg';
         
         // Leer la imagen original
         $image = $this->imageManager->read($file->getPathname());
         
-        // Redimensionar manteniendo proporción (max 1920x1080 para web)
-        // Si la imagen es más pequeña, no la agranda
-        $image->scale(width: 1920, height: 1080);
+        // Imagen optimizada: Redimensionar manteniendo proporción (max 1920x1080)
+        $optimizedImage = clone $image;
+        $optimizedImage->scale(width: 1920, height: 1080);
+        $encodedOptimized = $optimizedImage->toJpeg(quality: 85);
         
-        // Convertir a JPG con calidad 85% (balance entre calidad y tamaño)
-        $encodedImage = $image->toJpeg(quality: 85);
+        // Imagen preview: Redimensionar a 500px de ancho manteniendo proporción
+        $previewImage = clone $image;
+        $previewImage->scale(width: 500);
+        $encodedPreview = $previewImage->toJpeg(quality: 80);
         
-        // Guardar en MinIO: {$folder}/{$filename}
+        // Guardar imagen optimizada en MinIO
         $path = "{$folder}/{$filename}";
-        Storage::disk('minio')->put($path, (string) $encodedImage, 'public');
+        Storage::disk('minio')->put($path, (string) $encodedOptimized, 'public');
         
-        return $path;
+        // Guardar imagen preview en MinIO
+        $previewPath = "{$folder}/{$previewFilename}";
+        Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
+        
+        return [
+            'path' => $path,
+            'preview_path' => $previewPath,
+        ];
     }
 
     /**

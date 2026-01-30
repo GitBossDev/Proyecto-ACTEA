@@ -93,7 +93,33 @@ class NewsResource extends Resource
                             ->disk('minio')
                             ->directory('news/images')
                             ->visibility('public')
-                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Almacenado en MinIO.')
+                            ->saveUploadedFileUsing(function ($file, Forms\Set $set) {
+                                $imageService = app(ImageService::class);
+                                $result = $imageService->processAndStore($file, 'news/images');
+                                
+                                // Guardar la ruta del preview en el campo correspondiente
+                                $set('main_image_preview', $result['preview_path']);
+                                
+                                return $result['path'];
+                            })
+                            ->deleteUploadedFileUsing(function ($file, ?News $record) {
+                                $imageService = app(ImageService::class);
+                                // Eliminar imagen optimizada
+                                $imageService->delete($file);
+                                // Eliminar preview usando la ruta guardada
+                                if ($record && $record->main_image_preview) {
+                                    $imageService->delete($record->main_image_preview);
+                                }
+                            })
+                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
+                            ->live()
+                            ->columnSpanFull(),
+
+                        Forms\Components\TextInput::make('main_image_filename')
+                            ->label('Nombre de la Imagen')
+                            ->maxLength(255)
+                            ->helperText('Nombre descriptivo para la imagen (ej: "Evento Verano 2026")')
+                            ->visible(fn (Forms\Get $get): bool => filled($get('main_image')))
                             ->columnSpanFull(),
 
                         Forms\Components\FileUpload::make('pdf_file')
@@ -172,8 +198,8 @@ class NewsResource extends Resource
 
                                         Notification::make()
                                             ->success()
-                                            ->title('Traducción generada')
-                                            ->body('Revisa y corrige la traducción si es necesario')
+                                            ->title('Traducción completada')
+                                            ->body('El contenido ha sido traducido al inglés correctamente.')
                                             ->send();
                                     } else {
                                         Notification::make()
@@ -243,8 +269,9 @@ class NewsResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('main_image')
+                Tables\Columns\ImageColumn::make('main_image_preview')
                     ->label('Imagen')
+                    ->disk('minio')
                     ->circular()
                     ->defaultImageUrl(url('/images/placeholder.jpg')),
 
@@ -297,11 +324,6 @@ class NewsResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
             ])
             ->defaultSort('created_at', 'desc');
     }
