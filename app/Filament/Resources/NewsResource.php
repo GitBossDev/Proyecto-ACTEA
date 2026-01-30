@@ -93,23 +93,22 @@ class NewsResource extends Resource
                             ->disk('minio')
                             ->directory('news/images')
                             ->visibility('public')
-                            ->saveUploadedFileUsing(function ($file, Forms\Set $set) {
+                            ->saveUploadedFileUsing(function ($file) {
                                 $imageService = app(ImageService::class);
                                 $result = $imageService->processAndStore($file, 'news/images');
                                 
-                                // Guardar la ruta del preview en el campo correspondiente
-                                $set('main_image_preview', $result['preview_path']);
-                                
                                 return $result['path'];
                             })
-                            ->deleteUploadedFileUsing(function ($file, ?News $record) {
+                            ->deleteUploadedFileUsing(function ($file) {
                                 $imageService = app(ImageService::class);
+                                
                                 // Eliminar imagen optimizada
                                 $imageService->delete($file);
-                                // Eliminar preview usando la ruta guardada
-                                if ($record && $record->main_image_preview) {
-                                    $imageService->delete($record->main_image_preview);
-                                }
+                                
+                                // Generar y eliminar preview
+                                $pathInfo = pathinfo($file);
+                                $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
+                                $imageService->delete($previewPath);
                             })
                             ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
                             ->live()
@@ -269,11 +268,10 @@ class NewsResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('main_image_preview')
+                Tables\Columns\ImageColumn::make('main_image_preview_url')
                     ->label('Imagen')
-                    ->disk('minio')
                     ->circular()
-                    ->defaultImageUrl(url('/images/placeholder.jpg')),
+                    ->size(60),
 
                 Tables\Columns\TextColumn::make('title')
                     ->label('Título')

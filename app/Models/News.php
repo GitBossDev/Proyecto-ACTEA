@@ -22,7 +22,6 @@ class News extends Model
         'title_en',
         'content_en',
         'main_image',
-        'main_image_preview',
         'main_image_filename',
         'pdf_file',
         'pdf_filename',
@@ -34,6 +33,11 @@ class News extends Model
     protected $casts = [
         'published_at' => 'datetime',
     ];
+
+    /**
+     * Atributos que deben ser agregados a las representaciones del modelo
+     */
+    protected $appends = ['main_image_preview_url'];
 
     /**
      * Generar slug automáticamente al crear o actualizar
@@ -172,13 +176,17 @@ class News extends Model
             return null;
         }
 
-        return \Storage::disk('minio')->url($this->main_image);
+        $bucket = config('filesystems.disks.minio.bucket');
+        $endpoint = config('filesystems.disks.minio.endpoint');
+        
+        return "{$endpoint}/{$bucket}/{$this->main_image}";
     }
 
     /**
      * Obtener URL completa de la imagen preview desde MinIO
      * 
-     * La imagen preview tiene el mismo nombre base pero con sufijo _preview
+     * Genera automáticamente el path del preview reemplazando la extensión
+     * por _preview + extensión
      */
     public function getMainImagePreviewUrlAttribute(): ?string
     {
@@ -186,10 +194,14 @@ class News extends Model
             return null;
         }
 
-        // Reemplazar .jpg por _preview.jpg
-        $previewPath = str_replace('.jpg', '_preview.jpg', $this->main_image);
+        // Generar path del preview: imagen.jpg -> imagen_preview.jpg
+        $pathInfo = pathinfo($this->main_image);
+        $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        return \Storage::disk('minio')->url($previewPath);
+        $bucket = config('filesystems.disks.minio.bucket');
+        $endpoint = config('filesystems.disks.minio.endpoint');
+        
+        return "{$endpoint}/{$bucket}/{$previewPath}";
     }
 
     /**

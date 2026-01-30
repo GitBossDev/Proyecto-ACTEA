@@ -67,7 +67,7 @@ return [
             'secret' => env('MINIO_SECRET_KEY', 'ActeaSecure2026!'),
             'region' => env('MINIO_REGION', 'us-east-1'),
             'bucket' => env('MINIO_BUCKET', 'actea'),
-            'url' => env('MINIO_URL', 'http://localhost:9000'),
+            'url' => env('MINIO_URL', 'http://localhost:9000/actea'),
             'endpoint' => env('MINIO_ENDPOINT', 'http://localhost:9000'),
             'use_path_style_endpoint' => true,
             'throw' => false,
