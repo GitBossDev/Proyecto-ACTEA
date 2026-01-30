@@ -1,29 +1,31 @@
+version: "3.8"
+
 services:
   web:
-    image: nginx:latest
-    ports:
-      - "80:80"
-    volumes:
-      - ./:/var/www/html:ro
-    depends_on:
-      - php
-    networks:
-      - appnet
-
-  php:
-    image: php:8.2-fpm
+    image: serversideup/php:8.2-fpm-nginx
+    container_name: actea-web
+    restart: always
+    environment:
+      # Nginx escuchará en el puerto 80 dentro del contenedor
+      # Coolify detectará esto y le asignará un dominio automáticamente.
+      - PHP_DISPLAY_ERRORS_DETAILS=1
+      # Variables para conectar a la DB
+      - DB_HOST=db
+      - DB_DATABASE=${MYSQL_DATABASE}
+      - DB_USERNAME=${MYSQL_USER}
+      - DB_PASSWORD=${MYSQL_PASSWORD}
+      # Nota: En Laravel/PHP puro, a veces se usa DB_HOST, otras MYSQL_HOST.
+      # Asegúrate de usar la correcta en tu código PHP.
     volumes:
       - ./:/var/www/html
-    environment:
-      - MYSQL_HOST=db
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-      - MYSQL_USER=${MYSQL_USER}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    depends_on:
+      - db
     networks:
       - appnet
 
   db:
     image: mysql:8.0
+    container_name: actea-database
     restart: always
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
@@ -40,9 +42,4 @@ volumes:
 
 networks:
   appnet:
-
-networks:
-  laravel:
     driver: bridge
-  coolify:
-    external: true
