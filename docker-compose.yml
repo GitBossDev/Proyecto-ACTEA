@@ -47,8 +47,9 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
-      libretranslate:
-        condition: service_healthy
+      # LibreTranslate es opcional - comentar si causa problemas de recursos
+      # libretranslate:
+      #   condition: service_healthy
     
     networks:
       - actea_network
@@ -110,9 +111,9 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1"]
       interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      timeout: 15s
+      retries: 5
+      start_period: 180s  # 3 minutos para que LibreTranslate inicie completamente
     
     networks:
       - actea_network
