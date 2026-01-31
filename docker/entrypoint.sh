@@ -50,6 +50,12 @@ else
     echo "ℹ️  Migraciones omitidas (AUTO_MIGRATE no está activado)"
 fi
 
+# Arreglar permisos de storage (crítico para producción)
+echo "🔒 Configurando permisos de storage..."
+chown -R actea:actea storage bootstrap/cache
+chmod -R 775 storage bootstrap/cache
+chmod -R 777 storage/logs storage/framework
+
 # Limpiar cache DESPUÉS de crear las tablas
 echo "🧹 Limpiando cache..."
 php artisan config:clear
