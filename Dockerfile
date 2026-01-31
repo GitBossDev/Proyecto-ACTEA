@@ -102,8 +102,9 @@ RUN { \
         echo 'memory_limit=512M'; \
         echo 'upload_max_filesize=10M'; \
         echo 'post_max_size=10M'; \
-        echo 'max_execution_time=300'; \
-        echo 'max_input_time=300'; \
+        echo 'max_execution_time=600'; \
+        echo 'max_input_time=600'; \
+        echo 'default_socket_timeout=600'; \
     } > /usr/local/etc/php/conf.d/production.ini
 
 # Configurar Nginx
