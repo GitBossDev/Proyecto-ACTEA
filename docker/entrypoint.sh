@@ -70,8 +70,8 @@ mkdir -p storage/app/public \
          storage/framework/views \
          storage/logs
 
-# Configurar permisos
-chown -R actea:actea storage bootstrap/cache public/storage
+# Configurar permisos (SIN public/storage porque aún no existe)
+chown -R actea:actea storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 chmod -R 777 storage/app/livewire-tmp storage/logs storage/framework
 
@@ -112,6 +112,10 @@ php artisan view:cache
 if [ ! -L public/storage ]; then
     echo "🔗 Creando enlace simbólico de storage..."
     php artisan storage:link
+    # Cambiar ownership del symlink después de crearlo
+    chown -h actea:actea public/storage 2>/dev/null || true
+else
+    echo "✅ Enlace simbólico de storage ya existe"
 fi
 
 echo "✅ Aplicación lista. Iniciando servicios..."
