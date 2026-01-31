@@ -1,0 +1,179 @@
+# Docker Compose para Proyecto ACTEA - Producción
+# Incluye aplicación Laravel, LibreTranslate y MinIO
+
+services:
+  # Aplicación Laravel principal
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: actea_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:80"
+    environment:
+      # Laravel
+      APP_NAME: "${APP_NAME:-ACTEA}"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_KEY: "${APP_KEY}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
+      APP_URL: "${APP_URL:-http://localhost:8000}"
+      
+      # Database
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: "${DB_DATABASE:-actea}"
+      DB_USERNAME: "${DB_USERNAME:-actea_user}"
+      DB_PASSWORD: "${DB_PASSWORD:-actea_password}"
+      
+      # MinIO
+      AWS_ACCESS_KEY_ID: actea_admin
+      AWS_SECRET_ACCESS_KEY: ActeaSecure2026!
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: actea
+      AWS_ENDPOINT: http://minio:9000
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
+      
+      # LibreTranslate
+      LIBRETRANSLATE_URL: http://libretranslate:5000
+      
+      # Auto migrate on startup
+      AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
+      
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      libretranslate:
+        condition: service_healthy
+    
+    networks:
+      - actea_network
+    
+    volumes:
+      # Persistir storage entre reinicios
+      - storage_data:/var/www/html/storage/app
+      - logs_data:/var/www/html/storage/logs
+
+  # Base de datos MySQL
+  db:
+    image: mysql:8.0
+    container_name: actea_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE:-actea}"
+      MYSQL_USER: "${DB_USERNAME:-actea_user}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-actea_password}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-root_password}"
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    
+    volumes:
+      - db_data:/var/lib/mysql
+    
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    
+    networks:
+      - actea_network
+  # Servicio de traducción LibreTranslate
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    container_name: actea_libretranslate
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      # Host y puerto del servicio
+      LT_HOST: "0.0.0.0"
+      LT_PORT: "5000"
+      
+      # Solo cargar modelos español-inglés (optimización)
+      LT_LOAD_ONLY: "es,en"
+      
+      # Deshabilitar límite de caracteres
+      LT_CHAR_LIMIT: "10000"
+      
+      # Opcional: Habilitar modo API solamente (sin interfaz web)
+      # LT_API_KEYS: "true"
+      
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    networks:
+      - actea_network
+
+  # Servicio de almacenamiento MinIO (S3-compatible)
+  minio:
+    image: minio/minio:latest
+    container_name: actea_minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"  # API
+      - "9001:9001"  # Console Web UI
+    environment:
+      # Credenciales de acceso (cambiar en producción)
+      MINIO_ROOT_USER: "actea_admin"
+      MINIO_ROOT_PASSWORD: "ActeaSecure2026!"
+      
+      # Configuración regional
+      MINIO_REGION: "us-east-1"
+      
+    command: server /data --console-address ":9001"
+    
+    volumes:
+      # Almacenamiento persistente de archivos
+      - minio_data:/data
+    
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    networks:
+      - actea_network
+
+  # Cliente MinIO para crear bucket inicial
+  minio_setup:
+    image: minio/mc:latest
+    container_name: actea_minio_setup
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set myminio http://minio:9000 actea_admin ActeaSecure2026!;
+      mc mb myminio/actea --ignore-existing;
+      mc anonymous set download myminio/actea;
+      exit 0;
+      "
+    networks:
+      - actea_network
+
+# Redes
+networks:
+  actea_network:
+    driver: bridge
+
+# Volúmenes persistentes
+volumes:
+  db_data:
+    driver: local
+  minio_data:
+    driver: local
+  storage_data:
+    driver: local
+  logs_data:
+    driver: local

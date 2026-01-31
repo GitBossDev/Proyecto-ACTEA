@@ -35,4 +35,28 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | LibreTranslate Configuration
+    |--------------------------------------------------------------------------
+    |
+    | URL del servicio de traducción LibreTranslate
+    | 
+    | CONFIGURACIÓN REQUERIDA:
+    | Cuando despliegues el contenedor Docker de LibreTranslate, actualiza .env:
+    | 
+    | Desarrollo local:
+    | LIBRETRANSLATE_URL=http://localhost:5000
+    | 
+    | Docker Compose (mismo contenedor):
+    | LIBRETRANSLATE_URL=http://libretranslate:5000
+    | 
+    | Servidor externo:
+    | LIBRETRANSLATE_URL=https://tu-servidor.com:5000
+    |
+    */
+    'libretranslate' => [
+        'url' => env('LIBRETRANSLATE_URL', 'http://localhost:5000'),
+    ],
+
 ];
