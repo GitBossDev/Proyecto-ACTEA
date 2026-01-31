@@ -8,22 +8,27 @@ FROM composer:2.7 AS composer
 
 WORKDIR /app
 
-# Copiar archivos de dependencias
+# Copiar SOLO composer.json y composer.lock primero (cache layer)
 COPY composer.json composer.lock ./
 
 # Instalar dependencias de producción (sin dev)
+# Nota: --no-scripts se elimina porque puede causar problemas
+# --ignore-platform-reqs para evitar problemas con extensiones en build
 RUN composer install \
     --no-dev \
-    --no-scripts \
     --no-autoloader \
     --prefer-dist \
-    --optimize-autoloader
+    --ignore-platform-reqs \
+    || composer install \
+        --no-dev \
+        --no-autoloader \
+        --prefer-dist
 
-# Copiar código fuente
+# Copiar código fuente completo
 COPY . .
 
 # Generar autoloader optimizado
-RUN composer dump-autoload --optimize --classmap-authoritative
+RUN composer dump-autoload --optimize --classmap-authoritative --no-dev
 
 # ==========================================
 # Stage 2: Dependencias de Node.js
@@ -32,13 +37,13 @@ FROM node:20-alpine AS node
 
 WORKDIR /app
 
-# Copiar archivos de dependencias
+# Copiar archivos de dependencias de Node
 COPY package*.json ./
 
-# Instalar dependencias de Node
-RUN npm ci --only=production
+# Instalar dependencias (incluye devDependencies para build)
+RUN npm ci
 
-# Copiar código fuente
+# Copiar código fuente necesario para build
 COPY . .
 
 # Compilar assets para producción

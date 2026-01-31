@@ -27,14 +27,14 @@ PROJECT_DOCUMENTATION.md
 *~
 
 # Dependencies
-node_modules
-vendor
+node_modules/
+vendor/
 # Note: vendor will be built inside Docker
 
 # Build artifacts
 public/hot
 public/storage
-public/build
+public/build/
 # Note: public/build will be built inside Docker
 
 # Storage (runtime data)
@@ -56,9 +56,10 @@ storage/logs/*
 bootstrap/cache/*
 !bootstrap/cache/.gitignore
 
-# Testing
+# Testing (solo resultados, no el código de tests)
 .phpunit.result.cache
-tests
+coverage/
+.phpunit.cache/
 
 # OS
 .DS_Store
