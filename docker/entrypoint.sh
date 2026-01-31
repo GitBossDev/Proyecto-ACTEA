@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 # Entrypoint script para Laravel en Docker
 # Ejecuta tareas de inicialización antes de iniciar la aplicación
@@ -7,25 +7,37 @@ set -e
 
 echo "🚀 Iniciando aplicación ACTEA..."
 
-# Esperar a que MySQL esté disponible
+# Debug: Mostrar variables de entorno de base de datos (sin passwords)
+echo "🔍 Variables de entorno:"
+echo "   DB_HOST: ${DB_HOST:-'NO CONFIGURADO'}"
+echo "   DB_PORT: ${DB_PORT:-3306}"
+echo "   DB_DATABASE: ${DB_DATABASE:-'NO CONFIGURADO'}"
+echo "   DB_USERNAME: ${DB_USERNAME:-'NO CONFIGURADO'}"
+echo "   APP_ENV: ${APP_ENV:-'NO CONFIGURADO'}"
+echo "   APP_URL: ${APP_URL:-'NO CONFIGURADO'}"
+
+# Esperar a que MySQL esté disponible (más tiempo para Coolify)
 if [ -n "$DB_HOST" ]; then
     echo "⏳ Esperando conexión con base de datos..."
     
-    timeout=60
+    timeout=120  # 2 minutos para que el servicio DB inicie
     counter=0
     
-    until nc -z -v -w30 "$DB_HOST" "${DB_PORT:-3306}" 2>&1 | grep -q "succeeded" || [ $counter -eq $timeout ]; do
+    until nc -z "$DB_HOST" "${DB_PORT:-3306}" 2>/dev/null || [ $counter -eq $timeout ]; do
         counter=$((counter + 1))
-        echo "   Intentando conectar a $DB_HOST:${DB_PORT:-3306} ($counter/$timeout)..."
+        if [ $((counter % 10)) -eq 0 ]; then
+            echo "   Esperando DB... ($counter/$timeout segundos)"
+        fi
         sleep 1
     done
     
     if [ $counter -eq $timeout ]; then
-        echo "❌ No se pudo conectar a la base de datos después de $timeout segundos"
-        exit 1
+        echo "⚠️  ADVERTENCIA: No se pudo conectar a la base de datos después de $timeout segundos"
+        echo "⚠️  Continuando de todos modos... la aplicación intentará reconectar"
+        # NO salir con error - dejar que Laravel maneje la reconexión
+    else
+        echo "✅ Conexión con base de datos establecida"
     fi
-    
-    echo "✅ Conexión con base de datos establecida"
 fi
 
 # Limpiar cache de configuración

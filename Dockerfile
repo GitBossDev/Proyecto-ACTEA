@@ -67,7 +67,9 @@ RUN apk add --no-cache \
     icu-dev \
     curl \
     git \
-    unzip
+    unzip \
+    netcat-openbsd \
+    bash
 
 # Instalar extensiones de PHP
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
@@ -142,8 +144,8 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 # Exponer puerto 80
 EXPOSE 80
 
-# Cambiar a usuario no-root
-USER actea
+# NOTA: Supervisor necesita ejecutarse como root para controlar nginx/php-fpm
+# Los procesos individuales (php-fpm, queue workers) corren como usuario actea
 
 # Punto de entrada
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
