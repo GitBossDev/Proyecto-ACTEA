@@ -19,8 +19,8 @@ class AdminUserSeeder extends Seeder
             'email' => 'admin@actea.com',
             'password' => Hash::make('Actea@2026'),
             'email_verified_at' => now(),
-            'role' => 'admin', // Asegurar que sea administrador
-            'active' => true,
+            'role' => 'admin',
+            'is_active' => true,
         ]);
     }
 }

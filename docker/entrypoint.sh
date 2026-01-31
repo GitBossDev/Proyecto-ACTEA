@@ -56,6 +56,14 @@ chown -R actea:actea storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 chmod -R 777 storage/logs storage/framework
 
+# Verificar que public/build exista
+if [ ! -d "public/build" ]; then
+    echo "⚠️  WARNING: public/build no existe - los assets de Vite no están compilados"
+else
+    echo "✅ Assets de Vite encontrados en public/build"
+    ls -la public/build | head -10
+fi
+
 # Limpiar cache DESPUÉS de crear las tablas
 echo "🧹 Limpiando cache..."
 php artisan config:clear
