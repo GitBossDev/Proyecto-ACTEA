@@ -9,8 +9,10 @@ services:
       dockerfile: Dockerfile
     container_name: actea_app
     restart: unless-stopped
-    ports:
-      - "${APP_PORT:-8000}:80"
+    # Nota: Coolify maneja puertos automáticamente con su proxy
+    # Descomentar solo para desarrollo local
+    # ports:
+    #   - "${APP_PORT:-8000}:80"
     environment:
       # Laravel
       APP_NAME: "${APP_NAME:-ACTEA}"
@@ -92,8 +94,9 @@ services:
     image: libretranslate/libretranslate:latest
     container_name: actea_libretranslate
     restart: unless-stopped
-    ports:
-      - "5000:5000"
+    # Nota: Puerto interno. Coolify gestiona acceso externo si es necesario
+    # ports:
+    #   - "5000:5000"
     environment:
       # Host y puerto del servicio
       LT_HOST: "0.0.0.0"
@@ -123,9 +126,10 @@ services:
     image: minio/minio:latest
     container_name: actea_minio
     restart: unless-stopped
-    ports:
-      - "${MINIO_API_PORT:-9000}:9000"  # API
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"  # Console Web UI
+    # Nota: Coolify gestiona puertos. Descomentar solo para desarrollo local
+    # ports:
+    #   - "${MINIO_API_PORT:-9000}:9000"  # API
+    #   - "${MINIO_CONSOLE_PORT:-9001}:9001"  # Console Web UI
     environment:
       # Credenciales de acceso (usar variables o valores por defecto)
       MINIO_ROOT_USER: "${AWS_ACCESS_KEY_ID:-actea_admin}"
