@@ -134,8 +134,10 @@ RUN mkdir -p \
     storage/framework/views \
     storage/logs \
     bootstrap/cache \
+    /var/log/supervisor \
     && chown -R actea:actea storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
+    && chmod -R 775 storage bootstrap/cache \
+    && chmod -R 755 /var/log/supervisor
 
 # Copiar script de entrypoint
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh

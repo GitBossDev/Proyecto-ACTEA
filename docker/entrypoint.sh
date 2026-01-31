@@ -43,7 +43,8 @@ fi
 # Ejecutar migraciones PRIMERO (solo si AUTO_MIGRATE=true)
 if [ "$AUTO_MIGRATE" = "true" ]; then
     echo "🔄 Ejecutando migraciones..."
-    php artisan migrate --force --no-interaction
+    # Usar migrate:fresh para resetear BD en despliegues frescos
+    php artisan migrate:fresh --force --no-interaction --seed || php artisan migrate --force --no-interaction
     echo "✅ Migraciones completadas"
 else
     echo "ℹ️  Migraciones omitidas (AUTO_MIGRATE no está activado)"
@@ -66,12 +67,6 @@ php artisan view:cache
 if [ ! -L public/storage ]; then
     echo "🔗 Creando enlace simbólico de storage..."
     php artisan storage:link
-fi
-
-# Verificar conexión con MinIO (si está configurado)
-if [ -n "$AWS_ENDPOINT" ]; then
-    echo "🪣 Verificando conexión con MinIO..."
-    php artisan minio:setup --force || echo "⚠️  No se pudo configurar MinIO automáticamente"
 fi
 
 echo "✅ Aplicación lista. Iniciando servicios..."
