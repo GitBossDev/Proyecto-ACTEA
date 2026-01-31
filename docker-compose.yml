@@ -57,8 +57,10 @@ services:
       - actea_network
     
     volumes:
-      # Montar código fuente para desarrollo (comentar en producción)
-      - ./:/var/www/html
+      # NOTA: Código fuente viene del Dockerfile (build), no montar en producción
+      # Descomentar solo para desarrollo local con hot-reload:
+      # - ./:/var/www/html
+      
       # Persistir storage entre reinicios
       - storage_data:/var/www/html/storage/app
       - logs_data:/var/www/html/storage/logs
