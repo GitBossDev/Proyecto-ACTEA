@@ -15,18 +15,27 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Eliminar columnas de archivos de la tabla news
+        // Verificar si las columnas existen antes de eliminarlas
         Schema::table('news', function (Blueprint $table) {
-            $table->dropColumn([
-                'main_image',
-                'main_image_filename',
-                'pdf_file',
-                'pdf_filename',
-            ]);
+            // Solo eliminar columnas si existen
+            if (Schema::hasColumn('news', 'main_image')) {
+                $table->dropColumn('main_image');
+            }
+            if (Schema::hasColumn('news', 'main_image_filename')) {
+                $table->dropColumn('main_image_filename');
+            }
+            if (Schema::hasColumn('news', 'pdf_file')) {
+                $table->dropColumn('pdf_file');
+            }
+            if (Schema::hasColumn('news', 'pdf_filename')) {
+                $table->dropColumn('pdf_filename');
+            }
         });
 
-        // Actualizar enum en news_resource para incluir tipo 'pdf'
-        DB::statement("ALTER TABLE news_resource MODIFY type ENUM('main', 'gallery', 'pdf') DEFAULT 'gallery' COMMENT 'Tipo de recurso asociado'");
+        // Actualizar enum en news_resource para incluir tipo 'pdf' (solo si la tabla existe)
+        if (Schema::hasTable('news_resource')) {
+            DB::statement("ALTER TABLE news_resource MODIFY type ENUM('main', 'gallery', 'pdf') DEFAULT 'gallery' COMMENT 'Tipo de recurso asociado'");
+        }
     }
 
     /**
