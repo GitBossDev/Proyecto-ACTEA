@@ -93,9 +93,22 @@ if [ -d "storage/app/livewire-tmp" ]; then
     ls -ld storage/app/livewire-tmp
     echo "   Archivos en livewire-tmp:"
     ls -la storage/app/livewire-tmp | head -5 || echo "   (vacío)"
+    
+    # Probar escritura en livewire-tmp
+    if touch storage/app/livewire-tmp/.test 2>/dev/null; then
+        echo "✅ Escritura en livewire-tmp funciona"
+        rm storage/app/livewire-tmp/.test
+    else
+        echo "❌ ERROR: No se puede escribir en livewire-tmp"
+    fi
 else
     echo "⚠️  ERROR: storage/app/livewire-tmp no existe!"
 fi
+
+# Crear archivo para logs de PHP
+touch storage/logs/php-errors.log
+chmod 666 storage/logs/php-errors.log
+echo "✅ Log de PHP creado en storage/logs/php-errors.log"
 
 # Publicar assets de Filament si no existen
 if [ ! -d "public/vendor/filament" ]; then

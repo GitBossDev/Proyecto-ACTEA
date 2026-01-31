@@ -91,8 +91,6 @@ class NewsResource extends Resource
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxSize(5120) // 5MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
-                            ->disk('local')
-                            ->directory('temp')
                             ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
                             ->afterStateUpdated(function ($state, Forms\Set $set, ?News $record) {
                                 if (!$state) return;
@@ -137,9 +135,6 @@ class NewsResource extends Resource
                             ->label('Documento PDF (Opcional)')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240) // 10MB
-                            ->disk('minio')
-                            ->directory('news/pdfs')
-                            ->visibility('public')
                             ->helperText('Formato: PDF. Máximo 10MB. Almacenado en MinIO.')
                             ->live()
                             ->columnSpan(1),

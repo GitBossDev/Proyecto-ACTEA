@@ -99,6 +99,7 @@ RUN { \
         echo 'expose_php=Off'; \
         echo 'display_errors=Off'; \
         echo 'log_errors=On'; \
+        echo 'error_log=/var/www/html/storage/logs/php-errors.log'; \
         echo 'memory_limit=512M'; \
         echo 'upload_max_filesize=20M'; \
         echo 'post_max_size=20M'; \
