@@ -128,6 +128,9 @@ COPY --from=node --chown=actea:actea /app/public/build ./public/build
 # Copiar código fuente
 COPY --chown=actea:actea . .
 
+# Asegurar que public/ tenga los assets correctos
+COPY --from=node --chown=actea:actea /app/public ./public
+
 # Crear directorios necesarios con permisos correctos
 RUN mkdir -p \
     storage/framework/cache \

@@ -14,20 +14,13 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         // Crear usuario administrador por defecto
-        // IMPORTANTE: Cambiar estos datos en producción
         User::create([
-            'name' => 'Administrador ACTEA',
+            'name' => 'Admin ACTEA',
             'email' => 'admin@actea.com',
-            'password' => Hash::make('password'), // Cambiar en producción
+            'password' => Hash::make('Actea@2026'),
             'email_verified_at' => now(),
-        ]);
-
-        // Puedes crear más usuarios de prueba aquí si lo necesitas
-        User::create([
-            'name' => 'Usuario de Prueba',
-            'email' => 'test@actea.com',
-            'password' => Hash::make('password'),
-            'email_verified_at' => now(),
+            'role' => 'admin', // Asegurar que sea administrador
+            'active' => true,
         ]);
     }
 }
