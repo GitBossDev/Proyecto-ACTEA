@@ -5,7 +5,9 @@
 
 set -e
 
+echo "=========================================="
 echo "🚀 Iniciando aplicación ACTEA..."
+echo "=========================================="
 
 # Debug: Mostrar variables de entorno de base de datos (sin passwords)
 echo "🔍 Variables de entorno:"
@@ -15,6 +17,8 @@ echo "   DB_DATABASE: ${DB_DATABASE:-'NO CONFIGURADO'}"
 echo "   DB_USERNAME: ${DB_USERNAME:-'NO CONFIGURADO'}"
 echo "   APP_ENV: ${APP_ENV:-'NO CONFIGURADO'}"
 echo "   APP_URL: ${APP_URL:-'NO CONFIGURADO'}"
+echo "   LOG_CHANNEL: ${LOG_CHANNEL:-'NO CONFIGURADO'}"
+echo ""
 
 # Esperar a que MySQL esté disponible (más tiempo para Coolify)
 if [ -n "$DB_HOST" ]; then
@@ -141,7 +145,12 @@ else
     echo "✅ Enlace simbólico de storage ya existe"
 fi
 
+echo ""
+echo "=========================================="
 echo "✅ Aplicación lista. Iniciando servicios..."
+echo "   Los logs de Laravel aparecerán aquí (stderr)"
+echo "=========================================="
+echo ""
 
 # Ejecutar comando especificado (usualmente supervisord)
 exec "$@"

@@ -37,43 +37,77 @@ class ImageService
      */
     public function processAndStore(UploadedFile $file, string $folder = 'news/images', ?int $userId = null): Resource
     {
-        // Generar nombre anónimo único usando ULID
-        $baseFilename = Str::ulid()->toBase32();
-        $filename = $baseFilename . '.jpg';
-        $previewFilename = $baseFilename . '_preview.jpg';
-        
-        // Leer la imagen original
-        $image = $this->imageManager->read($file->getPathname());
-        
-        // Imagen optimizada: Redimensionar manteniendo proporción (max 1920x1080)
-        $optimizedImage = clone $image;
-        $optimizedImage->scale(width: 1920, height: 1080);
-        $encodedOptimized = $optimizedImage->toJpeg(quality: 85);
-        
-        // Imagen preview: Redimensionar a 500px de ancho manteniendo proporción
-        $previewImage = clone $image;
-        $previewImage->scale(width: 500);
-        $encodedPreview = $previewImage->toJpeg(quality: 80);
-        
-        // Guardar imagen optimizada en MinIO
-        $path = "{$folder}/{$filename}";
-        Storage::disk('minio')->put($path, (string) $encodedOptimized, 'public');
-        
-        // Guardar imagen preview en MinIO
-        $previewPath = "{$folder}/{$previewFilename}";
-        Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
-        
-        // Crear registro en la tabla resources
-        $resource = Resource::create([
-            'type' => 'image',
-            'path' => $path,
-            'filename' => $file->getClientOriginalName(),
-            'mime_type' => 'image/jpeg', // Siempre JPG después del procesamiento
-            'size' => strlen((string) $encodedOptimized),
-            'user_id' => $userId ?? auth()->id(),
-        ]);
-        
-        return $resource;
+        try {
+            \Log::info('ImageService: Iniciando procesamiento', [
+                'filename' => $file->getClientOriginalName(),
+                'size' => $file->getSize(),
+                'mime' => $file->getMimeType(),
+            ]);
+            
+            // Generar nombre anónimo único usando ULID
+            $baseFilename = Str::ulid()->toBase32();
+            $filename = $baseFilename . '.jpg';
+            $previewFilename = $baseFilename . '_preview.jpg';
+            
+            \Log::info('ImageService: Leyendo imagen con GD');
+            
+            // Leer la imagen original
+            $image = $this->imageManager->read($file->getPathname());
+            
+            \Log::info('ImageService: Redimensionando imagen');
+            
+            // Imagen optimizada: Redimensionar manteniendo proporción (max 1920x1080)
+            $optimizedImage = clone $image;
+            $optimizedImage->scale(width: 1920, height: 1080);
+            $encodedOptimized = $optimizedImage->toJpeg(quality: 85);
+            
+            // Imagen preview: Redimensionar a 500px de ancho manteniendo proporción
+            $previewImage = clone $image;
+            $previewImage->scale(width: 500);
+            $encodedPreview = $previewImage->toJpeg(quality: 80);
+            
+            \Log::info('ImageService: Guardando en MinIO', [
+                'folder' => $folder,
+                'filename' => $filename,
+            ]);
+            
+            // Guardar imagen optimizada en MinIO
+            $path = "{$folder}/{$filename}";
+            Storage::disk('minio')->put($path, (string) $encodedOptimized, 'public');
+            
+            \Log::info('ImageService: Guardando preview en MinIO');
+            
+            // Guardar imagen preview en MinIO
+            $previewPath = "{$folder}/{$previewFilename}";
+            Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
+            
+            \Log::info('ImageService: Creando registro en base de datos');
+            
+            // Crear registro en la tabla resources
+            $resource = Resource::create([
+                'type' => 'image',
+                'path' => $path,
+                'filename' => $file->getClientOriginalName(),
+                'mime_type' => 'image/jpeg', // Siempre JPG después del procesamiento
+                'size' => strlen((string) $encodedOptimized),
+                'user_id' => $userId ?? auth()->id(),
+            ]);
+            
+            \Log::info('ImageService: Procesamiento completado exitosamente', [
+                'resource_id' => $resource->id,
+            ]);
+            
+            return $resource;
+            
+        } catch (\Exception $e) {
+            \Log::error('ImageService: Error en processAndStore', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
     }
 
     /**

@@ -95,24 +95,47 @@ class NewsResource extends Resource
                             ->afterStateUpdated(function ($state, Forms\Set $set, ?News $record) {
                                 if (!$state) return;
                                 
-                                $imageService = app(ImageService::class);
-                                $resource = $imageService->processAndStore($state, 'news/images');
-                                
-                                // Si el registro existe, vincular inmediatamente
-                                if ($record && $record->exists) {
-                                    // Eliminar imagen principal anterior
-                                    $oldMainImage = $record->mainImage();
-                                    if ($oldMainImage) {
-                                        $imageService->delete($oldMainImage->path, $oldMainImage);
-                                        $record->resources()->detach($oldMainImage->id);
+                                try {
+                                    \Log::info('FileUpload: Iniciando procesamiento de imagen', [
+                                        'state' => $state,
+                                        'record_exists' => $record?->exists ?? false,
+                                    ]);
+                                    
+                                    $imageService = app(ImageService::class);
+                                    $resource = $imageService->processAndStore($state, 'news/images');
+                                    
+                                    \Log::info('FileUpload: Imagen procesada', [
+                                        'resource_id' => $resource->id,
+                                        'path' => $resource->path,
+                                    ]);
+                                    
+                                    // Si el registro existe, vincular inmediatamente
+                                    if ($record && $record->exists) {
+                                        // Eliminar imagen principal anterior
+                                        $oldMainImage = $record->mainImage();
+                                        if ($oldMainImage) {
+                                            $imageService->delete($oldMainImage->path, $oldMainImage);
+                                            $record->resources()->detach($oldMainImage->id);
+                                        }
+                                        
+                                        // Vincular nueva imagen
+                                        $record->resources()->attach($resource->id, ['type' => 'main']);
                                     }
                                     
-                                    // Vincular nueva imagen
-                                    $record->resources()->attach($resource->id, ['type' => 'main']);
+                                    // Guardar resource_id temporalmente para el hook de creación
+                                    $set('_main_image_resource_id', $resource->id);
+                                    
+                                    \Log::info('FileUpload: Procesamiento completado exitosamente');
+                                    
+                                } catch (\Exception $e) {
+                                    \Log::error('FileUpload: Error procesando imagen', [
+                                        'error' => $e->getMessage(),
+                                        'trace' => $e->getTraceAsString(),
+                                    ]);
+                                    
+                                    // Re-lanzar la excepción para que Livewire muestre el error
+                                    throw $e;
                                 }
-                                
-                                // Guardar resource_id temporalmente para el hook de creación
-                                $set('_main_image_resource_id', $resource->id);
                             })
                             ->dehydrated(false)
                             ->columnSpanFull(),
