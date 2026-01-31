@@ -1,7 +1,87 @@
-# Docker Compose para servicios adicionales del proyecto ACTEA
-# Incluye LibreTranslate para traducción automática y MinIO para almacenamiento
+# Docker Compose para Proyecto ACTEA - Producción
+# Incluye aplicación Laravel, LibreTranslate y MinIO
 
 services:
+  # Aplicación Laravel principal
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: actea_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:80"
+    environment:
+      # Laravel
+      APP_NAME: "${APP_NAME:-ACTEA}"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_KEY: "${APP_KEY}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
+      APP_URL: "${APP_URL:-http://localhost:8000}"
+      
+      # Database
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: "${DB_DATABASE:-actea}"
+      DB_USERNAME: "${DB_USERNAME:-actea_user}"
+      DB_PASSWORD: "${DB_PASSWORD:-actea_password}"
+      
+      # MinIO
+      AWS_ACCESS_KEY_ID: actea_admin
+      AWS_SECRET_ACCESS_KEY: ActeaSecure2026!
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: actea
+      AWS_ENDPOINT: http://minio:9000
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
+      
+      # LibreTranslate
+      LIBRETRANSLATE_URL: http://libretranslate:5000
+      
+      # Auto migrate on startup
+      AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
+      
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      libretranslate:
+        condition: service_healthy
+    
+    networks:
+      - actea_network
+    
+    volumes:
+      # Persistir storage entre reinicios
+      - storage_data:/var/www/html/storage/app
+      - logs_data:/var/www/html/storage/logs
+
+  # Base de datos MySQL
+  db:
+    image: mysql:8.0
+    container_name: actea_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE:-actea}"
+      MYSQL_USER: "${DB_USERNAME:-actea_user}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-actea_password}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-root_password}"
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    
+    volumes:
+      - db_data:/var/lib/mysql
+    
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    
+    networks:
+      - actea_network
   # Servicio de traducción LibreTranslate
   libretranslate:
     image: libretranslate/libretranslate:latest
@@ -89,5 +169,11 @@ networks:
 
 # Volúmenes persistentes
 volumes:
+  db_data:
+    driver: local
   minio_data:
+    driver: local
+  storage_data:
+    driver: local
+  logs_data:
     driver: local
