@@ -122,7 +122,8 @@ services:
     image: minio/minio:latest
     container_name: actea_minio
     restart: unless-stopped
-    ports${MINIO_API_PORT:-9000}:9000"  # API
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"  # API
       - "${MINIO_CONSOLE_PORT:-9001}:9001"  # Console Web UI
     environment:
       # Credenciales de acceso (usar variables o valores por defecto)
@@ -130,8 +131,7 @@ services:
       MINIO_ROOT_PASSWORD: "${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!}"
       
       # Configuración regional
-      MINIO_REGION: "${AWS_DEFAULT_REGION:-us-east-1}
-      MINIO_REGION: "us-east-1"
+      MINIO_REGION: "${AWS_DEFAULT_REGION:-us-east-1}"
       
     command: server /data --console-address ":9001"
     
