@@ -104,7 +104,7 @@ return [
             'mov', 'avi', 'wmv', 'mp3', 'm4a',
             'jpg', 'jpeg', 'mpga', 'webp', 'wma', 'pdf',
         ],
-        'max_upload_time' => 5,                              // Max upload time in minutes.
+        'max_upload_time' => 15,                             // Max upload time in minutes.
     ],
 
     /*

@@ -87,6 +87,16 @@ fi
 echo "📁 Verificando estructura de storage..."
 ls -la storage/app/ | head -10 || echo "⚠️  Error listando storage/app"
 
+# Verificar permisos de livewire-tmp
+if [ -d "storage/app/livewire-tmp" ]; then
+    echo "✅ Directorio livewire-tmp existe"
+    ls -ld storage/app/livewire-tmp
+    echo "   Archivos en livewire-tmp:"
+    ls -la storage/app/livewire-tmp | head -5 || echo "   (vacío)"
+else
+    echo "⚠️  ERROR: storage/app/livewire-tmp no existe!"
+fi
+
 # Publicar assets de Filament si no existen
 if [ ! -d "public/vendor/filament" ]; then
     echo "📦 Publicando assets de Filament..."
