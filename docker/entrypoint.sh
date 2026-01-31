@@ -64,6 +64,14 @@ else
     ls -la public/build | head -10
 fi
 
+# Publicar assets de Filament si no existen
+if [ ! -d "public/vendor/filament" ]; then
+    echo "📦 Publicando assets de Filament..."
+    php artisan filament:assets --force
+else
+    echo "✅ Assets de Filament ya publicados"
+fi
+
 # Limpiar cache DESPUÉS de crear las tablas
 echo "🧹 Limpiando cache..."
 php artisan config:clear
