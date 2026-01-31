@@ -43,8 +43,17 @@ fi
 # Ejecutar migraciones PRIMERO (solo si AUTO_MIGRATE=true)
 if [ "$AUTO_MIGRATE" = "true" ]; then
     echo "🔄 Ejecutando migraciones..."
-    # Usar migrate:fresh para resetear BD en despliegues frescos
-    php artisan migrate:fresh --force --no-interaction --seed || php artisan migrate --force --no-interaction
+    # Usar migrate normal, no fresh (fresh borra todo)
+    php artisan migrate --force --no-interaction || echo "⚠️  Migraciones fallaron pero continuando..."
+    
+    # Ejecutar seeders solo si no existe el usuario admin
+    if ! php artisan tinker --execute="echo \App\Models\User::where('email', 'admin@actea.com')->exists() ? 'yes' : 'no';" | grep -q "yes"; then
+        echo "🌱 Ejecutando seeders (primera vez)..."
+        php artisan db:seed --class=AdminUserSeeder --force || echo "⚠️  Seeder falló"
+    else
+        echo "ℹ️  Usuario admin ya existe, omitiendo seeder"
+    fi
+    
     echo "✅ Migraciones completadas"
 else
     echo "ℹ️  Migraciones omitidas (AUTO_MIGRATE no está activado)"
@@ -67,7 +76,7 @@ fi
 # Publicar assets de Filament si no existen
 if [ ! -d "public/vendor/filament" ]; then
     echo "📦 Publicando assets de Filament..."
-    php artisan filament:assets --force
+    php artisan filament:assets || echo "⚠️  No se pudieron publicar assets de Filament (continuando)"
 else
     echo "✅ Assets de Filament ya publicados"
 fi

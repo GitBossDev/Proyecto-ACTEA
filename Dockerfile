@@ -131,8 +131,8 @@ COPY --chown=actea:actea . .
 # Asegurar que public/ tenga los assets correctos
 COPY --from=node --chown=actea:actea /app/public ./public
 
-# Publicar assets de Filament (ejecutar como root temporalmente)
-RUN php artisan filament:assets
+# Publicar assets de Filament
+RUN php artisan filament:assets || true
 
 # Crear directorios necesarios con permisos correctos
 RUN mkdir -p \
