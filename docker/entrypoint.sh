@@ -61,9 +61,19 @@ fi
 
 # Arreglar permisos de storage (crítico para producción)
 echo "🔒 Configurando permisos de storage..."
-chown -R actea:actea storage bootstrap/cache
+
+# Crear directorios necesarios
+mkdir -p storage/app/public \
+         storage/app/livewire-tmp \
+         storage/framework/cache \
+         storage/framework/sessions \
+         storage/framework/views \
+         storage/logs
+
+# Configurar permisos
+chown -R actea:actea storage bootstrap/cache public/storage
 chmod -R 775 storage bootstrap/cache
-chmod -R 777 storage/logs storage/framework
+chmod -R 777 storage/app/livewire-tmp storage/logs storage/framework
 
 # Verificar que public/build exista
 if [ ! -d "public/build" ]; then
@@ -72,6 +82,10 @@ else
     echo "✅ Assets de Vite encontrados en public/build"
     ls -la public/build | head -10
 fi
+
+# Verificar estructura de storage
+echo "📁 Verificando estructura de storage..."
+ls -la storage/app/ | head -10 || echo "⚠️  Error listando storage/app"
 
 # Publicar assets de Filament si no existen
 if [ ! -d "public/vendor/filament" ]; then
