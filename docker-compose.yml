@@ -53,13 +53,12 @@ services:
       # libretranslate:
       #   condition: service_healthy
     
-    # Healthcheck temporalmente deshabilitado para diagnóstico
-    # healthcheck:
-    #   test: ["CMD", "curl", "-f", "http://localhost:80/"] 
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 3
-    #   start_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80/up || exit 1"] 
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
     
     networks:
       - actea_network

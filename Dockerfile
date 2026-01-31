@@ -100,8 +100,8 @@ RUN { \
         echo 'display_errors=Off'; \
         echo 'log_errors=On'; \
         echo 'memory_limit=512M'; \
-        echo 'upload_max_filesize=10M'; \
-        echo 'post_max_size=10M'; \
+        echo 'upload_max_filesize=100M'; \
+        echo 'post_max_size=100M'; \
         echo 'max_execution_time=600'; \
         echo 'max_input_time=600'; \
         echo 'default_socket_timeout=600'; \
