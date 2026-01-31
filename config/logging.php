@@ -92,9 +92,6 @@ return [
             ],
             'processors' => [PsrLogMessageProcessor::class],
         ],
-            'level' => env('LOG_LEVEL', 'critical'),
-            'replace_placeholders' => true,
-        ],
 
         'papertrail' => [
             'driver' => 'monolog',

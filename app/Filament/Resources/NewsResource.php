@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Filament\Notifications\Notification;
 
 class NewsResource extends Resource
@@ -96,7 +97,7 @@ class NewsResource extends Resource
                                 if (!$state) return;
                                 
                                 try {
-                                    \Log::info('FileUpload: Iniciando procesamiento de imagen', [
+                                    Log::info('FileUpload: Iniciando procesamiento de imagen', [
                                         'state' => $state,
                                         'record_exists' => $record?->exists ?? false,
                                     ]);
@@ -104,7 +105,7 @@ class NewsResource extends Resource
                                     $imageService = app(ImageService::class);
                                     $resource = $imageService->processAndStore($state, 'news/images');
                                     
-                                    \Log::info('FileUpload: Imagen procesada', [
+                                    Log::info('FileUpload: Imagen procesada', [
                                         'resource_id' => $resource->id,
                                         'path' => $resource->path,
                                     ]);
@@ -125,10 +126,10 @@ class NewsResource extends Resource
                                     // Guardar resource_id temporalmente para el hook de creación
                                     $set('_main_image_resource_id', $resource->id);
                                     
-                                    \Log::info('FileUpload: Procesamiento completado exitosamente');
+                                    Log::info('FileUpload: Procesamiento completado exitosamente');
                                     
                                 } catch (\Exception $e) {
-                                    \Log::error('FileUpload: Error procesando imagen', [
+                                    Log::error('FileUpload: Error procesando imagen', [
                                         'error' => $e->getMessage(),
                                         'trace' => $e->getTraceAsString(),
                                     ]);

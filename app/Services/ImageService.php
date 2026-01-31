@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\Resource;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManager;
@@ -38,7 +39,7 @@ class ImageService
     public function processAndStore(UploadedFile $file, string $folder = 'news/images', ?int $userId = null): Resource
     {
         try {
-            \Log::info('ImageService: Iniciando procesamiento', [
+            Log::info('ImageService: Iniciando procesamiento', [
                 'filename' => $file->getClientOriginalName(),
                 'size' => $file->getSize(),
                 'mime' => $file->getMimeType(),
@@ -49,12 +50,12 @@ class ImageService
             $filename = $baseFilename . '.jpg';
             $previewFilename = $baseFilename . '_preview.jpg';
             
-            \Log::info('ImageService: Leyendo imagen con GD');
+            Log::info('ImageService: Leyendo imagen con GD');
             
             // Leer la imagen original
             $image = $this->imageManager->read($file->getPathname());
             
-            \Log::info('ImageService: Redimensionando imagen');
+            Log::info('ImageService: Redimensionando imagen');
             
             // Imagen optimizada: Redimensionar manteniendo proporción (max 1920x1080)
             $optimizedImage = clone $image;
@@ -66,7 +67,7 @@ class ImageService
             $previewImage->scale(width: 500);
             $encodedPreview = $previewImage->toJpeg(quality: 80);
             
-            \Log::info('ImageService: Guardando en MinIO', [
+            Log::info('ImageService: Guardando en MinIO', [
                 'folder' => $folder,
                 'filename' => $filename,
             ]);
@@ -75,13 +76,13 @@ class ImageService
             $path = "{$folder}/{$filename}";
             Storage::disk('minio')->put($path, (string) $encodedOptimized, 'public');
             
-            \Log::info('ImageService: Guardando preview en MinIO');
+            Log::info('ImageService: Guardando preview en MinIO');
             
             // Guardar imagen preview en MinIO
             $previewPath = "{$folder}/{$previewFilename}";
             Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
             
-            \Log::info('ImageService: Creando registro en base de datos');
+            Log::info('ImageService: Creando registro en base de datos');
             
             // Crear registro en la tabla resources
             $resource = Resource::create([
@@ -93,14 +94,14 @@ class ImageService
                 'user_id' => $userId ?? auth()->id(),
             ]);
             
-            \Log::info('ImageService: Procesamiento completado exitosamente', [
+            Log::info('ImageService: Procesamiento completado exitosamente', [
                 'resource_id' => $resource->id,
             ]);
             
             return $resource;
             
         } catch (\Exception $e) {
-            \Log::error('ImageService: Error en processAndStore', [
+            Log::error('ImageService: Error en processAndStore', [
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
