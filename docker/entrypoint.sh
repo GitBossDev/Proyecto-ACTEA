@@ -40,10 +40,19 @@ if [ -n "$DB_HOST" ]; then
     fi
 fi
 
-# Limpiar cache de configuración
+# Ejecutar migraciones PRIMERO (solo si AUTO_MIGRATE=true)
+if [ "$AUTO_MIGRATE" = "true" ]; then
+    echo "🔄 Ejecutando migraciones..."
+    php artisan migrate --force --no-interaction
+    echo "✅ Migraciones completadas"
+else
+    echo "ℹ️  Migraciones omitidas (AUTO_MIGRATE no está activado)"
+fi
+
+# Limpiar cache DESPUÉS de crear las tablas
 echo "🧹 Limpiando cache..."
 php artisan config:clear
-php artisan cache:clear
+php artisan cache:clear || echo "⚠️  Cache no disponible todavía"
 php artisan view:clear
 php artisan route:clear
 
@@ -52,15 +61,6 @@ echo "📦 Optimizando aplicación..."
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-
-# Ejecutar migraciones (solo si AUTO_MIGRATE=true)
-if [ "$AUTO_MIGRATE" = "true" ]; then
-    echo "🔄 Ejecutando migraciones..."
-    php artisan migrate --force --no-interaction
-    echo "✅ Migraciones completadas"
-else
-    echo "ℹ️  Migraciones omitidas (AUTO_MIGRATE no está activado)"
-fi
 
 # Crear enlace simbólico de storage (si no existe)
 if [ ! -L public/storage ]; then
