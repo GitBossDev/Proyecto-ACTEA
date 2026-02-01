@@ -97,7 +97,21 @@ class CreateNews extends CreateRecord
      */
     protected function afterCreate(): void
     {
-        $this->processUploadedFiles();
+        try {
+            $this->processUploadedFiles();
+        } catch (\Exception $e) {
+            // Loggear error detallado
+            \App\Helpers\DebugLogger::error('❌ ERROR EN afterCreate', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'news_id' => $this->record->id ?? 'no-id',
+            ]);
+            
+            // Re-lanzar para que Filament lo maneje
+            throw $e;
+        }
     }
 
     /**
