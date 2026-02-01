@@ -15,6 +15,22 @@ class CreateNews extends CreateRecord
     protected static string $resource = NewsResource::class;
 
     /**
+     * Mutar datos antes de crear para generar slug único
+     */
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        // Generar slug único basado en el título
+        $data['slug'] = \App\Models\News::generateUniqueSlug($data['title']);
+        
+        DebugLogger::info('Slug generado para nueva noticia', [
+            'title' => $data['title'],
+            'slug' => $data['slug'],
+        ]);
+        
+        return $data;
+    }
+
+    /**
      * Redireccionar después de crear
      */
     protected function getRedirectUrl(): string

@@ -78,30 +78,17 @@ class Resource extends Model
     // Accessors
 
     /**
-     * Obtener URL completa del recurso desde MinIO
-     * Usa proxy de Laravel si MinIO no es accesible públicamente
+     * Obtener URL completa del recurso
+     * Siempre usa el proxy que maneja fallback automático a storage local
      */
     public function getUrlAttribute(): string
     {
-        $awsUrl = config('filesystems.disks.minio.url');
-        $endpoint = config('filesystems.disks.minio.endpoint');
-        
-        // Si AWS_URL y ENDPOINT son diferentes, MinIO es accesible públicamente
-        // En ese caso, usar la URL directa de Storage
-        if ($awsUrl && $awsUrl !== $endpoint && !str_contains($endpoint, 'minio:')) {
-            try {
-                return \Illuminate\Support\Facades\Storage::disk('minio')->url($this->path);
-            } catch (\Exception $e) {
-                // Fallback a proxy
-            }
-        }
-        
-        // Usar proxy de Laravel (cuando MinIO es interno)
+        // Siempre usar proxy - maneja fallback automáticamente
         return url('/minio-proxy/' . urlencode($this->path));
     }
 
     /**
-     * Obtener URL completa de la imagen preview desde MinIO
+     * Obtener URL completa de la imagen preview
      * Solo aplica para imágenes
      */
     public function getPreviewUrlAttribute(): ?string
@@ -115,19 +102,9 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        $awsUrl = config('filesystems.disks.minio.url');
-        $endpoint = config('filesystems.disks.minio.endpoint');
-        
-        // Si MinIO es accesible públicamente
-        if ($awsUrl && $awsUrl !== $endpoint && !str_contains($endpoint, 'minio:')) {
-            try {
-                return \Illuminate\Support\Facades\Storage::disk('minio')->url($previewPath);
-            } catch (\Exception $e) {
-                // Fallback a proxy
-            }
-        }
-        
-        // Usar proxy de Laravel
+        // Siempre usar proxy - maneja fallback automáticamente
+        return url('/minio-proxy/' . urlencode($previewPath));
+    }
         return url('/minio-proxy/' . urlencode($previewPath));
     }
 

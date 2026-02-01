@@ -71,7 +71,7 @@ class News extends Model
      * @param int|null $ignoreId ID del registro a ignorar (para actualizaciones)
      * @return string Slug único
      */
-    protected static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    public static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
     {
         $slug = Str::slug($title);
         $originalSlug = $slug;

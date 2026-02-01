@@ -24,10 +24,32 @@ class MinioService
                 'bucket' => config('filesystems.disks.minio.bucket'),
             ]);
             
-            // Intentar listar archivos en el bucket (operación ligera)
-            Storage::disk('minio')->exists('');
+            // Test 1: Intentar una escritura simple para verificar permisos
+            $testFile = 'test-availability-' . time() . '.txt';
+            $testContent = 'MinIO availability test';
             
-            Log::channel('uploads')->info('✅ [MinioService] Conexión verificada exitosamente');
+            // Intentar escribir
+            $writeResult = Storage::disk('minio')->put($testFile, $testContent);
+            
+            if (!$writeResult) {
+                throw new \Exception('No se pudo escribir archivo de prueba');
+            }
+            
+            // Intentar leer
+            $readContent = Storage::disk('minio')->get($testFile);
+            
+            // Limpiar archivo de prueba
+            Storage::disk('minio')->delete($testFile);
+            
+            // Verificar que el contenido coincida
+            if ($readContent !== $testContent) {
+                throw new \Exception('El contenido leído no coincide con el escrito');
+            }
+            
+            Log::channel('uploads')->info('✅ [MinioService] Conexión verificada exitosamente', [
+                'test_file' => $testFile,
+                'write_read_ok' => true,
+            ]);
             return true;
             
         } catch (\Exception $e) {

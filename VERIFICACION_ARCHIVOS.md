@@ -2,15 +2,20 @@
 
 ## Problemas Solucionados ✅
 
-### 1. Slug Duplicado
+### 1. Slug Duplicado  
 **Problema:** Al crear noticias con títulos idénticos, generaba error de constraint violation.
 
-**Solución:** Modificado `News::generateUniqueSlug()` para:
-- Primero intenta usar el slug original
-- Si existe, comienza contador desde 2 (no desde 1)
-- Genera: `titulo`, `titulo-2`, `titulo-3`, etc.
+**Causa Raíz:** Filament establece el campo `slug` desde `$this->data` ANTES de que se dispare el evento `creating` del modelo. El método `boot()` nunca se ejecutaba a tiempo.
 
-**Archivo:** [app/Models/News.php](app/Models/News.php#L75-L103)
+**Solución:** 
+- Agregado método `mutateFormDataBeforeCreate()` en CreateNews.php
+- Genera slug único ANTES de que Filament cree el registro
+- Método `News::generateUniqueSlug()` ahora es público (antes protected)
+- Contador comienza desde 2: `titulo`, `titulo-2`, `titulo-3`
+
+**Archivos:**
+- [CreateNews.php](app/Filament/Resources/NewsResource/Pages/CreateNews.php#L19-L32)
+- [News.php](app/Models/News.php#L75-L103)
 
 ---
 
@@ -42,17 +47,45 @@ if (is_array($imagePath)) {
 ### 3. Previsualización en Edición
 **Problema:** No se veía la imagen actual al editar una noticia.
 
-**Solución:** Agregado campo `Placeholder` en el formulario que:
-- Muestra la imagen preview (500px) de la imagen actual
-- Link para ver la imagen completa (1080p)
-- Solo visible en modo edición si existe imagen
-- Maneja errores de carga con fallback
+**Causa:** No había campo en el formulario para mostrar la imagen existente, solo para subir nueva.
 
-**Archivo:** [NewsResource.php](app/Filament/Resources/NewsResource.php#L82-L113)
+**Solución:** 
+- Agregado campo `Placeholder` que muestra imagen preview actual
+- Detecta automáticamente si la imagen está en MinIO o storage local
+- URLs usan proxy `/minio-proxy/` que maneja fallback automático
+- Solo visible en modo edición si existe imagen
+
+**Archivos:**
+- [NewsResource.php](app/Filament/Resources/NewsResource.php#L82-L113)
+- [Resource.php](app/Models/Resource.php#L80-L104) - URLs simplificadas usando proxy
+
+**Mejora en Resource Model:**
+- Método `getUrlAttribute()` y `getPreviewUrlAttribute()` ahora siempre usan proxy
+- El proxy `/minio-proxy/` detecta automáticamente MinIO o storage local
+- No más detección costosa de existencia en cada llamada
 
 ---
 
 ## Verificación de Imágenes Generadas
+
+### MinioService Mejorado
+
+**Problema anterior:** `isAvailable()` usaba `Storage::disk('minio')->exists('')` que podía fallar.
+
+**Solución:** Ahora hace test de escritura/lectura:
+1. Escribe archivo temporal `test-availability-{timestamp}.txt`
+2. Lee el archivo y verifica contenido
+3. Elimina el archivo
+4. Solo retorna `true` si todas las operaciones tienen éxito
+
+**Archivo:** [MinioService.php](app/Services/MinioService.php#L18-L56)
+
+**Beneficios:**
+- Test más robusto de conectividad y permisos
+- Logs detallados en cada paso
+- Verifica write + read + delete
+
+---
 
 ### Especificaciones de ImageService
 
