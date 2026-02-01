@@ -79,26 +79,11 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso
-     * Usa URL pública de MinIO directamente
+     * Usa proxy Laravel que maneja fallback automático
      */
     public function getUrlAttribute(): string
     {
-        try {
-            // Usar URL pública de MinIO directamente
-            $url = \Storage::disk('minio')->url($this->path);
-            
-            // Si la URL generada es local (http://minio:9000), reemplazar con la URL pública
-            if (str_contains($url, 'minio:9000') || str_contains($url, 'localhost')) {
-                $publicUrl = config('filesystems.disks.minio.url', 'https://storage.proyectoactea.com');
-                $bucket = config('filesystems.disks.minio.bucket', 'actea');
-                return rtrim($publicUrl, '/') . '/' . ltrim($this->path, '/');
-            }
-            
-            return $url;
-        } catch (\Exception $e) {
-            // Fallback directo a storage.proyectoactea.com
-            return 'https://storage.proyectoactea.com/' . ltrim($this->path, '/');
-        }
+        return url('/minio-proxy/' . $this->path);
     }
 
     /**
@@ -116,20 +101,7 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        try {
-            // Usar URL pública de MinIO directamente
-            $url = \Storage::disk('minio')->url($previewPath);
-            
-            // Si la URL generada es local (http://minio:9000), reemplazar con la URL pública
-            if (str_contains($url, 'minio:9000') || str_contains($url, 'localhost')) {
-                return 'https://storage.proyectoactea.com/' . ltrim($previewPath, '/');
-            }
-            
-            return $url;
-        } catch (\Exception $e) {
-            // Fallback directo a storage.proyectoactea.com
-            return 'https://storage.proyectoactea.com/' . ltrim($previewPath, '/');
-        }
+        return url('/minio-proxy/' . $previewPath);
     }
 
     /**
