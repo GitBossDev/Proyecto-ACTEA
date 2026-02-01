@@ -252,7 +252,75 @@ class CreateNews extends CreateRecord
             'data_keys' => array_keys($this->data),
         ]);
         
+        \Illuminate\Support\Facades\Log::info('[CREATE] ════════════════════════════════════════');
+        \Illuminate\Support\Facades\Log::info('[CREATE] ▶▶▶ BUSCANDO ARCHIVOS EN MINIO-TEMP ◀◀◀');
+        \Illuminate\Support\Facades\Log::info('[CREATE] ════════════════════════════════════════');
+        
         try {
+            // NUEVA ESTRATEGIA: Buscar archivos más recientes en minio-temp
+            // ya que los hooks de Livewire no están capturando los paths
+            
+            $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
+            
+            // Listar archivos en images y pdfs ordenados por fecha
+            $allImages = collect($tempDisk->allFiles('images'))
+                ->map(function ($path) use ($tempDisk) {
+                    return [
+                        'path' => $path,
+                        'timestamp' => $tempDisk->lastModified($path),
+                        'age_seconds' => time() - $tempDisk->lastModified($path),
+                    ];
+                })
+                ->sortByDesc('timestamp');
+            
+            $allPdfs = collect($tempDisk->allFiles('pdfs'))
+                ->map(function ($path) use ($tempDisk) {
+                    return [
+                        'path' => $path,
+                        'timestamp' => $tempDisk->lastModified($path),
+                        'age_seconds' => time() - $tempDisk->lastModified($path),
+                    ];
+                })
+                ->sortByDesc('timestamp');
+            
+            \Illuminate\Support\Facades\Log::info('[CREATE] Archivos encontrados en minio-temp', [
+                'images_count' => $allImages->count(),
+                'pdfs_count' => $allPdfs->count(),
+                'images' => $allImages->take(3)->toArray(),
+                'pdfs' => $allPdfs->take(3)->toArray(),
+            ]);
+            
+            // Buscar imagen más reciente (subida en los últimos 5 minutos)
+            $recentImage = $allImages->first(function ($file) {
+                return $file['age_seconds'] < 300; // 5 minutos
+            });
+            
+            if ($recentImage) {
+                \Illuminate\Support\Facades\Log::info('[CREATE] ✓ Imagen reciente encontrada', [
+                    'path' => $recentImage['path'],
+                    'age_seconds' => $recentImage['age_seconds'],
+                ]);
+                $this->tempImagePaths = [$recentImage['path']];
+            } else {
+                \Illuminate\Support\Facades\Log::warning('[CREATE] ⚠ No se encontró imagen reciente');
+            }
+            
+            // Buscar PDF más reciente (subido en los últimos 5 minutos)
+            $recentPdf = $allPdfs->first(function ($file) {
+                return $file['age_seconds'] < 300; // 5 minutos
+            });
+            
+            if ($recentPdf) {
+                \Illuminate\Support\Facades\Log::info('[CREATE] ✓ PDF reciente encontrado', [
+                    'path' => $recentPdf['path'],
+                    'age_seconds' => $recentPdf['age_seconds'],
+                ]);
+                $this->tempPdfPaths = [$recentPdf['path']];
+            } else {
+                \Illuminate\Support\Facades\Log::info('[CREATE] ℹ No se encontró PDF reciente (puede ser opcional)');
+            }
+            
+            // Ahora procesar los archivos encontrados
             $this->processUploadedFiles();
             
             \Illuminate\Support\Facades\Log::info('[CREATE] PROCESS UPLOADED FILES COMPLETADO');

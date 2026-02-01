@@ -264,7 +264,66 @@ class EditNews extends EditRecord
      */
     protected function afterSave(): void
     {
-        $this->processUploadedFiles();
+        \Illuminate\Support\Facades\Log::info('[EDIT] ════════════════════════════════════════');
+        \Illuminate\Support\Facades\Log::info('[EDIT] ▶▶▶ BUSCANDO ARCHIVOS EN MINIO-TEMP ◀◀◀');
+        \Illuminate\Support\Facades\Log::info('[EDIT] ════════════════════════════════════════');
+        
+        try {
+            // Buscar archivos más recientes en minio-temp
+            $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
+            
+            $allImages = collect($tempDisk->allFiles('images'))
+                ->map(function ($path) use ($tempDisk) {
+                    return [
+                        'path' => $path,
+                        'timestamp' => $tempDisk->lastModified($path),
+                        'age_seconds' => time() - $tempDisk->lastModified($path),
+                    ];
+                })
+                ->sortByDesc('timestamp');
+            
+            $allPdfs = collect($tempDisk->allFiles('pdfs'))
+                ->map(function ($path) use ($tempDisk) {
+                    return [
+                        'path' => $path,
+                        'timestamp' => $tempDisk->lastModified($path),
+                        'age_seconds' => time() - $tempDisk->lastModified($path),
+                    ];
+                })
+                ->sortByDesc('timestamp');
+            
+            \Illuminate\Support\Facades\Log::info('[EDIT] Archivos en minio-temp', [
+                'images_count' => $allImages->count(),
+                'pdfs_count' => $allPdfs->count(),
+            ]);
+            
+            // Buscar imagen reciente (últimos 5 minutos)
+            $recentImage = $allImages->first(function ($file) {
+                return $file['age_seconds'] < 300;
+            });
+            
+            if ($recentImage) {
+                \Illuminate\Support\Facades\Log::info('[EDIT] ✓ Imagen reciente encontrada', $recentImage);
+                $this->tempImagePaths = [$recentImage['path']];
+            }
+            
+            // Buscar PDF reciente
+            $recentPdf = $allPdfs->first(function ($file) {
+                return $file['age_seconds'] < 300;
+            });
+            
+            if ($recentPdf) {
+                \Illuminate\Support\Facades\Log::info('[EDIT] ✓ PDF reciente encontrado', $recentPdf);
+                $this->tempPdfPaths = [$recentPdf['path']];
+            }
+            
+            $this->processUploadedFiles();
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('[EDIT] ERROR en afterSave', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+        }
     }
 
     /**
