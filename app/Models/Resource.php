@@ -84,7 +84,7 @@ class Resource extends Model
     public function getUrlAttribute(): string
     {
         // Siempre usar proxy - maneja fallback automáticamente
-        return url('/minio-proxy/' . urlencode($this->path));
+        return url('/minio-proxy/' . $this->path);
     }
 
     /**
@@ -103,7 +103,7 @@ class Resource extends Model
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
         // Siempre usar proxy - maneja fallback automáticamente
-        return url('/minio-proxy/' . urlencode($previewPath));
+        return url('/minio-proxy/' . $previewPath);
     }
 
     /**
