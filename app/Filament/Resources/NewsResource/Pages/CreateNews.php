@@ -8,6 +8,7 @@ use App\Filament\Resources\NewsResource;
 use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
+use App\Helpers\DebugLogger;
 
 class CreateNews extends CreateRecord
 {
@@ -104,12 +105,12 @@ class CreateNews extends CreateRecord
      */
     protected function processUploadedFiles(): void
     {
-        \Illuminate\Support\Facades\Log::channel('uploads')->info('🔵 INICIO processUploadedFiles', [
+        DebugLogger::upload('INICIO processUploadedFiles (CREATE)', [
             'news_id' => $this->record->id,
             'data_keys' => array_keys($this->data),
             'has_main_image' => !empty($this->data['main_image_temp']),
             'has_pdf' => !empty($this->data['pdf_file']),
-            'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
+            'memory_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
         ]);
         
         try {
@@ -117,7 +118,7 @@ class CreateNews extends CreateRecord
             if (!empty($this->data['main_image_temp'])) {
                 $imagePath = $this->data['main_image_temp'];
                 
-                \Illuminate\Support\Facades\Log::channel('uploads')->info('📸 Procesando imagen principal', [
+                DebugLogger::image('Procesando imagen principal', [
                     'temp_path' => $imagePath,
                     'news_id' => $this->record->id,
                 ]);
@@ -125,11 +126,11 @@ class CreateNews extends CreateRecord
                 // Obtener el archivo temporal
                 $tempFilePath = storage_path('app/public/' . $imagePath);
                 
-                \Illuminate\Support\Facades\Log::channel('uploads')->debug('🔍 Verificando archivo temporal', [
+                DebugLogger::debug('Verificando archivo temporal', [
                     'temp_file_path' => $tempFilePath,
                     'exists' => file_exists($tempFilePath),
                     'readable' => is_readable($tempFilePath),
-                    'size' => file_exists($tempFilePath) ? filesize($tempFilePath) : 0,
+                    'size_bytes' => file_exists($tempFilePath) ? filesize($tempFilePath) : 0,
                 ]);
                 
                 if (file_exists($tempFilePath)) {
@@ -142,35 +143,34 @@ class CreateNews extends CreateRecord
                         true
                     );
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ UploadedFile creado', [
+                    DebugLogger::success('UploadedFile creado', [
                         'name' => $uploadedFile->getClientOriginalName(),
-                        'size' => $uploadedFile->getSize(),
+                        'size_mb' => round($uploadedFile->getSize() / 1024 / 1024, 2),
                         'mime' => $uploadedFile->getMimeType(),
                     ]);
                     
                     // Procesar y almacenar en MinIO
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('📤 Llamando a ImageService');
+                    DebugLogger::upload('Llamando a ImageService');
                     $imageService = app(\App\Services\ImageService::class);
                     $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ Imagen procesada por ImageService', [
+                    DebugLogger::success('Imagen procesada por ImageService', [
                         'resource_id' => $resource->id,
                         'path' => $resource->path,
                     ]);
                     
                     // Vincular recurso con la noticia
                     $this->record->resources()->attach($resource->id, ['type' => 'main']);
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🔗 Recurso vinculado a noticia');
+                    DebugLogger::success('Recurso vinculado a noticia');
                     
                     // Eliminar archivo temporal
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🗑️  Archivo temporal eliminado');
+                    DebugLogger::info('Archivo temporal eliminado');
                     
                 } else {
-                    \Illuminate\Support\Facades\Log::channel('uploads')->error('❌ Archivo temporal NO EXISTE', [
+                    DebugLogger::error('Archivo temporal NO EXISTE', [
                         'expected_path' => $tempFilePath,
                         'storage_public_path' => storage_path('app/public'),
-                        'ls_storage_public' => scandir(storage_path('app/public')),
                     ]);
                 }
             }
@@ -214,20 +214,20 @@ class CreateNews extends CreateRecord
                     // Eliminar archivo temporal
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ PDF procesado exitosamente', [
+                    DebugLogger::success('PDF procesado exitosamente', [
                         'resource_id' => $resource->id,
                     ]);
                 }
             }
             
-            \Illuminate\Support\Facades\Log::channel('uploads')->info('🟢 FIN processUploadedFiles - ÉXITO');
+            DebugLogger::success('FIN processUploadedFiles - ÉXITO');
             
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::channel('uploads')->error('🔴 ERROR EN processUploadedFiles', [
+            DebugLogger::error('ERROR EN processUploadedFiles', [
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString(),
+                'trace' => substr($e->getTraceAsString(), 0, 500),
             ]);
             
             Notification::make()

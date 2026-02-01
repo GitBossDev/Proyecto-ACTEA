@@ -1,5 +1,8 @@
 <?php
 
+// DEBUG: Logging directo a STDERR para Coolify
+require __DIR__.'/../debug_bootstrap.php';
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 

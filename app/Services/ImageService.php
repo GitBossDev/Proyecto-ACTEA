@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use App\Helpers\DebugLogger;
 
 class ImageService
 {
@@ -41,32 +42,32 @@ class ImageService
     public function processAndStore(UploadedFile $file, string $folder = 'news/images', ?int $userId = null): Resource
     {
         try {
-            Log::channel('uploads')->info('🎨 [ImageService] INICIO processAndStore', [
+            DebugLogger::image('[ImageService] INICIO processAndStore', [
                 'filename' => $file->getClientOriginalName(),
-                'size' => $file->getSize() . ' bytes (' . round($file->getSize() / 1024 / 1024, 2) . ' MB)',
+                'size_mb' => round($file->getSize() / 1024 / 1024, 2),
                 'mime' => $file->getMimeType(),
                 'folder' => $folder,
                 'user_id' => $userId,
-                'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
+                'memory_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
             ]);
             
             // Validar que el archivo sea una imagen
-            Log::channel('uploads')->debug('🔍 Validando imagen');
+            DebugLogger::debug('Validando imagen');
             if (!$this->isValidImage($file)) {
                 throw new \RuntimeException('El archivo no es una imagen válida o excede el tamaño máximo');
             }
-            Log::channel('uploads')->info('✅ Imagen válida');
+            DebugLogger::success('Imagen válida');
             
             // Verificar conexión con MinIO ANTES de procesar
             // Patrón similar a TranslationService::isAvailable()
-            Log::channel('uploads')->debug('🔍 Verificando disponibilidad de MinIO');
+            DebugLogger::debug('Verificando disponibilidad de MinIO');
             if (!$this->minioService->isAvailable()) {
                 throw new \RuntimeException(
                     'MinIO no está disponible. Verifica que el servicio esté corriendo. ' .
                     'Endpoint: ' . config('services.minio.endpoint')
                 );
             }
-            Log::channel('uploads')->info('✅ MinIO disponible');
+            DebugLogger::success('MinIO disponible');
             
             // Generar nombre anónimo único usando ULID
             $baseFilename = Str::ulid()->toBase32();
