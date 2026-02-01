@@ -75,10 +75,24 @@ class News extends Model
     {
         $slug = Str::slug($title);
         $originalSlug = $slug;
-        $counter = 1;
+        $counter = 2; // Comenzar desde 2 para el primer duplicado
 
         // Verificar si el slug existe, excluyendo el registro actual si es una actualización
+        $query = static::where('slug', $slug);
+        
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+        
+        // Si el slug original no existe, usarlo
+        if (!$query->exists()) {
+            return $slug;
+        }
+        
+        // Si existe, buscar el siguiente disponible
         while (true) {
+            $slug = $originalSlug . '-' . $counter;
+            
             $query = static::where('slug', $slug);
             
             if ($ignoreId) {
@@ -90,9 +104,7 @@ class News extends Model
                 break;
             }
             
-            // Si existe, incrementar contador
             $counter++;
-            $slug = $originalSlug . '-' . $counter;
         }
 
         return $slug;

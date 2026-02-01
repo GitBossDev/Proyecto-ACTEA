@@ -80,8 +80,43 @@ class NewsResource extends Resource
                 Forms\Components\Section::make('Archivos Adjuntos')
                     ->description('Imagen principal y documento PDF opcional')
                     ->schema([
+                        // Mostrar imagen actual en edición
+                        Forms\Components\Placeholder::make('current_image_preview')
+                            ->label('Imagen Actual')
+                            ->content(function ($record) {
+                                if (!$record) {
+                                    return null;
+                                }
+                                
+                                $mainImage = $record->mainImage();
+                                if (!$mainImage) {
+                                    return new \Illuminate\Support\HtmlString('<p class="text-sm text-gray-500">Sin imagen</p>');
+                                }
+                                
+                                $previewUrl = $mainImage->preview_url;
+                                $imageUrl = $mainImage->url;
+                                
+                                return new \Illuminate\Support\HtmlString(
+                                    '<div class="space-y-2">
+                                        <a href="' . $imageUrl . '" target="_blank" class="block">
+                                            <img src="' . $previewUrl . '" 
+                                                 alt="Imagen actual" 
+                                                 class="rounded-lg shadow-md max-w-xs hover:opacity-90 transition"
+                                                 onerror="this.onerror=null; this.src=\'/images/placeholder.jpg\'; this.alt=\'Error al cargar imagen\';">
+                                        </a>
+                                        <p class="text-xs text-gray-500">
+                                            <a href="' . $imageUrl . '" target="_blank" class="text-primary-600 hover:underline">
+                                                Ver imagen completa
+                                            </a>
+                                        </p>
+                                    </div>'
+                                );
+                            })
+                            ->visible(fn (string $operation, $record) => $operation === 'edit' && $record?->mainImage())
+                            ->columnSpanFull(),
+                        
                         Forms\Components\FileUpload::make('main_image_temp')
-                            ->label('Imagen Principal')
+                            ->label(fn (string $operation) => $operation === 'edit' ? 'Cambiar Imagen Principal' : 'Imagen Principal')
                             ->image()
                             ->imageEditor()
                             ->imageEditorAspectRatios([
