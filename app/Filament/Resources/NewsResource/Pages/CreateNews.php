@@ -130,11 +130,25 @@ class CreateNews extends CreateRecord
         try {
             // Procesar imagen principal
             if (!empty($this->data['main_image_temp'])) {
+                // Livewire puede devolver array o string
                 $imagePath = $this->data['main_image_temp'];
+                
+                // Si es array, tomar el primer elemento
+                if (is_array($imagePath)) {
+                    $imagePath = $imagePath[0] ?? null;
+                }
+                
+                if (!$imagePath) {
+                    DebugLogger::warning('⚠️ main_image_temp está vacío o es inválido', [
+                        'raw_value' => $this->data['main_image_temp'],
+                    ]);
+                    return;
+                }
                 
                 DebugLogger::image('Procesando imagen principal', [
                     'temp_path' => $imagePath,
                     'news_id' => $this->record->id,
+                    'is_array' => is_array($this->data['main_image_temp']),
                 ]);
                 
                 // El archivo está en storage/app/public/livewire-tmp
@@ -192,11 +206,25 @@ class CreateNews extends CreateRecord
             
             // Procesar PDF si existe
             if (!empty($this->data['pdf_file'])) {
+                // Livewire puede devolver array o string
                 $pdfPath = $this->data['pdf_file'];
+                
+                // Si es array, tomar el primer elemento
+                if (is_array($pdfPath)) {
+                    $pdfPath = $pdfPath[0] ?? null;
+                }
+                
+                if (!$pdfPath) {
+                    DebugLogger::warning('⚠️ pdf_file está vacío o es inválido', [
+                        'raw_value' => $this->data['pdf_file'],
+                    ]);
+                    return;
+                }
                 
                 DebugLogger::pdf('Procesando PDF', [
                     'temp_path' => $pdfPath,
                     'news_id' => $this->record->id,
+                    'is_array' => is_array($this->data['pdf_file']),
                 ]);
                 
                 $tempFilePath = storage_path('app/public/' . $pdfPath);
