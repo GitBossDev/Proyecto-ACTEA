@@ -92,14 +92,113 @@ class CreateNews extends CreateRecord
     }
 
     /**
-     * Después de crear, vincular la imagen principal con la noticia
+     * Después de crear, procesar y vincular archivos subidos
      */
     protected function afterCreate(): void
     {
-        $resourceId = $this->data['_main_image_resource_id'] ?? null;
-        
-        if ($resourceId && $this->record) {
-            $this->record->resources()->attach($resourceId, ['type' => 'main']);
+        $this->processUploadedFiles();
+    }
+
+    /**
+     * Procesar archivos subidos temporalmente y moverlos a MinIO
+     */
+    protected function processUploadedFiles(): void
+    {
+        try {
+            // Procesar imagen principal
+            if (!empty($this->data['main_image_temp'])) {
+                $imagePath = $this->data['main_image_temp'];
+                
+                \Illuminate\Support\Facades\Log::info('CreateNews: Procesando imagen principal', [
+                    'temp_path' => $imagePath,
+                    'news_id' => $this->record->id,
+                ]);
+                
+                // Obtener el archivo temporal
+                $tempFilePath = storage_path('app/public/' . $imagePath);
+                
+                if (file_exists($tempFilePath)) {
+                    // Crear UploadedFile desde el archivo temporal
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempFilePath,
+                        basename($imagePath),
+                        mime_content_type($tempFilePath),
+                        null,
+                        true
+                    );
+                    
+                    // Procesar y almacenar en MinIO
+                    $imageService = app(\App\Services\ImageService::class);
+                    $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
+                    
+                    // Vincular recurso con la noticia
+                    $this->record->resources()->attach($resource->id, ['type' => 'main']);
+                    
+                    // Eliminar archivo temporal
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
+                    
+                    \Illuminate\Support\Facades\Log::info('CreateNews: Imagen procesada exitosamente', [
+                        'resource_id' => $resource->id,
+                    ]);
+                }
+            }
+            
+            // Procesar PDF si existe
+            if (!empty($this->data['pdf_file'])) {
+                $pdfPath = $this->data['pdf_file'];
+                
+                \Illuminate\Support\Facades\Log::info('CreateNews: Procesando PDF', [
+                    'temp_path' => $pdfPath,
+                    'news_id' => $this->record->id,
+                ]);
+                
+                $tempFilePath = storage_path('app/public/' . $pdfPath);
+                
+                if (file_exists($tempFilePath)) {
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempFilePath,
+                        basename($pdfPath),
+                        'application/pdf',
+                        null,
+                        true
+                    );
+                    
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfData = $pdfService->store($uploadedFile, 'news/pdfs');
+                    
+                    // Crear recurso para el PDF
+                    $resource = \App\Models\Resource::create([
+                        'type' => 'document',
+                        'path' => $pdfData['path'],
+                        'filename' => $this->data['pdf_filename'] ?? $pdfData['original_name'],
+                        'mime_type' => 'application/pdf',
+                        'size' => $uploadedFile->getSize(),
+                        'user_id' => $this->record->user_id,
+                    ]);
+                    
+                    // Vincular recurso con la noticia
+                    $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
+                    
+                    // Eliminar archivo temporal
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
+                    
+                    \Illuminate\Support\Facades\Log::info('CreateNews: PDF procesado exitosamente', [
+                        'resource_id' => $resource->id,
+                    ]);
+                }
+            }
+            
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('CreateNews: Error procesando archivos', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            Notification::make()
+                ->danger()
+                ->title('Error al procesar archivos')
+                ->body('La noticia se guardó pero hubo un error al procesar los archivos: ' . $e->getMessage())
+                ->send();
         }
     }
 }

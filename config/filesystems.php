@@ -63,15 +63,23 @@ return [
         // MinIO - Almacenamiento local S3-compatible
         'minio' => [
             'driver' => 's3',
-            'key' => env('MINIO_ACCESS_KEY', 'actea_admin'),
-            'secret' => env('MINIO_SECRET_KEY', 'ActeaSecure2026!'),
-            'region' => env('MINIO_REGION', 'us-east-1'),
-            'bucket' => env('MINIO_BUCKET', 'actea'),
-            'url' => env('MINIO_URL', 'http://localhost:9000/actea'),
-            'endpoint' => env('MINIO_ENDPOINT', 'http://localhost:9000'),
-            'use_path_style_endpoint' => true,
-            'throw' => false,
-            'report' => false,
+            'key' => env('AWS_ACCESS_KEY_ID', env('MINIO_ACCESS_KEY', 'actea_admin')),
+            'secret' => env('AWS_SECRET_ACCESS_KEY', env('MINIO_SECRET_KEY', 'ActeaSecure2026!')),
+            'region' => env('AWS_DEFAULT_REGION', env('MINIO_REGION', 'us-east-1')),
+            'bucket' => env('AWS_BUCKET', env('MINIO_BUCKET', 'actea')),
+            'url' => env('AWS_URL', env('MINIO_URL', 'http://localhost:9000/actea')),
+            'endpoint' => env('AWS_ENDPOINT', env('MINIO_ENDPOINT', 'http://localhost:9000')),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', true),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => true,
+            'options' => [
+                'CacheControl' => 'max-age=31536000, public',
+                'Metadata' => [
+                    'uploaded-by' => 'actea',
+                ],
+            ],
+            'stream_reads' => true,
         ],
 
     ],

@@ -43,7 +43,24 @@ class ImageService
                 'filename' => $file->getClientOriginalName(),
                 'size' => $file->getSize(),
                 'mime' => $file->getMimeType(),
+                'folder' => $folder,
             ]);
+            
+            // Validar que el archivo sea una imagen
+            if (!$this->isValidImage($file)) {
+                throw new \RuntimeException('El archivo no es una imagen válida o excede el tamaño máximo');
+            }
+            
+            // Verificar conexión con MinIO
+            try {
+                Storage::disk('minio')->exists('');
+            } catch (\Exception $e) {
+                Log::error('ImageService: No se puede conectar con MinIO', [
+                    'error' => $e->getMessage(),
+                    'endpoint' => config('filesystems.disks.minio.endpoint'),
+                ]);
+                throw new \RuntimeException('No se puede conectar con el servicio de almacenamiento MinIO: ' . $e->getMessage());
+            }
             
             // Generar nombre anónimo único usando ULID
             $baseFilename = Str::ulid()->toBase32();
@@ -70,17 +87,28 @@ class ImageService
             Log::info('ImageService: Guardando en MinIO', [
                 'folder' => $folder,
                 'filename' => $filename,
+                'size' => strlen((string) $encodedOptimized),
             ]);
             
             // Guardar imagen optimizada en MinIO
             $path = "{$folder}/{$filename}";
-            Storage::disk('minio')->put($path, (string) $encodedOptimized, 'public');
+            $putResult = Storage::disk('minio')->put($path, (string) $encodedOptimized, 'public');
+            
+            if (!$putResult) {
+                throw new \RuntimeException('No se pudo guardar la imagen en MinIO');
+            }
             
             Log::info('ImageService: Guardando preview en MinIO');
             
             // Guardar imagen preview en MinIO
             $previewPath = "{$folder}/{$previewFilename}";
-            Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
+            $putPreviewResult = Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
+            
+            if (!$putPreviewResult) {
+                // Eliminar la imagen principal si el preview falla
+                Storage::disk('minio')->delete($path);
+                throw new \RuntimeException('No se pudo guardar el preview en MinIO');
+            }
             
             Log::info('ImageService: Creando registro en base de datos');
             
@@ -96,6 +124,8 @@ class ImageService
             
             Log::info('ImageService: Procesamiento completado exitosamente', [
                 'resource_id' => $resource->id,
+                'path' => $path,
+                'url' => $resource->url,
             ]);
             
             return $resource;

@@ -92,52 +92,11 @@ class NewsResource extends Resource
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxSize(5120) // 5MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
+                            ->disk('public')
+                            ->directory('temp/news/images')
+                            ->visibility('public')
+                            ->preserveFilenames(false)
                             ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
-                            ->afterStateUpdated(function ($state, Forms\Set $set, ?News $record) {
-                                if (!$state) return;
-                                
-                                try {
-                                    Log::info('FileUpload: Iniciando procesamiento de imagen', [
-                                        'state' => $state,
-                                        'record_exists' => $record?->exists ?? false,
-                                    ]);
-                                    
-                                    $imageService = app(ImageService::class);
-                                    $resource = $imageService->processAndStore($state, 'news/images');
-                                    
-                                    Log::info('FileUpload: Imagen procesada', [
-                                        'resource_id' => $resource->id,
-                                        'path' => $resource->path,
-                                    ]);
-                                    
-                                    // Si el registro existe, vincular inmediatamente
-                                    if ($record && $record->exists) {
-                                        // Eliminar imagen principal anterior
-                                        $oldMainImage = $record->mainImage();
-                                        if ($oldMainImage) {
-                                            $imageService->delete($oldMainImage->path, $oldMainImage);
-                                            $record->resources()->detach($oldMainImage->id);
-                                        }
-                                        
-                                        // Vincular nueva imagen
-                                        $record->resources()->attach($resource->id, ['type' => 'main']);
-                                    }
-                                    
-                                    // Guardar resource_id temporalmente para el hook de creación
-                                    $set('_main_image_resource_id', $resource->id);
-                                    
-                                    Log::info('FileUpload: Procesamiento completado exitosamente');
-                                    
-                                } catch (\Exception $e) {
-                                    Log::error('FileUpload: Error procesando imagen', [
-                                        'error' => $e->getMessage(),
-                                        'trace' => $e->getTraceAsString(),
-                                    ]);
-                                    
-                                    // Re-lanzar la excepción para que Livewire muestre el error
-                                    throw $e;
-                                }
-                            })
                             ->dehydrated(false)
                             ->columnSpanFull(),
 
@@ -159,7 +118,12 @@ class NewsResource extends Resource
                             ->label('Documento PDF (Opcional)')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240) // 10MB
+                            ->disk('public')
+                            ->directory('temp/news/pdfs')
+                            ->visibility('public')
+                            ->preserveFilenames(false)
                             ->helperText('Formato: PDF. Máximo 10MB. Almacenado en MinIO.')
+                            ->dehydrated(false)
                             ->live()
                             ->columnSpan(1),
 

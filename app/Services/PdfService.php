@@ -16,22 +16,64 @@ class PdfService
      * @param UploadedFile $file Archivo PDF subido
      * @param string $folder Carpeta donde guardar en MinIO
      * @return array ['path' => ruta_archivo, 'original_name' => nombre_original]
+     * @throws \RuntimeException Si hay error al guardar
      */
     public function store(UploadedFile $file, string $folder = 'news/pdfs'): array
     {
-        // Generar nombre anónimo único usando ULID
-        $filename = Str::ulid()->toBase32() . '.pdf';
-        
-        // Construir ruta completa
-        $path = "{$folder}/{$filename}";
-        
-        // Guardar archivo en MinIO
-        Storage::disk('minio')->put($path, $file->get(), 'public');
-        
-        return [
-            'path' => $path,
-            'original_name' => $file->getClientOriginalName(),
-        ];
+        try {
+            \Illuminate\Support\Facades\Log::info('PdfService: Iniciando almacenamiento', [
+                'filename' => $file->getClientOriginalName(),
+                'size' => $file->getSize(),
+                'folder' => $folder,
+            ]);
+            
+            // Validar que el archivo sea un PDF válido
+            if (!$this->isValidPdf($file)) {
+                throw new \RuntimeException('El archivo no es un PDF válido o excede el tamaño máximo');
+            }
+            
+            // Verificar conexión con MinIO
+            try {
+                Storage::disk('minio')->exists('');
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('PdfService: No se puede conectar con MinIO', [
+                    'error' => $e->getMessage(),
+                    'endpoint' => config('filesystems.disks.minio.endpoint'),
+                ]);
+                throw new \RuntimeException('No se puede conectar con el servicio de almacenamiento MinIO: ' . $e->getMessage());
+            }
+            
+            // Generar nombre anónimo único usando ULID
+            $filename = Str::ulid()->toBase32() . '.pdf';
+            
+            // Construir ruta completa
+            $path = "{$folder}/{$filename}";
+            
+            // Guardar archivo en MinIO
+            $putResult = Storage::disk('minio')->put($path, $file->get(), 'public');
+            
+            if (!$putResult) {
+                throw new \RuntimeException('No se pudo guardar el PDF en MinIO');
+            }
+            
+            \Illuminate\Support\Facades\Log::info('PdfService: PDF almacenado exitosamente', [
+                'path' => $path,
+                'size' => $file->getSize(),
+            ]);
+            
+            return [
+                'path' => $path,
+                'original_name' => $file->getClientOriginalName(),
+            ];
+            
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('PdfService: Error en store', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            throw $e;
+        }
     }
 
     /**

@@ -123,4 +123,126 @@ class EditNews extends EditRecord
     {
         return $this->getResource()::getUrl('index');
     }
+
+    /**
+     * Después de guardar, procesar archivos nuevos si existen
+     */
+    protected function afterSave(): void
+    {
+        $this->processUploadedFiles();
+    }
+
+    /**
+     * Procesar archivos subidos temporalmente y moverlos a MinIO
+     */
+    protected function processUploadedFiles(): void
+    {
+        try {
+            // Procesar imagen principal si se subió una nueva
+            if (!empty($this->data['main_image_temp'])) {
+                $imagePath = $this->data['main_image_temp'];
+                
+                \Illuminate\Support\Facades\Log::info('EditNews: Procesando nueva imagen principal', [
+                    'temp_path' => $imagePath,
+                    'news_id' => $this->record->id,
+                ]);
+                
+                // Eliminar imagen anterior
+                $oldMainImage = $this->record->mainImage();
+                if ($oldMainImage) {
+                    $imageService = app(\App\Services\ImageService::class);
+                    $imageService->delete($oldMainImage->path, $oldMainImage);
+                    $this->record->resources()->detach($oldMainImage->id);
+                }
+                
+                // Procesar nueva imagen
+                $tempFilePath = storage_path('app/public/' . $imagePath);
+                
+                if (file_exists($tempFilePath)) {
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempFilePath,
+                        basename($imagePath),
+                        mime_content_type($tempFilePath),
+                        null,
+                        true
+                    );
+                    
+                    $imageService = app(\App\Services\ImageService::class);
+                    $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
+                    
+                    $this->record->resources()->attach($resource->id, ['type' => 'main']);
+                    
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
+                    
+                    \Illuminate\Support\Facades\Log::info('EditNews: Imagen actualizada exitosamente', [
+                        'resource_id' => $resource->id,
+                    ]);
+                }
+            }
+            
+            // Procesar PDF si se subió uno nuevo
+            if (!empty($this->data['pdf_file'])) {
+                $pdfPath = $this->data['pdf_file'];
+                
+                \Illuminate\Support\Facades\Log::info('EditNews: Procesando nuevo PDF', [
+                    'temp_path' => $pdfPath,
+                    'news_id' => $this->record->id,
+                ]);
+                
+                // Eliminar PDF anterior
+                $oldPdf = $this->record->pdfs()->first();
+                if ($oldPdf) {
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfService->delete($oldPdf->path);
+                    $this->record->resources()->detach($oldPdf->id);
+                    $oldPdf->delete();
+                }
+                
+                // Procesar nuevo PDF
+                $tempFilePath = storage_path('app/public/' . $pdfPath);
+                
+                if (file_exists($tempFilePath)) {
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempFilePath,
+                        basename($pdfPath),
+                        'application/pdf',
+                        null,
+                        true
+                    );
+                    
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfData = $pdfService->store($uploadedFile, 'news/pdfs');
+                    
+                    $resource = \App\Models\Resource::create([
+                        'type' => 'document',
+                        'path' => $pdfData['path'],
+                        'filename' => $this->data['pdf_filename'] ?? $pdfData['original_name'],
+                        'mime_type' => 'application/pdf',
+                        'size' => $uploadedFile->getSize(),
+                        'user_id' => $this->record->user_id,
+                    ]);
+                    
+                    $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
+                    
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
+                    
+                    \Illuminate\Support\Facades\Log::info('EditNews: PDF actualizado exitosamente', [
+                        'resource_id' => $resource->id,
+                    ]);
+                }
+            }
+            
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('EditNews: Error procesando archivos', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            Notification::make()
+                ->danger()
+                ->title('Error al procesar archivos')
+                ->body('Los cambios se guardaron pero hubo un error al procesar los archivos: ' . $e->getMessage())
+                ->send();
+        }
+    }
 }
