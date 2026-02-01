@@ -15,7 +15,7 @@ class CreateNews extends CreateRecord
     protected static string $resource = NewsResource::class;
 
     /**
-     * Mutar datos antes de crear para generar slug único
+     * Mutar datos antes de crear para generar slug único y asignar usuario
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
@@ -27,6 +27,19 @@ class CreateNews extends CreateRecord
             'slug' => $data['slug'],
         ]);
         
+        // Asignar usuario automáticamente
+        $data['user_id'] = auth()->id();
+        
+        // Si es borrador, no asignar fecha de publicación
+        if ($data['status'] === 'borrador') {
+            $data['published_at'] = null;
+        }
+        
+        // Si es pendiente, tampoco asignar fecha (la asigna el admin al aprobar)
+        if ($data['status'] === 'pendiente') {
+            $data['published_at'] = null;
+        }
+
         return $data;
     }
 
@@ -86,26 +99,6 @@ class CreateNews extends CreateRecord
                 ->url($this->getResource()::getUrl('index'))
                 ->color('gray'),
         ];
-    }
-
-    /**
-     * Asignar usuario automáticamente antes de crear
-     */
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        $data['user_id'] = auth()->id();
-        
-        // Si es borrador, no asignar fecha de publicación
-        if ($data['status'] === 'borrador') {
-            $data['published_at'] = null;
-        }
-        
-        // Si es pendiente, tampoco asignar fecha (la asigna el admin al aprobar)
-        if ($data['status'] === 'pendiente') {
-            $data['published_at'] = null;
-        }
-
-        return $data;
     }
 
     /**

@@ -105,8 +105,6 @@ class Resource extends Model
         // Siempre usar proxy - maneja fallback automáticamente
         return url('/minio-proxy/' . urlencode($previewPath));
     }
-        return url('/minio-proxy/' . urlencode($previewPath));
-    }
 
     /**
      * Obtener tamaño formateado
