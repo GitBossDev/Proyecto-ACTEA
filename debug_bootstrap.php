@@ -37,4 +37,30 @@ debug_log("REQUEST INICIADO", [
     'method' => $_SERVER['REQUEST_METHOD'] ?? 'unknown',
     'uri' => $_SERVER['REQUEST_URI'] ?? 'unknown',
     'files' => !empty($_FILES) ? array_keys($_FILES) : [],
+    'content_length' => $_SERVER['CONTENT_LENGTH'] ?? '0',
+    'content_type' => $_SERVER['CONTENT_TYPE'] ?? 'unknown',
 ]);
+
+// Si es el endpoint de upload, loggear más detalles
+if (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/livewire/upload-file') !== false) {
+    debug_log("🔥 UPLOAD-FILE ENDPOINT ALCANZADO", [
+        'php_version' => PHP_VERSION,
+        'memory_limit' => ini_get('memory_limit'),
+        'upload_max_filesize' => ini_get('upload_max_filesize'),
+        'post_max_size' => ini_get('post_max_size'),
+        'max_execution_time' => ini_get('max_execution_time'),
+        'files_count' => count($_FILES),
+        'post_keys' => array_keys($_POST),
+        'input_stream_available' => file_exists('php://input'),
+    ]);
+    
+    // Intentar loggear el input raw si existe
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $input = file_get_contents('php://input', false, null, 0, 1000);
+        debug_log("🔥 UPLOAD INPUT RAW (primeros 1000 bytes)", [
+            'length' => strlen($input),
+            'starts_with' => substr($input, 0, 100),
+        ]);
+    }
+}
+

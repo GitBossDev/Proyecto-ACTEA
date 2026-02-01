@@ -112,6 +112,9 @@ RUN { \
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
 
+# Configurar PHP-FPM
+COPY docker/php-fpm/www.conf /usr/local/etc/php-fpm.d/www.conf
+
 # Configurar Supervisor
 COPY docker/supervisor/supervisord.conf /etc/supervisord.conf
 
