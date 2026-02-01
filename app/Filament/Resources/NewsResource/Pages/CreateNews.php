@@ -123,72 +123,81 @@ class CreateNews extends CreateRecord
                     'news_id' => $this->record->id,
                 ]);
                 
-                // Obtener el archivo temporal
-                $tempFilePath = storage_path('app/public/' . $imagePath);
+                // El archivo ya está en MinIO (disk minio, directorio temp)
+                // Descargar temporalmente para procesarlo
+                $tempContent = \Illuminate\Support\Facades\Storage::disk('minio')->get($imagePath);
                 
-                DebugLogger::debug('Verificando archivo temporal', [
-                    'temp_file_path' => $tempFilePath,
-                    'exists' => file_exists($tempFilePath),
-                    'readable' => is_readable($tempFilePath),
-                    'size_bytes' => file_exists($tempFilePath) ? filesize($tempFilePath) : 0,
+                if (!$tempContent) {
+                    DebugLogger::error('Archivo no encontrado en MinIO', [
+                        'path' => $imagePath,
+                    ]);
+                    throw new \RuntimeException('No se pudo leer el archivo desde MinIO');
+                }
+                
+                // Crear archivo temporal local para procesarlo
+                $tempLocalPath = sys_get_temp_dir() . '/' . basename($imagePath);
+                file_put_contents($tempLocalPath, $tempContent);
+                
+                DebugLogger::debug('Archivo descargado de MinIO', [
+                    'minio_path' => $imagePath,
+                    'local_path' => $tempLocalPath,
+                    'size_bytes' => filesize($tempLocalPath),
                 ]);
                 
-                if (file_exists($tempFilePath)) {
-                    // Crear UploadedFile desde el archivo temporal
-                    $uploadedFile = new \Illuminate\Http\UploadedFile(
-                        $tempFilePath,
-                        basename($imagePath),
-                        mime_content_type($tempFilePath),
-                        null,
-                        true
-                    );
-                    
-                    DebugLogger::success('UploadedFile creado', [
-                        'name' => $uploadedFile->getClientOriginalName(),
-                        'size_mb' => round($uploadedFile->getSize() / 1024 / 1024, 2),
-                        'mime' => $uploadedFile->getMimeType(),
-                    ]);
-                    
-                    // Procesar y almacenar en MinIO
-                    DebugLogger::upload('Llamando a ImageService');
-                    $imageService = app(\App\Services\ImageService::class);
-                    $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
-                    
-                    DebugLogger::success('Imagen procesada por ImageService', [
-                        'resource_id' => $resource->id,
-                        'path' => $resource->path,
-                    ]);
-                    
-                    // Vincular recurso con la noticia
-                    $this->record->resources()->attach($resource->id, ['type' => 'main']);
-                    DebugLogger::success('Recurso vinculado a noticia');
-                    
-                    // Eliminar archivo temporal
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
-                    DebugLogger::info('Archivo temporal eliminado');
-                    
-                } else {
-                    DebugLogger::error('Archivo temporal NO EXISTE', [
-                        'expected_path' => $tempFilePath,
-                        'storage_public_path' => storage_path('app/public'),
-                    ]);
-                }
+                // Crear UploadedFile desde el archivo temporal local
+                $uploadedFile = new \Illuminate\Http\UploadedFile(
+                    $tempLocalPath,
+                    basename($imagePath),
+                    mime_content_type($tempLocalPath),
+                    null,
+                    true
+                );
+                
+                DebugLogger::success('UploadedFile creado', [
+                    'name' => $uploadedFile->getClientOriginalName(),
+                    'size_mb' => round($uploadedFile->getSize() / 1024 / 1024, 2),
+                    'mime' => $uploadedFile->getMimeType(),
+                ]);
+                
+                // Procesar y almacenar en MinIO
+                DebugLogger::upload('Llamando a ImageService');
+                $imageService = app(\App\Services\ImageService::class);
+                $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
+                
+                DebugLogger::success('Imagen procesada por ImageService', [
+                    'resource_id' => $resource->id,
+                    'path' => $resource->path,
+                ]);
+                
+                // Vincular recurso con la noticia
+                $this->record->resources()->attach($resource->id, ['type' => 'main']);
+                DebugLogger::success('Recurso vinculado a noticia');
+                
+                // Eliminar archivo temporal de MinIO y archivo local
+                \Illuminate\Support\Facades\Storage::disk('minio')->delete($imagePath);
+                @unlink($tempLocalPath);
+                DebugLogger::info('Archivos temporales eliminados');
             }
             
             // Procesar PDF si existe
             if (!empty($this->data['pdf_file'])) {
                 $pdfPath = $this->data['pdf_file'];
                 
-                \Illuminate\Support\Facades\Log::channel('uploads')->info('📄 Procesando PDF', [
+                DebugLogger::pdf('Procesando PDF', [
                     'temp_path' => $pdfPath,
                     'news_id' => $this->record->id,
                 ]);
                 
-                $tempFilePath = storage_path('app/public/' . $pdfPath);
+                // El archivo ya está en MinIO
+                $tempContent = \Illuminate\Support\Facades\Storage::disk('minio')->get($pdfPath);
                 
-                if (file_exists($tempFilePath)) {
+                if ($tempContent) {
+                    // Crear archivo temporal local
+                    $tempLocalPath = sys_get_temp_dir() . '/' . basename($pdfPath);
+                    file_put_contents($tempLocalPath, $tempContent);
+                    
                     $uploadedFile = new \Illuminate\Http\UploadedFile(
-                        $tempFilePath,
+                        $tempLocalPath,
                         basename($pdfPath),
                         'application/pdf',
                         null,
@@ -211,8 +220,9 @@ class CreateNews extends CreateRecord
                     // Vincular recurso con la noticia
                     $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
                     
-                    // Eliminar archivo temporal
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
+                    // Eliminar archivos temporales
+                    \Illuminate\Support\Facades\Storage::disk('minio')->delete($pdfPath);
+                    @unlink($tempLocalPath);
                     
                     DebugLogger::success('PDF procesado exitosamente', [
                         'resource_id' => $resource->id,

@@ -92,7 +92,7 @@ class NewsResource extends Resource
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxSize(5120) // 5MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
-                            ->disk('public')
+                            ->disk('minio')
                             ->directory('temp/news/images')
                             ->visibility('public')
                             ->preserveFilenames(false)
@@ -118,7 +118,7 @@ class NewsResource extends Resource
                             ->label('Documento PDF (Opcional)')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240) // 10MB
-                            ->disk('public')
+                            ->disk('minio')
                             ->directory('temp/news/pdfs')
                             ->visibility('public')
                             ->preserveFilenames(false)
