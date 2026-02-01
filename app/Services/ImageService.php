@@ -61,13 +61,17 @@ class ImageService
             // Verificar conexión con MinIO ANTES de procesar
             // Patrón similar a TranslationService::isAvailable()
             DebugLogger::debug('Verificando disponibilidad de MinIO');
-            if (!$this->minioService->isAvailable()) {
-                throw new \RuntimeException(
-                    'MinIO no está disponible. Verifica que el servicio esté corriendo. ' .
-                    'Endpoint: ' . config('services.minio.endpoint')
-                );
+            $minioAvailable = $this->minioService->isAvailable();
+            
+            if (!$minioAvailable) {
+                DebugLogger::warning('⚠️ MinIO no disponible - usando storage local', [
+                    'disk' => 'public',
+                    'endpoint' => config('services.minio.endpoint'),
+                ]);
+                // Continuamos con storage local en lugar de lanzar excepción
+            } else {
+                DebugLogger::success('MinIO disponible');
             }
-            DebugLogger::success('MinIO disponible');
             
             // Generar nombre anónimo único usando ULID
             $baseFilename = Str::ulid()->toBase32();
@@ -119,42 +123,47 @@ class ImageService
                 'size_bytes' => strlen((string) $encodedPreview),
             ]);
             
-            Log::channel('uploads')->info('☁️  Guardando imagen optimizada en MinIO', [
-                'disk' => 'minio',
+            Log::channel('uploads')->info('☁️  Guardando imagen optimizada', [
+                'disk' => $minioAvailable ? 'minio' : 'public (fallback)',
                 'folder' => $folder,
                 'filename' => $filename,
                 'full_path' => "{$folder}/{$filename}",
                 'size' => strlen((string) $encodedOptimized),
             ]);
             
-            // Guardar imagen optimizada en MinIO
+            // Seleccionar disk según disponibilidad de MinIO
+            $disk = $minioAvailable ? 'minio' : 'public';
+            
+            // Guardar imagen optimizada
             $path = "{$folder}/{$filename}";
-            $putResult = Storage::disk('minio')->put($path, (string) $encodedOptimized, 'public');
+            $putResult = Storage::disk($disk)->put($path, (string) $encodedOptimized, 'public');
             
             if (!$putResult) {
-                throw new \RuntimeException('No se pudo guardar la imagen en MinIO');
+                throw new \RuntimeException("No se pudo guardar la imagen en {$disk}");
             }
             
-            Log::channel('uploads')->info('✅ Imagen guardada en MinIO', [
+            Log::channel('uploads')->info('✅ Imagen guardada', [
                 'path' => $path,
+                'disk' => $disk,
                 'result' => $putResult,
             ]);
             
-            Log::channel('uploads')->info('☁️  Guardando preview en MinIO');
+            Log::channel('uploads')->info('☁️  Guardando preview');
             
-            // Guardar imagen preview en MinIO
+            // Guardar imagen preview
             $previewPath = "{$folder}/{$previewFilename}";
-            $putPreviewResult = Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
+            $putPreviewResult = Storage::disk($disk)->put($previewPath, (string) $encodedPreview, 'public');
             
             if (!$putPreviewResult) {
                 Log::channel('uploads')->error('❌ Error guardando preview, eliminando imagen principal');
                 // Eliminar la imagen principal si el preview falla
-                Storage::disk('minio')->delete($path);
-                throw new \RuntimeException('No se pudo guardar el preview en MinIO');
+                Storage::disk($disk)->delete($path);
+                throw new \RuntimeException("No se pudo guardar el preview en {$disk}");
             }
             
-            Log::channel('uploads')->info('✅ Preview guardado en MinIO', [
+            Log::channel('uploads')->info('✅ Preview guardado', [
                 'preview_path' => $previewPath,
+                'disk' => $disk,
             ]);
             
             Log::channel('uploads')->info('💾 Creando registro en base de datos');

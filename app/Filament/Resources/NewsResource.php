@@ -98,21 +98,15 @@ class NewsResource extends Resource
                             ->preserveFilenames(false)
                             ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
                             ->dehydrated(false)
-                            ->columnSpanFull(),
+                            ->live()
+                            ->columnSpan(1),
 
                         Forms\Components\TextInput::make('main_image_description')
                             ->label('Descripción de la Imagen')
                             ->maxLength(500)
                             ->helperText('Texto alternativo o descripción de la imagen para SEO y accesibilidad')
-                            ->afterStateUpdated(function ($state, Forms\Get $get) {
-                                $resourceId = $get('_main_image_resource_id');
-                                if ($resourceId && $state) {
-                                    ResourceModel::find($resourceId)?->update(['description' => $state]);
-                                }
-                            })
-                            ->live(onBlur: true)
-                            ->visible(fn (Forms\Get $get): bool => filled($get('_main_image_resource_id')))
-                            ->columnSpanFull(),
+                            ->visible(fn (Forms\Get $get): bool => filled($get('main_image_temp')))
+                            ->columnSpan(1),
 
                         Forms\Components\FileUpload::make('pdf_file')
                             ->label('Documento PDF (Opcional)')

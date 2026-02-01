@@ -44,13 +44,17 @@ class PdfService
             
             // Verificar conexión con MinIO ANTES de procesar
             \Illuminate\Support\Facades\Log::channel('uploads')->debug('🔍 Verificando disponibilidad de MinIO');
-            if (!$this->minioService->isAvailable()) {
-                throw new \RuntimeException(
-                    'MinIO no está disponible. Verifica que el servicio esté corriendo. ' .
-                    'Endpoint: ' . config('services.minio.endpoint')
-                );
+            $minioAvailable = $this->minioService->isAvailable();
+            
+            if (!$minioAvailable) {
+                \Illuminate\Support\Facades\Log::channel('uploads')->warning('⚠️ MinIO no disponible - usando storage local', [
+                    'disk' => 'public',
+                    'endpoint' => config('services.minio.endpoint'),
+                ]);
+                // Continuamos con storage local en lugar de lanzar excepción
+            } else {
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ MinIO disponible');
             }
-            \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ MinIO disponible');
             
             // Generar nombre anónimo único usando ULID
             $filename = Str::ulid()->toBase32() . '.pdf';
@@ -62,17 +66,20 @@ class PdfService
             // Construir ruta completa
             $path = "{$folder}/{$filename}";
             
-            \Illuminate\Support\Facades\Log::channel('uploads')->info('☁️  Guardando PDF en MinIO', [
-                'disk' => 'minio',
+            // Seleccionar disk según disponibilidad de MinIO
+            $disk = $minioAvailable ? 'minio' : 'public';
+            
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('☁️  Guardando PDF', [
+                'disk' => $disk,
                 'path' => $path,
                 'size' => $file->getSize(),
             ]);
             
-            // Guardar archivo en MinIO
-            $putResult = Storage::disk('minio')->put($path, $file->get(), 'public');
+            // Guardar archivo
+            $putResult = Storage::disk($disk)->put($path, $file->get(), 'public');
             
             if (!$putResult) {
-                throw new \RuntimeException('No se pudo guardar el PDF en MinIO');
+                throw new \RuntimeException("No se pudo guardar el PDF en {$disk}");
             }
             
             \Illuminate\Support\Facades\Log::channel('uploads')->info('🟢 [PdfService] FIN store - ÉXITO', [
