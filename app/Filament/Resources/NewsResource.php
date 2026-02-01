@@ -92,8 +92,8 @@ class NewsResource extends Resource
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxSize(5120) // 5MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
-                            ->disk('minio')
-                            ->directory('temp/news/images')
+                            ->disk('public')
+                            ->directory('livewire-tmp')
                             ->visibility('public')
                             ->preserveFilenames(false)
                             ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
@@ -118,8 +118,8 @@ class NewsResource extends Resource
                             ->label('Documento PDF (Opcional)')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240) // 10MB
-                            ->disk('minio')
-                            ->directory('temp/news/pdfs')
+                            ->disk('public')
+                            ->directory('livewire-tmp')
                             ->visibility('public')
                             ->preserveFilenames(false)
                             ->helperText('Formato: PDF. Máximo 10MB. Almacenado en MinIO.')

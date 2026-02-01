@@ -95,7 +95,7 @@ return [
     */
 
     'temporary_file_upload' => [
-        'disk' => env('LIVEWIRE_TMP_DISK', 'local'),        // Example: 'local', 'public', 's3'
+        'disk' => 'public',                                 // Cambiado de 'local' a 'public' para que funcione con MinIO
         'rules' => ['required', 'file', 'max:20480'],       // 20MB max (en KB)
         'directory' => 'livewire-tmp',
         'middleware' => null,                                // Example: 'throttle:5,1'
