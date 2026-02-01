@@ -75,3 +75,17 @@ Route::get('/minio-proxy/{path}', function (string $path) {
         abort(500, 'Error al obtener archivo: ' . $e->getMessage());
     }
 })->where('path', '.*')->name('minio.proxy');
+
+/**
+ * Endpoints de upload directo a MinIO (sin Livewire)
+ */
+Route::middleware(['web', 'auth'])->group(function () {
+    Route::post('/api/upload/image', [App\Http\Controllers\DirectUploadController::class, 'uploadImage'])
+        ->name('upload.image');
+    
+    Route::post('/api/upload/pdf', [App\Http\Controllers\DirectUploadController::class, 'uploadPdf'])
+        ->name('upload.pdf');
+    
+    Route::delete('/api/resource/{resourceId}', [App\Http\Controllers\DirectUploadController::class, 'deleteResource'])
+        ->name('resource.delete');
+});

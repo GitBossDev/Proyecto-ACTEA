@@ -115,52 +115,88 @@ class NewsResource extends Resource
                             ->visible(fn (string $operation, $record) => $operation === 'edit' && $record?->mainImage())
                             ->columnSpanFull(),
                         
-                        Forms\Components\FileUpload::make('main_image_temp')
+                        // Campo oculto para guardar el ID del recurso de imagen
+                        Forms\Components\Hidden::make('main_image_resource_id')
+                            ->default(fn ($record) => $record?->mainImage()?->id),
+                        
+                        // Placeholder personalizado para upload directo de imagen
+                        Forms\Components\Placeholder::make('direct_image_upload')
                             ->label(fn (string $operation) => $operation === 'edit' ? 'Cambiar Imagen Principal' : 'Imagen Principal')
-                            ->image()
-                            ->imageEditor()
-                            ->imageEditorAspectRatios([
-                                '16:9',
-                                '4:3',
-                                '1:1',
-                            ])
-                            ->required(fn (string $operation): bool => $operation === 'create')
-                            ->maxSize(5120) // 5MB
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
-                            ->disk('public')
-                            ->directory('livewire-tmp')
-                            ->visibility('public')
-                            ->preserveFilenames(false)
-                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
-                            ->dehydrated(false)
-                            ->live()
+                            ->content(fn (string $operation) => new \Illuminate\Support\HtmlString('
+                                <div class="direct-upload-container" data-upload-type="image">
+                                    <input type="file" 
+                                           id="direct-image-input" 
+                                           accept="image/jpeg,image/png,image/webp,image/heic" 
+                                           class="hidden">
+                                    <div class="upload-area border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-primary-500 transition"
+                                         onclick="document.getElementById(\'direct-image-input\').click()">
+                                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <p class="mt-2 text-sm text-gray-600">Click para seleccionar imagen</p>
+                                        <p class="text-xs text-gray-500 mt-1">JPG, PNG, WebP, HEIC. Máximo 5MB</p>
+                                    </div>
+                                    <div class="upload-progress hidden mt-2">
+                                        <div class="bg-gray-200 rounded-full h-2">
+                                            <div class="bg-primary-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1">Subiendo...</p>
+                                    </div>
+                                    <div class="upload-preview hidden mt-4">
+                                        <img src="" alt="Preview" class="rounded-lg max-w-xs mx-auto">
+                                        <button type="button" class="mt-2 text-sm text-red-600 hover:text-red-800">Eliminar</button>
+                                    </div>
+                                </div>
+                            '))
                             ->columnSpan(1),
 
                         Forms\Components\TextInput::make('main_image_description')
                             ->label('Descripción de la Imagen')
                             ->maxLength(500)
                             ->helperText('Texto alternativo o descripción de la imagen para SEO y accesibilidad')
-                            ->visible(fn (Forms\Get $get): bool => filled($get('main_image_temp')))
                             ->columnSpan(1),
-
-                        Forms\Components\FileUpload::make('pdf_file')
+                        
+                        // Campo oculto para guardar el ID del recurso de PDF
+                        Forms\Components\Hidden::make('pdf_resource_id')
+                            ->default(fn ($record) => $record?->pdfs()->first()?->id),
+                        
+                        // Placeholder personalizado para upload directo de PDF
+                        Forms\Components\Placeholder::make('direct_pdf_upload')
                             ->label('Documento PDF (Opcional)')
-                            ->acceptedFileTypes(['application/pdf'])
-                            ->maxSize(10240) // 10MB
-                            ->disk('public')
-                            ->directory('livewire-tmp')
-                            ->visibility('public')
-                            ->preserveFilenames(false)
-                            ->helperText('Formato: PDF. Máximo 10MB. Almacenado en MinIO.')
-                            ->dehydrated(false)
-                            ->live()
+                            ->content(fn () => new \Illuminate\Support\HtmlString('
+                                <div class="direct-upload-container" data-upload-type="pdf">
+                                    <input type="file" 
+                                           id="direct-pdf-input" 
+                                           accept="application/pdf" 
+                                           class="hidden">
+                                    <div class="upload-area border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-primary-500 transition"
+                                         onclick="document.getElementById(\'direct-pdf-input\').click()">
+                                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                        </svg>
+                                        <p class="mt-2 text-sm text-gray-600">Click para seleccionar PDF</p>
+                                        <p class="text-xs text-gray-500 mt-1">Máximo 10MB</p>
+                                    </div>
+                                    <div class="upload-progress hidden mt-2">
+                                        <div class="bg-gray-200 rounded-full h-2">
+                                            <div class="bg-primary-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1">Subiendo...</p>
+                                    </div>
+                                    <div class="upload-preview hidden mt-4">
+                                        <div class="flex items-center justify-between bg-gray-100 rounded p-3">
+                                            <span class="text-sm text-gray-700"></span>
+                                            <button type="button" class="text-sm text-red-600 hover:text-red-800">Eliminar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            '))
                             ->columnSpan(1),
 
                         Forms\Components\TextInput::make('pdf_filename')
                             ->label('Nombre del Documento')
                             ->maxLength(255)
                             ->helperText('Nombre descriptivo para el PDF (ej: "Reglamento 2026")')
-                            ->visible(fn (Forms\Get $get): bool => filled($get('pdf_file')))
                             ->columnSpan(1),
                     ])
                     ->columns(2),
