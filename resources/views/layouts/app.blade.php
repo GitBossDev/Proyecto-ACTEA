@@ -5,17 +5,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alto Campoo Todo El Año</title>
-<!-- Icono de la página -->
+
+    <!--
+    Token CSRF para peticiones AJAX/Fetch que requieran validación (POST, etc.).
+    Se usa en formularios y en fetch con header X-CSRF-TOKEN si Laravel lo exige.
+    -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <!-- Icono de la página -->
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/favicon/favicon-96x96.png') }}">
-    <!-- Esto sirve para importar el css y el javaScript con vite -->
-     <!-- IMPORTANTE TENERLO ANTES DE LEAFLET -->
+
+    <!--
+    Vite: compila y sirve CSS y JS. IMPORTANTE: cargar antes de Leaflet para que
+    el orden de estilos sea correcto. app.js incluye menu.js (menú móvil).
+    -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Leaflet, hoja de estilos -->
+    <!--
+    Leaflet: biblioteca de mapas. Se carga aquí para que esté disponible antes
+    de map.js en la página de rutas. CSS para estilos del mapa y controles.
+    -->
     <link rel="stylesheet" href="{{ asset('assets/vendor/leaflet/dist/leaflet.css') }}" />
-    <!-- Leaflet, javaScript -->
+
+    <!--
+    Leaflet JS y plugin GPX: deben estar en el layout para que en la página de
+    rutas existan L (Leaflet) y L.GPX antes de ejecutar map.js (que usa ambos).
+    -->
     <script src="{{ asset('assets/vendor/leaflet/dist/leaflet.js') }}"></script>
-    <!-- Leaflet, gpx.js -->
     <script src="{{ asset('assets/vendor/leaflet/gpx.js') }}"></script>
 </head>
 

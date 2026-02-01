@@ -126,7 +126,7 @@ CÓMO MODIFICAR:
             </div>
 
             <!-- Botón Menú Móvil: Solo visible si la pantalla es pequeña (md:hidden) -->
-            <button id="btn-menu-abrir" class="md:hidden p-2 hover:bg-white/10 rounded-lg transition-colors">
+            <button id="btn-menu-abrir" class="md:hidden p-2 hover:bg-white/10 rounded-lg transition-colors" aria-label="Abrir menú">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
                 </svg>
@@ -134,4 +134,41 @@ CÓMO MODIFICAR:
         </div>
 
     </nav>
+
+    <!--
+    ═══════════════════════════════════════════════════════════════════════════
+    SECCIÓN 6: MENÚ DESPLEGABLE MÓVIL
+    ═══════════════════════════════════════════════════════════════════════════
+
+    Descripción: Panel lateral que se desliza desde la derecha en pantallas
+    pequeñas (md:hidden). Se abre al hacer click en el botón hamburguesa y
+    se cierra con el botón X o click en el fondo. La lógica está en menu.js.
+
+    CLASES UTILIZADAS:
+        - fixed inset-y-0 right-0: Fija el panel a la derecha, altura completa.
+        - w-64: Ancho fijo del panel.
+        - bg-verde-bosque: Mismo color que el header.
+        - translate-x-full: Por defecto fuera de pantalla (oculto a la derecha).
+        - translate-x-0: Cuando está abierto, se aplica desde menu.js.
+        - transition-transform duration-300: Animación suave al abrir/cerrar.
+        - md:hidden: Este panel solo existe en móvil; en tablet/escritorio no se muestra.
+    -->
+    <div id="menu-movil"
+         class="fixed inset-y-0 right-0 w-64 bg-verde-bosque shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden"
+         aria-hidden="true">
+        <div class="p-6">
+            <button id="btn-menu-cerrar" class="mb-8 p-2 hover:bg-white/10 rounded-lg transition-colors text-white" aria-label="Cerrar menú">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+            <nav class="flex flex-col space-y-4" aria-label="Menú de navegación móvil">
+                <a href="/" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('/') ? 'border-verde-claro text-verde-claro' : '' }}">Inicio</a>
+                <a href="/rutas" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('rutas') ? 'border-verde-claro text-verde-claro' : '' }}">Rutas</a>
+                <a href="/novedades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('novedades') ? 'border-verde-claro text-verde-claro' : '' }}">Novedades</a>
+                <a href="/actividades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('actividades') ? 'border-verde-claro text-verde-claro' : '' }}">Actividades</a>
+                <a href="/informacion" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('informacion') ? 'border-verde-claro text-verde-claro' : '' }}">Información</a>
+            </nav>
+        </div>
+    </div>
 </header>

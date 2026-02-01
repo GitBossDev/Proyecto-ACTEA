@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RutaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -10,9 +11,8 @@ Route::get('/novedades', function () {
     return view('pages.novedades');
 });
 
-Route::get('/rutas', function () {
-    return view('pages.rutas');
-});
+Route::get('/rutas', [RutaController::class, 'index'])->name('rutas.index');
+Route::get('/api/rutas/datos', [RutaController::class, 'datos'])->name('rutas.datos');
 
 Route::get('/actividades', function () {
     return view('pages.actividades');

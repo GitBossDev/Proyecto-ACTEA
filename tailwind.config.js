@@ -29,6 +29,7 @@ module.exports = {
     // Ahora vigilamos las vistas de Laravel
     content: [
         "./resources/views/**/*.blade.php",
+        "./resources/js/**/*.js",
         "./public/js/**/*.js",
     ],
     theme: {
