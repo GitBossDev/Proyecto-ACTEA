@@ -321,41 +321,44 @@ class CreateNews extends CreateRecord
                     'is_array' => is_array($this->tempImagePaths),
                 ]);
                 
-                // El archivo está en storage/app/public/livewire-tmp
-                $tempFilePath = storage_path('app/public/' . $imagePath);
+                // El archivo está en MinIO minio-temp/images/
+                // Obtener el contenido del archivo desde MinIO
+                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
                 
-                DebugLogger::debug('Verificando archivo temporal', [
-                    'temp_file_path' => $tempFilePath,
-                    'exists' => file_exists($tempFilePath),
-                    'readable' => is_readable($tempFilePath),
-                    'size_bytes' => file_exists($tempFilePath) ? filesize($tempFilePath) : 0,
+                DebugLogger::debug('Verificando archivo temporal en MinIO', [
+                    'temp_path' => $imagePath,
+                    'exists' => $tempDisk->exists($imagePath),
+                    'size_bytes' => $tempDisk->exists($imagePath) ? $tempDisk->size($imagePath) : 0,
                 ]);
                 
-                if (!file_exists($tempFilePath)) {
-                    DebugLogger::error('Archivo temporal NO EXISTE', [
-                        'expected_path' => $tempFilePath,
-                        'storage_public_path' => storage_path('app/public'),
-                        'livewire_tmp_contents' => scandir(storage_path('app/public/livewire-tmp')),
+                if (!$tempDisk->exists($imagePath)) {
+                    DebugLogger::error('Archivo temporal NO EXISTE en MinIO', [
+                        'expected_path' => $imagePath,
+                        'disk' => 'minio-temp',
                     ]);
-                    throw new \RuntimeException('Archivo temporal no encontrado: ' . $tempFilePath);
+                    throw new \RuntimeException('Archivo temporal no encontrado en MinIO: ' . $imagePath);
                 }
+                
+                // Descargar archivo temporalmente para procesarlo
+                $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($imagePath);
+                file_put_contents($tempLocalPath, $tempDisk->get($imagePath));
                 
                 // Crear UploadedFile desde el archivo temporal
                 $uploadedFile = new \Illuminate\Http\UploadedFile(
-                    $tempFilePath,
+                    $tempLocalPath,
                     basename($imagePath),
-                    mime_content_type($tempFilePath),
+                    $tempDisk->mimeType($imagePath),
                     null,
                     true
                 );
                 
-                DebugLogger::success('UploadedFile creado', [
+                DebugLogger::success('UploadedFile creado desde MinIO', [
                     'name' => $uploadedFile->getClientOriginalName(),
                     'size_mb' => round($uploadedFile->getSize() / 1024 / 1024, 2),
                     'mime' => $uploadedFile->getMimeType(),
                 ]);
                 
-                // Procesar y almacenar en MinIO
+                // Procesar y almacenar en MinIO (ubicación final)
                 DebugLogger::upload('Llamando a ImageService');
                 $imageService = app(\App\Services\ImageService::class);
                 $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
@@ -369,9 +372,10 @@ class CreateNews extends CreateRecord
                 $this->record->resources()->attach($resource->id, ['type' => 'main']);
                 DebugLogger::success('Recurso vinculado a noticia');
                 
-                // Eliminar archivo temporal
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
-                DebugLogger::info('Archivo temporal eliminado');
+                // Eliminar archivo temporal de MinIO y local
+                $tempDisk->delete($imagePath);
+                @unlink($tempLocalPath);
+                DebugLogger::info('Archivos temporales eliminados');
             }
             
             // Procesar PDF si existe
@@ -397,17 +401,22 @@ class CreateNews extends CreateRecord
                     'is_array' => is_array($this->tempPdfPaths),
                 ]);
                 
-                $tempFilePath = storage_path('app/public/' . $pdfPath);
+                // El archivo está en MinIO minio-temp/pdfs/
+                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
                 
-                if (!file_exists($tempFilePath)) {
-                    DebugLogger::error('PDF temporal NO EXISTE', [
-                        'expected_path' => $tempFilePath,
+                if (!$tempDisk->exists($pdfPath)) {
+                    DebugLogger::error('PDF temporal NO EXISTE en MinIO', [
+                        'expected_path' => $pdfPath,
                     ]);
-                    throw new \RuntimeException('Archivo PDF temporal no encontrado');
+                    throw new \RuntimeException('Archivo PDF temporal no encontrado en MinIO');
                 }
                 
+                // Descargar archivo temporalmente para procesarlo
+                $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($pdfPath);
+                file_put_contents($tempLocalPath, $tempDisk->get($pdfPath));
+                
                 $uploadedFile = new \Illuminate\Http\UploadedFile(
-                    $tempFilePath,
+                    $tempLocalPath,
                     basename($pdfPath),
                     'application/pdf',
                     null,
@@ -430,8 +439,9 @@ class CreateNews extends CreateRecord
                     // Vincular recurso con la noticia
                     $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
                     
-                    // Eliminar archivo temporal
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
+                    // Eliminar archivos temporales
+                    $tempDisk->delete($pdfPath);
+                    @unlink($tempLocalPath);
                     
                     DebugLogger::success('PDF procesado exitosamente', [
                         'resource_id' => $resource->id,

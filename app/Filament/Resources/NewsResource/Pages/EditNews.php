@@ -316,26 +316,29 @@ class EditNews extends EditRecord
                     $this->record->resources()->detach($oldMainImage->id);
                 }
                 
-                // Procesar nueva imagen
-                $tempFilePath = storage_path('app/public/' . $imagePath);
+                // Procesar nueva imagen desde MinIO minio-temp
+                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
                 
-                \Illuminate\Support\Facades\Log::channel('uploads')->debug('[EDIT] Verificando archivo temporal', [
-                    'temp_file_path' => $tempFilePath,
-                    'exists' => file_exists($tempFilePath),
-                    'readable' => is_readable($tempFilePath),
-                    'size' => file_exists($tempFilePath) ? filesize($tempFilePath) : 0,
+                \Illuminate\Support\Facades\Log::channel('uploads')->debug('[EDIT] Verificando archivo temporal en MinIO', [
+                    'temp_path' => $imagePath,
+                    'exists' => $tempDisk->exists($imagePath),
+                    'size' => $tempDisk->exists($imagePath) ? $tempDisk->size($imagePath) : 0,
                 ]);
                 
-                if (file_exists($tempFilePath)) {
+                if ($tempDisk->exists($imagePath)) {
+                    // Descargar archivo temporalmente para procesarlo
+                    $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($imagePath);
+                    file_put_contents($tempLocalPath, $tempDisk->get($imagePath));
+                    
                     $uploadedFile = new \Illuminate\Http\UploadedFile(
-                        $tempFilePath,
+                        $tempLocalPath,
                         basename($imagePath),
-                        mime_content_type($tempFilePath),
+                        $tempDisk->mimeType($imagePath),
                         null,
                         true
                     );
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] UploadedFile creado', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] UploadedFile creado desde MinIO', [
                         'name' => $uploadedFile->getClientOriginalName(),
                         'size' => $uploadedFile->getSize(),
                         'mime' => $uploadedFile->getMimeType(),
@@ -347,15 +350,17 @@ class EditNews extends EditRecord
                     
                     $this->record->resources()->attach($resource->id, ['type' => 'main']);
                     
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
+                    // Eliminar archivos temporales
+                    $tempDisk->delete($imagePath);
+                    @unlink($tempLocalPath);
                     
                     \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Imagen actualizada exitosamente', [
                         'resource_id' => $resource->id,
                         'path' => $resource->path,
                     ]);
                 } else {
-                    \Illuminate\Support\Facades\Log::channel('uploads')->error('[EDIT] Archivo temporal NO EXISTE', [
-                        'expected_path' => $tempFilePath,
+                    \Illuminate\Support\Facades\Log::channel('uploads')->error('[EDIT] Archivo temporal NO EXISTE en MinIO', [
+                        'expected_path' => $imagePath,
                     ]);
                 }
             }
@@ -396,12 +401,16 @@ class EditNews extends EditRecord
                     $oldPdf->delete();
                 }
                 
-                // Procesar nuevo PDF
-                $tempFilePath = storage_path('app/public/' . $pdfPath);
+                // Procesar nuevo PDF desde MinIO minio-temp
+                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
                 
-                if (file_exists($tempFilePath)) {
+                if ($tempDisk->exists($pdfPath)) {
+                    // Descargar archivo temporalmente para procesarlo
+                    $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($pdfPath);
+                    file_put_contents($tempLocalPath, $tempDisk->get($pdfPath));
+                    
                     $uploadedFile = new \Illuminate\Http\UploadedFile(
-                        $tempFilePath,
+                        $tempLocalPath,
                         basename($pdfPath),
                         'application/pdf',
                         null,
@@ -422,7 +431,9 @@ class EditNews extends EditRecord
                     
                     $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
                     
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
+                    // Eliminar archivos temporales
+                    $tempDisk->delete($pdfPath);
+                    @unlink($tempLocalPath);
                     
                     \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] PDF actualizado exitosamente', [
                         'resource_id' => $resource->id,
