@@ -79,19 +79,25 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso
-     * Genera URL presignada de MinIO con 24h de validez
+     * Usa URL pública de MinIO directamente
      */
     public function getUrlAttribute(): string
     {
         try {
-            // Intentar generar URL temporal de MinIO (válida 24 horas)
-            return \Storage::disk('minio')->temporaryUrl(
-                $this->path,
-                now()->addHours(24)
-            );
+            // Usar URL pública de MinIO directamente
+            $url = \Storage::disk('minio')->url($this->path);
+            
+            // Si la URL generada es local (http://minio:9000), reemplazar con la URL pública
+            if (str_contains($url, 'minio:9000') || str_contains($url, 'localhost')) {
+                $publicUrl = config('filesystems.disks.minio.url', 'https://storage.proyectoactea.com');
+                $bucket = config('filesystems.disks.minio.bucket', 'actea');
+                return rtrim($publicUrl, '/') . '/' . ltrim($this->path, '/');
+            }
+            
+            return $url;
         } catch (\Exception $e) {
-            // Fallback al proxy si falla MinIO
-            return url('/minio-proxy/' . $this->path);
+            // Fallback directo a storage.proyectoactea.com
+            return 'https://storage.proyectoactea.com/' . ltrim($this->path, '/');
         }
     }
 
@@ -111,14 +117,18 @@ class Resource extends Model
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
         try {
-            // Intentar generar URL temporal de MinIO (válida 24 horas)
-            return \Storage::disk('minio')->temporaryUrl(
-                $previewPath,
-                now()->addHours(24)
-            );
+            // Usar URL pública de MinIO directamente
+            $url = \Storage::disk('minio')->url($previewPath);
+            
+            // Si la URL generada es local (http://minio:9000), reemplazar con la URL pública
+            if (str_contains($url, 'minio:9000') || str_contains($url, 'localhost')) {
+                return 'https://storage.proyectoactea.com/' . ltrim($previewPath, '/');
+            }
+            
+            return $url;
         } catch (\Exception $e) {
-            // Fallback al proxy si falla MinIO
-            return url('/minio-proxy/' . $previewPath);
+            // Fallback directo a storage.proyectoactea.com
+            return 'https://storage.proyectoactea.com/' . ltrim($previewPath, '/');
         }
     }
 
