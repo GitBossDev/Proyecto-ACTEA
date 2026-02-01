@@ -79,12 +79,20 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso
-     * Siempre usa el proxy que maneja fallback automático a storage local
+     * Genera URL presignada de MinIO con 24h de validez
      */
     public function getUrlAttribute(): string
     {
-        // Siempre usar proxy - maneja fallback automáticamente
-        return url('/minio-proxy/' . $this->path);
+        try {
+            // Intentar generar URL temporal de MinIO (válida 24 horas)
+            return \Storage::disk('minio')->temporaryUrl(
+                $this->path,
+                now()->addHours(24)
+            );
+        } catch (\Exception $e) {
+            // Fallback al proxy si falla MinIO
+            return url('/minio-proxy/' . $this->path);
+        }
     }
 
     /**
@@ -102,8 +110,16 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        // Siempre usar proxy - maneja fallback automáticamente
-        return url('/minio-proxy/' . $previewPath);
+        try {
+            // Intentar generar URL temporal de MinIO (válida 24 horas)
+            return \Storage::disk('minio')->temporaryUrl(
+                $previewPath,
+                now()->addHours(24)
+            );
+        } catch (\Exception $e) {
+            // Fallback al proxy si falla MinIO
+            return url('/minio-proxy/' . $previewPath);
+        }
     }
 
     /**
