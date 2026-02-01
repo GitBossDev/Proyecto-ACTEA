@@ -19,26 +19,41 @@
 
 ---
 
-### 2. Array to String Conversion
-**Problema:** Error al procesar archivos subidos desde Livewire.
+### 2. Array to String Conversion + Archivos no procesados ⚠️ CAUSA RAÍZ
+**Problema:** Error al procesar archivos subidos desde Livewire Y archivos acumulándose en livewire-tmp sin procesarse.
+
+**Causa Raíz REAL:** 
+1. **Campos con `dehydrated(false)` NO están en `$this->data`**
+   - Los FileUpload tienen `->dehydrated(false)` para no incluirlos en el guardado del modelo
+   - Filament/Livewire los guarda en el estado del formulario, NO en `$this->data`
+   - `processUploadedFiles()` intentaba acceder a `$this->data['main_image_temp']` que siempre era `null`
+   - Por eso los archivos nunca se procesaban y se acumulaban en livewire-tmp
+
+2. **Livewire devuelve arrays**
+   - Cuando sí hay valor, devuelve array de rutas, no string individual
 
 **Solución:** 
-- Livewire devuelve **arrays** de rutas temporales, no strings individuales
+- Usar `$this->form->getState()` en lugar de `$this->data` para acceder a campos dehydrated
+- Detectar si es array y extraer primer elemento
 - Modificado `CreateNews::processUploadedFiles()` y `EditNews::processUploadedFiles()`
-- Ahora detecta si es array y extrae el primer elemento
 
 **Archivos:**
-- [CreateNews.php](app/Filament/Resources/NewsResource/Pages/CreateNews.php#L130-L145)
-- [EditNews.php](app/Filament/Resources/NewsResource/Pages/EditNews.php#L148-L163)
+- [CreateNews.php](app/Filament/Resources/NewsResource/Pages/CreateNews.php#L140-L170)
+- [EditNews.php](app/Filament/Resources/NewsResource/Pages/EditNews.php#L138-L175)
 
 ```php
-// Antes
-$imagePath = $this->data['main_image_temp']; // Error si es array
+// INCORRECTO - No funciona con dehydrated(false)
+if (!empty($this->data['main_image_temp'])) { // Siempre null!
+    $imagePath = $this->data['main_image_temp'];
+}
 
-// Ahora
-$imagePath = $this->data['main_image_temp'];
-if (is_array($imagePath)) {
-    $imagePath = $imagePath[0] ?? null;
+// CORRECTO - Accede al estado completo del formulario
+$formState = $this->form->getState();
+if (!empty($formState['main_image_temp'])) {
+    $imagePath = $formState['main_image_temp'];
+    if (is_array($imagePath)) {
+        $imagePath = $imagePath[0] ?? null;
+    }
 }
 ```
 

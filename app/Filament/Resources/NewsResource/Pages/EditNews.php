@@ -137,19 +137,23 @@ class EditNews extends EditRecord
      */
     protected function processUploadedFiles(): void
     {
+        // IMPORTANTE: Los campos con dehydrated(false) no están en $this->data
+        // Necesitamos obtener el estado completo del formulario
+        $formState = $this->form->getState();
+        
         \Illuminate\Support\Facades\Log::channel('uploads')->info('🔵 INICIO processUploadedFiles (EDIT)', [
             'news_id' => $this->record->id,
-            'data_keys' => array_keys($this->data),
-            'has_main_image' => !empty($this->data['main_image_temp']),
-            'has_pdf' => !empty($this->data['pdf_file']),
+            'form_state_keys' => array_keys($formState),
+            'has_main_image' => !empty($formState['main_image_temp']),
+            'has_pdf' => !empty($formState['pdf_file']),
             'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
         ]);
         
         try {
             // Procesar imagen principal si se subió una nueva
-            if (!empty($this->data['main_image_temp'])) {
+            if (!empty($formState['main_image_temp'])) {
                 // Livewire puede devolver array o string
-                $imagePath = $this->data['main_image_temp'];
+                $imagePath = $formState['main_image_temp'];
                 
                 // Si es array, tomar el primer elemento
                 if (is_array($imagePath)) {
@@ -158,7 +162,7 @@ class EditNews extends EditRecord
                 
                 if (!$imagePath) {
                     \Illuminate\Support\Facades\Log::channel('uploads')->warning('⚠️ main_image_temp está vacío o es inválido', [
-                        'raw_value' => $this->data['main_image_temp'],
+                        'raw_value' => $formState['main_image_temp'],
                     ]);
                     return;
                 }
@@ -166,7 +170,7 @@ class EditNews extends EditRecord
                 \Illuminate\Support\Facades\Log::channel('uploads')->info('📸 Procesando nueva imagen principal', [
                     'temp_path' => $imagePath,
                     'news_id' => $this->record->id,
-                    'is_array' => is_array($this->data['main_image_temp']),
+                    'is_array' => is_array($formState['main_image_temp']),
                 ]);
                 
                 // Eliminar imagen anterior
@@ -227,9 +231,9 @@ class EditNews extends EditRecord
             }
             
             // Procesar PDF si se subió uno nuevo
-            if (!empty($this->data['pdf_file'])) {
+            if (!empty($formState['pdf_file'])) {
                 // Livewire puede devolver array o string
-                $pdfPath = $this->data['pdf_file'];
+                $pdfPath = $formState['pdf_file'];
                 
                 // Si es array, tomar el primer elemento
                 if (is_array($pdfPath)) {
@@ -238,7 +242,7 @@ class EditNews extends EditRecord
                 
                 if (!$pdfPath) {
                     \Illuminate\Support\Facades\Log::channel('uploads')->warning('⚠️ pdf_file está vacío o es inválido', [
-                        'raw_value' => $this->data['pdf_file'],
+                        'raw_value' => $formState['pdf_file'],
                     ]);
                     return;
                 }
@@ -246,7 +250,7 @@ class EditNews extends EditRecord
                 \Illuminate\Support\Facades\Log::channel('uploads')->info('📄 Procesando nuevo PDF', [
                     'temp_path' => $pdfPath,
                     'news_id' => $this->record->id,
-                    'is_array' => is_array($this->data['pdf_file']),
+                    'is_array' => is_array($formState['pdf_file']),
                 ]);
                 
                 // Eliminar PDF anterior
@@ -280,7 +284,7 @@ class EditNews extends EditRecord
                     $resource = \App\Models\Resource::create([
                         'type' => 'document',
                         'path' => $pdfData['path'],
-                        'filename' => $this->data['pdf_filename'] ?? $pdfData['original_name'],
+                        'filename' => $formState['pdf_filename'] ?? $pdfData['original_name'],
                         'mime_type' => 'application/pdf',
                         'size' => $uploadedFile->getSize(),
                         'user_id' => $this->record->user_id,

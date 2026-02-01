@@ -106,10 +106,26 @@ class CreateNews extends CreateRecord
      */
     protected function afterCreate(): void
     {
+        // Log muy visible en stderr
+        \Illuminate\Support\Facades\Log::info('🔵🔵🔵 AFTER CREATE LLAMADO', [
+            'news_id' => $this->record->id,
+            'data_keys' => array_keys($this->data),
+        ]);
+        
         try {
             $this->processUploadedFiles();
+            
+            \Illuminate\Support\Facades\Log::info('✅✅✅ PROCESS UPLOADED FILES COMPLETADO');
         } catch (\Exception $e) {
             // Loggear error detallado
+            \Illuminate\Support\Facades\Log::error('❌❌❌ ERROR EN afterCreate', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'news_id' => $this->record->id ?? 'no-id',
+            ]);
+            
             \App\Helpers\DebugLogger::error('❌ ERROR EN afterCreate', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
@@ -128,19 +144,33 @@ class CreateNews extends CreateRecord
      */
     protected function processUploadedFiles(): void
     {
-        DebugLogger::upload('INICIO processUploadedFiles (CREATE)', [
+        // IMPORTANTE: Los campos con dehydrated(false) no están en $this->data
+        // Necesitamos obtener el estado completo del formulario
+        $formState = $this->form->getState();
+        
+        \Illuminate\Support\Facades\Log::info('🟡🟡🟡 PROCESS UPLOADED FILES INICIADO', [
             'news_id' => $this->record->id,
             'data_keys' => array_keys($this->data),
-            'has_main_image' => !empty($this->data['main_image_temp']),
-            'has_pdf' => !empty($this->data['pdf_file']),
+            'form_state_keys' => array_keys($formState),
+            'main_image_temp_in_data' => isset($this->data['main_image_temp']),
+            'main_image_temp_in_form' => isset($formState['main_image_temp']),
+            'main_image_temp_value' => $formState['main_image_temp'] ?? 'no-set',
+            'pdf_file_value' => $formState['pdf_file'] ?? 'no-set',
+        ]);
+        
+        DebugLogger::upload('INICIO processUploadedFiles (CREATE)', [
+            'news_id' => $this->record->id,
+            'form_state_keys' => array_keys($formState),
+            'has_main_image' => !empty($formState['main_image_temp']),
+            'has_pdf' => !empty($formState['pdf_file']),
             'memory_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
         ]);
         
         try {
             // Procesar imagen principal
-            if (!empty($this->data['main_image_temp'])) {
+            if (!empty($formState['main_image_temp'])) {
                 // Livewire puede devolver array o string
-                $imagePath = $this->data['main_image_temp'];
+                $imagePath = $formState['main_image_temp'];
                 
                 // Si es array, tomar el primer elemento
                 if (is_array($imagePath)) {
@@ -149,7 +179,7 @@ class CreateNews extends CreateRecord
                 
                 if (!$imagePath) {
                     DebugLogger::warning('⚠️ main_image_temp está vacío o es inválido', [
-                        'raw_value' => $this->data['main_image_temp'],
+                        'raw_value' => $formState['main_image_temp'],
                     ]);
                     return;
                 }
@@ -157,7 +187,7 @@ class CreateNews extends CreateRecord
                 DebugLogger::image('Procesando imagen principal', [
                     'temp_path' => $imagePath,
                     'news_id' => $this->record->id,
-                    'is_array' => is_array($this->data['main_image_temp']),
+                    'is_array' => is_array($formState['main_image_temp']),
                 ]);
                 
                 // El archivo está en storage/app/public/livewire-tmp
@@ -214,9 +244,9 @@ class CreateNews extends CreateRecord
             }
             
             // Procesar PDF si existe
-            if (!empty($this->data['pdf_file'])) {
+            if (!empty($formState['pdf_file'])) {
                 // Livewire puede devolver array o string
-                $pdfPath = $this->data['pdf_file'];
+                $pdfPath = $formState['pdf_file'];
                 
                 // Si es array, tomar el primer elemento
                 if (is_array($pdfPath)) {
@@ -225,7 +255,7 @@ class CreateNews extends CreateRecord
                 
                 if (!$pdfPath) {
                     DebugLogger::warning('⚠️ pdf_file está vacío o es inválido', [
-                        'raw_value' => $this->data['pdf_file'],
+                        'raw_value' => $formState['pdf_file'],
                     ]);
                     return;
                 }
@@ -233,7 +263,7 @@ class CreateNews extends CreateRecord
                 DebugLogger::pdf('Procesando PDF', [
                     'temp_path' => $pdfPath,
                     'news_id' => $this->record->id,
-                    'is_array' => is_array($this->data['pdf_file']),
+                    'is_array' => is_array($formState['pdf_file']),
                 ]);
                 
                 $tempFilePath = storage_path('app/public/' . $pdfPath);
@@ -260,7 +290,7 @@ class CreateNews extends CreateRecord
                     $resource = \App\Models\Resource::create([
                         'type' => 'document',
                         'path' => $pdfData['path'],
-                        'filename' => $this->data['pdf_filename'] ?? $pdfData['original_name'],
+                        'filename' => $formState['pdf_filename'] ?? $pdfData['original_name'],
                         'mime_type' => 'application/pdf',
                         'size' => $uploadedFile->getSize(),
                         'user_id' => $this->record->user_id,
