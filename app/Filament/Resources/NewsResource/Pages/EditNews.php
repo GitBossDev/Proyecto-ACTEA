@@ -297,9 +297,9 @@ class EditNews extends EditRecord
                 'pdfs_count' => $allPdfs->count(),
             ]);
             
-            // Buscar imagen reciente (últimos 5 minutos)
+            // Buscar imagen reciente (últimos 30 minutos)
             $recentImage = $allImages->first(function ($file) {
-                return $file['age_seconds'] < 300;
+                return $file['age_seconds'] < 1800;
             });
             
             if ($recentImage) {
@@ -307,9 +307,9 @@ class EditNews extends EditRecord
                 $this->tempImagePaths = [$recentImage['path']];
             }
             
-            // Buscar PDF reciente
+            // Buscar PDF reciente (últimos 30 minutos)
             $recentPdf = $allPdfs->first(function ($file) {
-                return $file['age_seconds'] < 300;
+                return $file['age_seconds'] < 1800;
             });
             
             if ($recentPdf) {

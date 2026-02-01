@@ -87,3 +87,20 @@ Route::get('/debug-upload-flow', [App\Http\Controllers\DebugUploadController::cl
  */
 Route::post('/debug-upload-simulate', [App\Http\Controllers\DebugUploadController::class, 'simulateUpload'])
     ->name('debug.upload.simulate');
+
+/**
+ * Debug: Ver logs recientes de Laravel en tiempo real
+ */
+Route::get('/debug-logs-recent', function () {
+    $logPath = storage_path('logs/laravel.log');
+    
+    if (!file_exists($logPath)) {
+        return response('Log file not found', 404);
+    }
+    
+    $lines = file($logPath);
+    $recentLines = array_slice($lines, -200); // Últimas 200 líneas
+    
+    return response('<pre>' . implode('', $recentLines) . '</pre>')
+        ->header('Content-Type', 'text/html; charset=utf-8');
+})->name('debug.logs.recent');
