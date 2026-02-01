@@ -19,6 +19,38 @@ class EditNews extends EditRecord
      */
     protected ?array $tempImagePaths = null;
     protected ?array $tempPdfPaths = null;
+    
+    // Listeners de Livewire para capturar archivos cuando se suben
+    protected $listeners = ['fileUploaded' => 'handleFileUpload'];
+
+    /**
+     * Hook de Livewire: se ejecuta cuando cambia cualquier propiedad del componente
+     */
+    public function updated($name, $value)
+    {
+        \Illuminate\Support\Facades\Log::info('[LIVEWIRE EDIT] Updated triggered', [
+            'property' => $name,
+            'value_type' => gettype($value),
+            'is_array' => is_array($value),
+            'value_sample' => is_string($value) ? substr($value, 0, 100) : $value,
+        ]);
+        
+        // Capturar cuando se actualiza main_image_temp
+        if ($name === 'data.main_image_temp' && $value) {
+            $this->tempImagePaths = is_array($value) ? $value : [$value];
+            \Illuminate\Support\Facades\Log::info('[LIVEWIRE EDIT] Imagen capturada via updated()', [
+                'paths' => $this->tempImagePaths,
+            ]);
+        }
+        
+        // Capturar cuando se actualiza pdf_file
+        if ($name === 'data.pdf_file' && $value) {
+            $this->tempPdfPaths = is_array($value) ? $value : [$value];
+            \Illuminate\Support\Facades\Log::info('[LIVEWIRE EDIT] PDF capturado via updated()', [
+                'paths' => $this->tempPdfPaths,
+            ]);
+        }
+    }
 
     /**
      * Acciones del header

@@ -17,6 +17,38 @@ class CreateNews extends CreateRecord
     // Propiedades para almacenar archivos temporales
     protected ?array $tempImagePaths = null;
     protected ?array $tempPdfPaths = null;
+    
+    // Listeners de Livewire para capturar archivos cuando se suben
+    protected $listeners = ['fileUploaded' => 'handleFileUpload'];
+
+    /**
+     * Hook de Livewire: se ejecuta cuando cambia cualquier propiedad del componente
+     */
+    public function updated($name, $value)
+    {
+        \Illuminate\Support\Facades\Log::info('[LIVEWIRE] Updated triggered', [
+            'property' => $name,
+            'value_type' => gettype($value),
+            'is_array' => is_array($value),
+            'value_sample' => is_string($value) ? substr($value, 0, 100) : $value,
+        ]);
+        
+        // Capturar cuando se actualiza main_image_temp
+        if ($name === 'data.main_image_temp' && $value) {
+            $this->tempImagePaths = is_array($value) ? $value : [$value];
+            \Illuminate\Support\Facades\Log::info('[LIVEWIRE] Imagen capturada via updated()', [
+                'paths' => $this->tempImagePaths,
+            ]);
+        }
+        
+        // Capturar cuando se actualiza pdf_file
+        if ($name === 'data.pdf_file' && $value) {
+            $this->tempPdfPaths = is_array($value) ? $value : [$value];
+            \Illuminate\Support\Facades\Log::info('[LIVEWIRE] PDF capturado via updated()', [
+                'paths' => $this->tempPdfPaths,
+            ]);
+        }
+    }
 
     /**
      * Mutar datos antes de crear para generar slug único y asignar usuario
@@ -31,6 +63,18 @@ class CreateNews extends CreateRecord
             'slug' => $data['slug'],
         ]);
         
+        // Log completo del estado actual
+        \Illuminate\Support\Facades\Log::info('[MUTATE] Estado completo antes de crear', [
+            'data_keys' => array_keys($data),
+            'tempImagePaths' => $this->tempImagePaths,
+            'tempPdfPaths' => $this->tempPdfPaths,
+            'all_data' => array_map(function($v) {
+                if (is_string($v)) return substr($v, 0, 50);
+                if (is_array($v)) return '[array:' . count($v) . ']';
+                return gettype($v);
+            }, $data),
+        ]);
+        
         // IMPORTANTE: Capturar archivos temporales AQUÍ antes de que se pierdan
         // Acceder directamente al componente Livewire
         try {
@@ -39,9 +83,18 @@ class CreateNews extends CreateRecord
                 'form_class' => get_class($this->form),
             ]);
             
-            // Buscar componentes recursivamente
-            $this->tempImagePaths = $this->findComponentState($this->form, 'main_image_temp');
-            $this->tempPdfPaths = $this->findComponentState($this->form, 'pdf_file');
+            // Si aún no tenemos los archivos de updated(), intentar buscar en componentes
+            if (!$this->tempImagePaths || !$this->tempPdfPaths) {
+                \Illuminate\Support\Facades\Log::info('[CREATE] Intentando captura via findComponentState');
+                
+                // Buscar componentes recursivamente
+                if (!$this->tempImagePaths) {
+                    $this->tempImagePaths = $this->findComponentState($this->form, 'main_image_temp');
+                }
+                if (!$this->tempPdfPaths) {
+                    $this->tempPdfPaths = $this->findComponentState($this->form, 'pdf_file');
+                }
+            }
             
             \Illuminate\Support\Facades\Log::info('[CREATE] Archivos capturados en mutate', [
                 'images' => $this->tempImagePaths,
