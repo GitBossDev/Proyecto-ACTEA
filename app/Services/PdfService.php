@@ -10,6 +10,12 @@ use Illuminate\Support\Str;
 
 class PdfService
 {
+    protected MinioService $minioService;
+
+    public function __construct(MinioService $minioService)
+    {
+        $this->minioService = $minioService;
+    }
     /**
      * Guardar PDF con nombre anonimizado
      * 
@@ -32,15 +38,12 @@ class PdfService
                 throw new \RuntimeException('El archivo no es un PDF válido o excede el tamaño máximo');
             }
             
-            // Verificar conexión con MinIO
-            try {
-                Storage::disk('minio')->exists('');
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('PdfService: No se puede conectar con MinIO', [
-                    'error' => $e->getMessage(),
-                    'endpoint' => config('filesystems.disks.minio.endpoint'),
-                ]);
-                throw new \RuntimeException('No se puede conectar con el servicio de almacenamiento MinIO: ' . $e->getMessage());
+            // Verificar conexión con MinIO ANTES de procesar
+            if (!$this->minioService->isAvailable()) {
+                throw new \RuntimeException(
+                    'MinIO no está disponible. Verifica que el servicio esté corriendo. ' .
+                    'Endpoint: ' . config('services.minio.endpoint')
+                );
             }
             
             // Generar nombre anónimo único usando ULID

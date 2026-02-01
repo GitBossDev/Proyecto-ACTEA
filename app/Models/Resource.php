@@ -79,13 +79,25 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso desde MinIO
+     * Usa proxy de Laravel si MinIO no es accesible públicamente
      */
     public function getUrlAttribute(): string
     {
+        $awsUrl = config('filesystems.disks.minio.url');
         $endpoint = config('filesystems.disks.minio.endpoint');
-        $bucket = config('filesystems.disks.minio.bucket');
         
-        return "{$endpoint}/{$bucket}/{$this->path}";
+        // Si AWS_URL y ENDPOINT son diferentes, MinIO es accesible públicamente
+        // En ese caso, usar la URL directa de Storage
+        if ($awsUrl && $awsUrl !== $endpoint && !str_contains($endpoint, 'minio:')) {
+            try {
+                return \Illuminate\Support\Facades\Storage::disk('minio')->url($this->path);
+            } catch (\Exception $e) {
+                // Fallback a proxy
+            }
+        }
+        
+        // Usar proxy de Laravel (cuando MinIO es interno)
+        return url('/minio-proxy/' . urlencode($this->path));
     }
 
     /**
@@ -103,10 +115,20 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
+        $awsUrl = config('filesystems.disks.minio.url');
         $endpoint = config('filesystems.disks.minio.endpoint');
-        $bucket = config('filesystems.disks.minio.bucket');
         
-        return "{$endpoint}/{$bucket}/{$previewPath}";
+        // Si MinIO es accesible públicamente
+        if ($awsUrl && $awsUrl !== $endpoint && !str_contains($endpoint, 'minio:')) {
+            try {
+                return \Illuminate\Support\Facades\Storage::disk('minio')->url($previewPath);
+            } catch (\Exception $e) {
+                // Fallback a proxy
+            }
+        }
+        
+        // Usar proxy de Laravel
+        return url('/minio-proxy/' . urlencode($previewPath));
     }
 
     /**

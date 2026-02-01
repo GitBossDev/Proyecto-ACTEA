@@ -67,16 +67,32 @@ AWS_DEFAULT_REGION=us-east-1
 AWS_BUCKET=actea
 AWS_ENDPOINT=http://minio:9000
 AWS_USE_PATH_STYLE_ENDPOINT=true
-AWS_URL=https://tudominio.com  # ⚠️ SIN /storage - URL base pública
+
+# ⚠️ OPCIÓN A: Si MinIO NO es accesible públicamente (recomendado para simplificar)
+# Laravel servirá los archivos a través de un proxy interno
+AWS_URL=https://tudominio.com  # URL de tu aplicación Laravel
+
+# ⚠️ OPCIÓN B: Si expones MinIO públicamente con Coolify
+# AWS_URL=https://minio.tudominio.com  # URL pública de MinIO
 
 # FILESYSTEM_DISK debe apuntar a minio
 FILESYSTEM_DISK=minio
 ```
 
+**Cómo funciona el Proxy de Laravel**:
+- Si `AWS_URL` = URL de tu app → Laravel usa la ruta `/minio-proxy/{path}` para servir archivos
+- Si `AWS_URL` = URL de MinIO público → Las URLs apuntan directamente a MinIO
+- El proxy es automático, no requiere configuración adicional
+
 **Nota sobre AWS_URL**: 
-- En desarrollo local: `http://localhost:9000`
-- En producción (Coolify): `https://tudominio.com`
-- MinIO generará las URLs completas automáticamente
+- **OPCIÓN A (Recomendada)**: Usar la URL de tu aplicación Laravel (`https://proyectoactea.com`)
+  - Los archivos se sirven a través de Laravel en `/minio-proxy/{path}`
+  - No necesitas exponer MinIO públicamente
+  - Más seguro y simple
+  
+- **OPCIÓN B**: Exponer MinIO con un subdominio (`https://minio.proyectoactea.com`)
+  - Requiere configurar Coolify para exponer el puerto 9000 de MinIO
+  - URLs directas a MinIO (más rápido pero más complejo)
 
 ### 3. Nuevo Flujo de Carga
 

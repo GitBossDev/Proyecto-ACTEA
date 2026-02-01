@@ -59,4 +59,35 @@ return [
         'url' => env('LIBRETRANSLATE_URL', 'http://localhost:5000'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | MinIO Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configuración del servicio de almacenamiento MinIO (S3-compatible)
+    | 
+    | CONFIGURACIÓN REQUERIDA:
+    | 
+    | Desarrollo local:
+    | MINIO_ENDPOINT=http://localhost:9000
+    | AWS_URL=http://localhost:9000
+    | 
+    | Docker Compose (mismo contenedor):
+    | MINIO_ENDPOINT=http://minio:9000
+    | AWS_URL=https://tudominio.com (URL pública de Laravel para proxy)
+    | 
+    | Servidor externo o MinIO público:
+    | MINIO_ENDPOINT=http://minio:9000 (interno)
+    | AWS_URL=https://minio.tudominio.com (público)
+    |
+    */
+    'minio' => [
+        'endpoint' => env('MINIO_ENDPOINT', env('AWS_ENDPOINT', 'http://localhost:9000')),
+        'url' => env('MINIO_URL', env('AWS_URL', 'http://localhost:9000')),
+        'bucket' => env('MINIO_BUCKET', env('AWS_BUCKET', 'actea')),
+        'access_key' => env('MINIO_ACCESS_KEY', env('AWS_ACCESS_KEY_ID', 'actea_admin')),
+        'secret_key' => env('MINIO_SECRET_KEY', env('AWS_SECRET_ACCESS_KEY', 'ActeaSecure2026!')),
+        'region' => env('MINIO_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
+    ],
+
 ];

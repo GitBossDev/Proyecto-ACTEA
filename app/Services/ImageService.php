@@ -15,11 +15,13 @@ use Intervention\Image\Drivers\Gd\Driver;
 class ImageService
 {
     protected ImageManager $imageManager;
+    protected MinioService $minioService;
 
-    public function __construct()
+    public function __construct(MinioService $minioService)
     {
         // Usar el driver GD (viene incluido en PHP)
         $this->imageManager = new ImageManager(new Driver());
+        $this->minioService = $minioService;
     }
 
     /**
@@ -51,15 +53,13 @@ class ImageService
                 throw new \RuntimeException('El archivo no es una imagen válida o excede el tamaño máximo');
             }
             
-            // Verificar conexión con MinIO
-            try {
-                Storage::disk('minio')->exists('');
-            } catch (\Exception $e) {
-                Log::error('ImageService: No se puede conectar con MinIO', [
-                    'error' => $e->getMessage(),
-                    'endpoint' => config('filesystems.disks.minio.endpoint'),
-                ]);
-                throw new \RuntimeException('No se puede conectar con el servicio de almacenamiento MinIO: ' . $e->getMessage());
+            // Verificar conexión con MinIO ANTES de procesar
+            // Patrón similar a TranslationService::isAvailable()
+            if (!$this->minioService->isAvailable()) {
+                throw new \RuntimeException(
+                    'MinIO no está disponible. Verifica que el servicio esté corriendo. ' .
+                    'Endpoint: ' . config('services.minio.endpoint')
+                );
             }
             
             // Generar nombre anónimo único usando ULID
