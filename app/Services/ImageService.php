@@ -41,52 +41,88 @@ class ImageService
     public function processAndStore(UploadedFile $file, string $folder = 'news/images', ?int $userId = null): Resource
     {
         try {
-            Log::info('ImageService: Iniciando procesamiento', [
+            Log::channel('uploads')->info('🎨 [ImageService] INICIO processAndStore', [
                 'filename' => $file->getClientOriginalName(),
-                'size' => $file->getSize(),
+                'size' => $file->getSize() . ' bytes (' . round($file->getSize() / 1024 / 1024, 2) . ' MB)',
                 'mime' => $file->getMimeType(),
                 'folder' => $folder,
+                'user_id' => $userId,
+                'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
             ]);
             
             // Validar que el archivo sea una imagen
+            Log::channel('uploads')->debug('🔍 Validando imagen');
             if (!$this->isValidImage($file)) {
                 throw new \RuntimeException('El archivo no es una imagen válida o excede el tamaño máximo');
             }
+            Log::channel('uploads')->info('✅ Imagen válida');
             
             // Verificar conexión con MinIO ANTES de procesar
             // Patrón similar a TranslationService::isAvailable()
+            Log::channel('uploads')->debug('🔍 Verificando disponibilidad de MinIO');
             if (!$this->minioService->isAvailable()) {
                 throw new \RuntimeException(
                     'MinIO no está disponible. Verifica que el servicio esté corriendo. ' .
                     'Endpoint: ' . config('services.minio.endpoint')
                 );
             }
+            Log::channel('uploads')->info('✅ MinIO disponible');
             
             // Generar nombre anónimo único usando ULID
             $baseFilename = Str::ulid()->toBase32();
             $filename = $baseFilename . '.jpg';
             $previewFilename = $baseFilename . '_preview.jpg';
             
-            Log::info('ImageService: Leyendo imagen con GD');
+            Log::channel('uploads')->info('🔧 Nombres generados', [
+                'base' => $baseFilename,
+                'filename' => $filename,
+                'preview' => $previewFilename,
+            ]);
+            
+            Log::channel('uploads')->info('📖 Leyendo imagen con Intervention Image (GD Driver)', [
+                'path' => $file->getPathname(),
+            ]);
             
             // Leer la imagen original
             $image = $this->imageManager->read($file->getPathname());
             
-            Log::info('ImageService: Redimensionando imagen');
+            Log::channel('uploads')->info('✅ Imagen leída exitosamente', [
+                'width' => $image->width(),
+                'height' => $image->height(),
+            ]);
+            
+            Log::channel('uploads')->info('🔄 Redimensionando imagen (max 1920x1080)');
             
             // Imagen optimizada: Redimensionar manteniendo proporción (max 1920x1080)
             $optimizedImage = clone $image;
             $optimizedImage->scale(width: 1920, height: 1080);
             $encodedOptimized = $optimizedImage->toJpeg(quality: 85);
             
+            Log::channel('uploads')->info('✅ Imagen optimizada', [
+                'width' => $optimizedImage->width(),
+                'height' => $optimizedImage->height(),
+                'size_bytes' => strlen((string) $encodedOptimized),
+                'size_mb' => round(strlen((string) $encodedOptimized) / 1024 / 1024, 2),
+            ]);
+            
+            Log::channel('uploads')->info('🔄 Generando preview (500px)');
+            
             // Imagen preview: Redimensionar a 500px de ancho manteniendo proporción
             $previewImage = clone $image;
             $previewImage->scale(width: 500);
             $encodedPreview = $previewImage->toJpeg(quality: 80);
             
-            Log::info('ImageService: Guardando en MinIO', [
+            Log::channel('uploads')->info('✅ Preview generado', [
+                'width' => $previewImage->width(),
+                'height' => $previewImage->height(),
+                'size_bytes' => strlen((string) $encodedPreview),
+            ]);
+            
+            Log::channel('uploads')->info('☁️  Guardando imagen optimizada en MinIO', [
+                'disk' => 'minio',
                 'folder' => $folder,
                 'filename' => $filename,
+                'full_path' => "{$folder}/{$filename}",
                 'size' => strlen((string) $encodedOptimized),
             ]);
             
@@ -98,19 +134,29 @@ class ImageService
                 throw new \RuntimeException('No se pudo guardar la imagen en MinIO');
             }
             
-            Log::info('ImageService: Guardando preview en MinIO');
+            Log::channel('uploads')->info('✅ Imagen guardada en MinIO', [
+                'path' => $path,
+                'result' => $putResult,
+            ]);
+            
+            Log::channel('uploads')->info('☁️  Guardando preview en MinIO');
             
             // Guardar imagen preview en MinIO
             $previewPath = "{$folder}/{$previewFilename}";
             $putPreviewResult = Storage::disk('minio')->put($previewPath, (string) $encodedPreview, 'public');
             
             if (!$putPreviewResult) {
+                Log::channel('uploads')->error('❌ Error guardando preview, eliminando imagen principal');
                 // Eliminar la imagen principal si el preview falla
                 Storage::disk('minio')->delete($path);
                 throw new \RuntimeException('No se pudo guardar el preview en MinIO');
             }
             
-            Log::info('ImageService: Creando registro en base de datos');
+            Log::channel('uploads')->info('✅ Preview guardado en MinIO', [
+                'preview_path' => $previewPath,
+            ]);
+            
+            Log::channel('uploads')->info('💾 Creando registro en base de datos');
             
             // Crear registro en la tabla resources
             $resource = Resource::create([
@@ -122,20 +168,23 @@ class ImageService
                 'user_id' => $userId ?? auth()->id(),
             ]);
             
-            Log::info('ImageService: Procesamiento completado exitosamente', [
+            Log::channel('uploads')->info('🟢 [ImageService] FIN processAndStore - ÉXITO', [
                 'resource_id' => $resource->id,
                 'path' => $path,
+                'preview_path' => $previewPath,
                 'url' => $resource->url,
+                'memory_peak' => memory_get_peak_usage(true) / 1024 / 1024 . ' MB',
             ]);
             
             return $resource;
             
         } catch (\Exception $e) {
-            Log::error('ImageService: Error en processAndStore', [
+            Log::channel('uploads')->error('🔴 [ImageService] ERROR EN processAndStore', [
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
+                'input_file' => $file->getClientOriginalName() ?? 'unknown',
             ]);
             throw $e;
         }

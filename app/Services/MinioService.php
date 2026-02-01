@@ -19,16 +19,24 @@ class MinioService
     public function isAvailable(): bool
     {
         try {
+            Log::channel('uploads')->debug('🔍 [MinioService] Verificando disponibilidad', [
+                'endpoint' => config('filesystems.disks.minio.endpoint'),
+                'bucket' => config('filesystems.disks.minio.bucket'),
+            ]);
+            
             // Intentar listar archivos en el bucket (operación ligera)
             Storage::disk('minio')->exists('');
             
-            Log::info('MinIO: Conexión verificada exitosamente');
+            Log::channel('uploads')->info('✅ [MinioService] Conexión verificada exitosamente');
             return true;
             
         } catch (\Exception $e) {
-            Log::warning('MinIO: Servicio no disponible', [
+            Log::channel('uploads')->error('❌ [MinioService] Servicio NO DISPONIBLE', [
                 'error' => $e->getMessage(),
                 'endpoint' => config('filesystems.disks.minio.endpoint'),
+                'bucket' => config('filesystems.disks.minio.bucket'),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
             ]);
             return false;
         }

@@ -27,30 +27,46 @@ class PdfService
     public function store(UploadedFile $file, string $folder = 'news/pdfs'): array
     {
         try {
-            \Illuminate\Support\Facades\Log::info('PdfService: Iniciando almacenamiento', [
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('📄 [PdfService] INICIO store', [
                 'filename' => $file->getClientOriginalName(),
-                'size' => $file->getSize(),
+                'size' => $file->getSize() . ' bytes (' . round($file->getSize() / 1024 / 1024, 2) . ' MB)',
+                'mime' => $file->getMimeType(),
                 'folder' => $folder,
+                'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
             ]);
             
             // Validar que el archivo sea un PDF válido
+            \Illuminate\Support\Facades\Log::channel('uploads')->debug('🔍 Validando PDF');
             if (!$this->isValidPdf($file)) {
                 throw new \RuntimeException('El archivo no es un PDF válido o excede el tamaño máximo');
             }
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ PDF válido');
             
             // Verificar conexión con MinIO ANTES de procesar
+            \Illuminate\Support\Facades\Log::channel('uploads')->debug('🔍 Verificando disponibilidad de MinIO');
             if (!$this->minioService->isAvailable()) {
                 throw new \RuntimeException(
                     'MinIO no está disponible. Verifica que el servicio esté corriendo. ' .
                     'Endpoint: ' . config('services.minio.endpoint')
                 );
             }
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ MinIO disponible');
             
             // Generar nombre anónimo único usando ULID
             $filename = Str::ulid()->toBase32() . '.pdf';
             
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('🔧 Nombre generado', [
+                'filename' => $filename,
+            ]);
+            
             // Construir ruta completa
             $path = "{$folder}/{$filename}";
+            
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('☁️  Guardando PDF en MinIO', [
+                'disk' => 'minio',
+                'path' => $path,
+                'size' => $file->getSize(),
+            ]);
             
             // Guardar archivo en MinIO
             $putResult = Storage::disk('minio')->put($path, $file->get(), 'public');
@@ -59,9 +75,12 @@ class PdfService
                 throw new \RuntimeException('No se pudo guardar el PDF en MinIO');
             }
             
-            \Illuminate\Support\Facades\Log::info('PdfService: PDF almacenado exitosamente', [
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('🟢 [PdfService] FIN store - ÉXITO', [
                 'path' => $path,
                 'size' => $file->getSize(),
+                'original_name' => $file->getClientOriginalName(),
+                'result' => $putResult,
+                'memory_peak' => memory_get_peak_usage(true) / 1024 / 1024 . ' MB',
             ]);
             
             return [
@@ -70,10 +89,12 @@ class PdfService
             ];
             
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('PdfService: Error en store', [
+            \Illuminate\Support\Facades\Log::channel('uploads')->error('🔴 [PdfService] ERROR EN store', [
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'input_file' => $file->getClientOriginalName() ?? 'unknown',
             ]);
             throw $e;
         }

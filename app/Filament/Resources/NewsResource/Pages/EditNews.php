@@ -137,12 +137,20 @@ class EditNews extends EditRecord
      */
     protected function processUploadedFiles(): void
     {
+        \Illuminate\Support\Facades\Log::channel('uploads')->info('🔵 INICIO processUploadedFiles (EDIT)', [
+            'news_id' => $this->record->id,
+            'data_keys' => array_keys($this->data),
+            'has_main_image' => !empty($this->data['main_image_temp']),
+            'has_pdf' => !empty($this->data['pdf_file']),
+            'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
+        ]);
+        
         try {
             // Procesar imagen principal si se subió una nueva
             if (!empty($this->data['main_image_temp'])) {
                 $imagePath = $this->data['main_image_temp'];
                 
-                \Illuminate\Support\Facades\Log::info('EditNews: Procesando nueva imagen principal', [
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('📸 Procesando nueva imagen principal', [
                     'temp_path' => $imagePath,
                     'news_id' => $this->record->id,
                 ]);
@@ -150,6 +158,11 @@ class EditNews extends EditRecord
                 // Eliminar imagen anterior
                 $oldMainImage = $this->record->mainImage();
                 if ($oldMainImage) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🗑️  Eliminando imagen anterior', [
+                        'old_resource_id' => $oldMainImage->id,
+                        'old_path' => $oldMainImage->path,
+                    ]);
+                    
                     $imageService = app(\App\Services\ImageService::class);
                     $imageService->delete($oldMainImage->path, $oldMainImage);
                     $this->record->resources()->detach($oldMainImage->id);
@@ -157,6 +170,13 @@ class EditNews extends EditRecord
                 
                 // Procesar nueva imagen
                 $tempFilePath = storage_path('app/public/' . $imagePath);
+                
+                \Illuminate\Support\Facades\Log::channel('uploads')->debug('🔍 Verificando archivo temporal', [
+                    'temp_file_path' => $tempFilePath,
+                    'exists' => file_exists($tempFilePath),
+                    'readable' => is_readable($tempFilePath),
+                    'size' => file_exists($tempFilePath) ? filesize($tempFilePath) : 0,
+                ]);
                 
                 if (file_exists($tempFilePath)) {
                     $uploadedFile = new \Illuminate\Http\UploadedFile(
@@ -167,6 +187,13 @@ class EditNews extends EditRecord
                         true
                     );
                     
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ UploadedFile creado', [
+                        'name' => $uploadedFile->getClientOriginalName(),
+                        'size' => $uploadedFile->getSize(),
+                        'mime' => $uploadedFile->getMimeType(),
+                    ]);
+                    
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('📤 Llamando a ImageService');
                     $imageService = app(\App\Services\ImageService::class);
                     $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
                     
@@ -174,8 +201,13 @@ class EditNews extends EditRecord
                     
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
                     
-                    \Illuminate\Support\Facades\Log::info('EditNews: Imagen actualizada exitosamente', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ Imagen actualizada exitosamente', [
                         'resource_id' => $resource->id,
+                        'path' => $resource->path,
+                    ]);
+                } else {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->error('❌ Archivo temporal NO EXISTE', [
+                        'expected_path' => $tempFilePath,
                     ]);
                 }
             }
@@ -184,7 +216,7 @@ class EditNews extends EditRecord
             if (!empty($this->data['pdf_file'])) {
                 $pdfPath = $this->data['pdf_file'];
                 
-                \Illuminate\Support\Facades\Log::info('EditNews: Procesando nuevo PDF', [
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('📄 Procesando nuevo PDF', [
                     'temp_path' => $pdfPath,
                     'news_id' => $this->record->id,
                 ]);
@@ -192,6 +224,10 @@ class EditNews extends EditRecord
                 // Eliminar PDF anterior
                 $oldPdf = $this->record->pdfs()->first();
                 if ($oldPdf) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🗑️  Eliminando PDF anterior', [
+                        'old_resource_id' => $oldPdf->id,
+                    ]);
+                    
                     $pdfService = app(\App\Services\PdfService::class);
                     $pdfService->delete($oldPdf->path);
                     $this->record->resources()->detach($oldPdf->id);
@@ -226,15 +262,19 @@ class EditNews extends EditRecord
                     
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
                     
-                    \Illuminate\Support\Facades\Log::info('EditNews: PDF actualizado exitosamente', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ PDF actualizado exitosamente', [
                         'resource_id' => $resource->id,
                     ]);
                 }
             }
             
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('🟢 FIN processUploadedFiles (EDIT) - ÉXITO');
+            
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('EditNews: Error procesando archivos', [
+            \Illuminate\Support\Facades\Log::channel('uploads')->error('🔴 ERROR EN processUploadedFiles (EDIT)', [
                 'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
             ]);
             

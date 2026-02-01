@@ -54,7 +54,7 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'stderr')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'stderr,single')),
             'ignore_exceptions' => false,
         ],
 
@@ -71,6 +71,36 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
+        ],
+
+        // Canal específico para debugging de uploads
+        // ESCRIBE A ARCHIVO Y STDERR para que Coolify lo capture
+        'uploads' => [
+            'driver' => 'stack',
+            'channels' => ['uploads_file', 'stderr'],
+            'ignore_exceptions' => false,
+        ],
+
+        'uploads_file' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/uploads.log'),
+            'level' => 'debug',
+            'days' => 7,
+        ],
+
+        // Canal para Livewire/Filament
+        // ESCRIBE A ARCHIVO Y STDERR para que Coolify lo capture
+        'livewire' => [
+            'driver' => 'stack',
+            'channels' => ['livewire_file', 'stderr'],
+            'ignore_exceptions' => false,
+        ],
+
+        'livewire_file' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/livewire.log'),
+            'level' => 'debug',
+            'days' => 7,
         ],
 
         'slack' => [

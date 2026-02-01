@@ -104,18 +104,33 @@ class CreateNews extends CreateRecord
      */
     protected function processUploadedFiles(): void
     {
+        \Illuminate\Support\Facades\Log::channel('uploads')->info('🔵 INICIO processUploadedFiles', [
+            'news_id' => $this->record->id,
+            'data_keys' => array_keys($this->data),
+            'has_main_image' => !empty($this->data['main_image_temp']),
+            'has_pdf' => !empty($this->data['pdf_file']),
+            'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
+        ]);
+        
         try {
             // Procesar imagen principal
             if (!empty($this->data['main_image_temp'])) {
                 $imagePath = $this->data['main_image_temp'];
                 
-                \Illuminate\Support\Facades\Log::info('CreateNews: Procesando imagen principal', [
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('📸 Procesando imagen principal', [
                     'temp_path' => $imagePath,
                     'news_id' => $this->record->id,
                 ]);
                 
                 // Obtener el archivo temporal
                 $tempFilePath = storage_path('app/public/' . $imagePath);
+                
+                \Illuminate\Support\Facades\Log::channel('uploads')->debug('🔍 Verificando archivo temporal', [
+                    'temp_file_path' => $tempFilePath,
+                    'exists' => file_exists($tempFilePath),
+                    'readable' => is_readable($tempFilePath),
+                    'size' => file_exists($tempFilePath) ? filesize($tempFilePath) : 0,
+                ]);
                 
                 if (file_exists($tempFilePath)) {
                     // Crear UploadedFile desde el archivo temporal
@@ -127,18 +142,35 @@ class CreateNews extends CreateRecord
                         true
                     );
                     
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ UploadedFile creado', [
+                        'name' => $uploadedFile->getClientOriginalName(),
+                        'size' => $uploadedFile->getSize(),
+                        'mime' => $uploadedFile->getMimeType(),
+                    ]);
+                    
                     // Procesar y almacenar en MinIO
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('📤 Llamando a ImageService');
                     $imageService = app(\App\Services\ImageService::class);
                     $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
                     
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ Imagen procesada por ImageService', [
+                        'resource_id' => $resource->id,
+                        'path' => $resource->path,
+                    ]);
+                    
                     // Vincular recurso con la noticia
                     $this->record->resources()->attach($resource->id, ['type' => 'main']);
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🔗 Recurso vinculado a noticia');
                     
                     // Eliminar archivo temporal
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🗑️  Archivo temporal eliminado');
                     
-                    \Illuminate\Support\Facades\Log::info('CreateNews: Imagen procesada exitosamente', [
-                        'resource_id' => $resource->id,
+                } else {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->error('❌ Archivo temporal NO EXISTE', [
+                        'expected_path' => $tempFilePath,
+                        'storage_public_path' => storage_path('app/public'),
+                        'ls_storage_public' => scandir(storage_path('app/public')),
                     ]);
                 }
             }
@@ -147,7 +179,7 @@ class CreateNews extends CreateRecord
             if (!empty($this->data['pdf_file'])) {
                 $pdfPath = $this->data['pdf_file'];
                 
-                \Illuminate\Support\Facades\Log::info('CreateNews: Procesando PDF', [
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('📄 Procesando PDF', [
                     'temp_path' => $pdfPath,
                     'news_id' => $this->record->id,
                 ]);
@@ -182,15 +214,19 @@ class CreateNews extends CreateRecord
                     // Eliminar archivo temporal
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
                     
-                    \Illuminate\Support\Facades\Log::info('CreateNews: PDF procesado exitosamente', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ PDF procesado exitosamente', [
                         'resource_id' => $resource->id,
                     ]);
                 }
             }
             
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('🟢 FIN processUploadedFiles - ÉXITO');
+            
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('CreateNews: Error procesando archivos', [
+            \Illuminate\Support\Facades\Log::channel('uploads')->error('🔴 ERROR EN processUploadedFiles', [
                 'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
             ]);
             

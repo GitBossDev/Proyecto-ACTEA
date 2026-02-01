@@ -44,16 +44,16 @@ if [ -n "$DB_HOST" ]; then
     fi
 fi
 
-# Esperar a que MinIO esté disponible (similar a BD)
+# Esperar a que MinIO esté disponible (NO BLOQUEANTE)
 if [ -n "$AWS_ENDPOINT" ] && echo "$AWS_ENDPOINT" | grep -q "minio"; then
-    echo "⏳ Esperando conexión con MinIO..."
+    echo "⏳ Verificando conexión con MinIO..."
     
     # Extraer host y puerto de AWS_ENDPOINT (formato: http://minio:9000)
     MINIO_HOST=$(echo "$AWS_ENDPOINT" | sed -E 's|https?://([^:/]+).*|\1|')
     MINIO_PORT=$(echo "$AWS_ENDPOINT" | sed -E 's|https?://[^:]+:([0-9]+).*|\1|')
     MINIO_PORT=${MINIO_PORT:-9000}  # Default a 9000 si no se encontró puerto
     
-    timeout=60  # 1 minuto para que MinIO inicie
+    timeout=30  # Solo 30 segundos para no bloquear mucho
     counter=0
     
     until nc -z "$MINIO_HOST" "$MINIO_PORT" 2>/dev/null || [ $counter -eq $timeout ]; do
@@ -65,18 +65,12 @@ if [ -n "$AWS_ENDPOINT" ] && echo "$AWS_ENDPOINT" | grep -q "minio"; then
     done
     
     if [ $counter -eq $timeout ]; then
-        echo "⚠️  ADVERTENCIA: No se pudo conectar a MinIO después de $timeout segundos"
-        echo "⚠️  Las funcionalidades de carga de archivos pueden no funcionar"
+        echo "⚠️  ADVERTENCIA: MinIO no responde en $MINIO_HOST:$MINIO_PORT"
+        echo "⚠️  Las funcionalidades de carga de archivos NO funcionarán"
+        echo "⚠️  Continuando de todos modos..."
     else
-        echo "✅ Conexión con MinIO establecida"
-        
-        # Verificar health de MinIO usando el comando artisan
-        echo "🔍 Verificando estado de MinIO..."
-        if php artisan minio:check 2>/dev/null; then
-            echo "✅ MinIO está funcionando correctamente"
-        else
-            echo "⚠️  MinIO está accesible pero puede tener problemas de configuración"
-        fi
+        echo "✅ Puerto de MinIO accesible en $MINIO_HOST:$MINIO_PORT"
+        # NO ejecutar minio:check aquí - puede fallar y matar el contenedor
     fi
 fi
 
