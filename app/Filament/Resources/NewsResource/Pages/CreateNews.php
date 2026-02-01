@@ -284,13 +284,19 @@ class CreateNews extends CreateRecord
      */
     protected function processUploadedFiles(): void
     {
-        \Illuminate\Support\Facades\Log::info('[CREATE] PROCESS UPLOADED FILES INICIADO', [
+        $logId = uniqid('UPLOAD_');
+        
+        \Illuminate\Support\Facades\Log::info("════════════════════════════════════════════════════════");
+        \Illuminate\Support\Facades\Log::info("[{$logId}] ▶▶▶ INICIO PROCESS UPLOADED FILES ◀◀◀", [
             'news_id' => $this->record->id,
             'temp_image_paths' => $this->tempImagePaths,
             'temp_pdf_paths' => $this->tempPdfPaths,
+            'timestamp' => now()->toDateTimeString(),
         ]);
+        \Illuminate\Support\Facades\Log::info("════════════════════════════════════════════════════════");
         
         DebugLogger::upload('INICIO processUploadedFiles (CREATE)', [
+            'log_id' => $logId,
             'news_id' => $this->record->id,
             'has_temp_images' => !empty($this->tempImagePaths),
             'has_temp_pdfs' => !empty($this->tempPdfPaths),
@@ -298,50 +304,93 @@ class CreateNews extends CreateRecord
         ]);
         
         try {
-            // Procesar imagen principal desde propiedades de clase
+            // PASO 1: Procesar imagen principal
+            \Illuminate\Support\Facades\Log::info("[{$logId}] ─── PASO 1: VERIFICAR IMAGEN ───");
+            
             if (!empty($this->tempImagePaths)) {
                 // Livewire puede devolver array o string
                 $imagePath = $this->tempImagePaths;
                 
                 // Si es array, tomar el primer elemento
                 if (is_array($imagePath)) {
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ Imagen es array, tomando primer elemento", [
+                        'array_count' => count($imagePath),
+                    ]);
                     $imagePath = $imagePath[0] ?? null;
                 }
                 
                 if (!$imagePath) {
+                    \Illuminate\Support\Facades\Log::warning("[{$logId}] ✗ main_image_temp está vacío", [
+                        'raw_value' => $this->tempImagePaths,
+                    ]);
                     DebugLogger::warning('[CREATE] main_image_temp está vacío o es inválido', [
                         'raw_value' => $this->tempImagePaths,
                     ]);
                     return;
                 }
                 
-                DebugLogger::image('Procesando imagen principal', [
-                    'temp_path' => $imagePath,
-                    'news_id' => $this->record->id,
-                    'is_array' => is_array($this->tempImagePaths),
-                ]);
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ Path de imagen identificado: {$imagePath}");
                 
-                // El archivo está en MinIO minio-temp/images/
-                // Obtener el contenido del archivo desde MinIO
+                // PASO 2: Verificar en MinIO temporal
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ─── PASO 2: VERIFICAR EN MINIO-TEMP ───");
+                
                 $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
+                $exists = $tempDisk->exists($imagePath);
+                
+                \Illuminate\Support\Facades\Log::info("[{$logId}] " . ($exists ? '✓' : '✗') . " Archivo en minio-temp", [
+                    'path' => $imagePath,
+                    'exists' => $exists,
+                    'size_bytes' => $exists ? $tempDisk->size($imagePath) : 0,
+                    'mime_type' => $exists ? $tempDisk->mimeType($imagePath) : 'N/A',
+                ]);
                 
                 DebugLogger::debug('Verificando archivo temporal en MinIO', [
+                    'log_id' => $logId,
                     'temp_path' => $imagePath,
-                    'exists' => $tempDisk->exists($imagePath),
-                    'size_bytes' => $tempDisk->exists($imagePath) ? $tempDisk->size($imagePath) : 0,
+                    'exists' => $exists,
+                    'size_bytes' => $exists ? $tempDisk->size($imagePath) : 0,
                 ]);
                 
-                if (!$tempDisk->exists($imagePath)) {
+                if (!$exists) {
+                    \Illuminate\Support\Facades\Log::error("[{$logId}] ✗✗✗ ARCHIVO NO EXISTE EN MINIO-TEMP ✗✗✗", [
+                        'expected_path' => $imagePath,
+                        'disk' => 'minio-temp',
+                        'disk_config' => config('filesystems.disks.minio-temp'),
+                    ]);
+                    
+                    // Listar contenido de minio-temp para debug
+                    try {
+                        $allFiles = $tempDisk->allFiles('images');
+                        \Illuminate\Support\Facades\Log::info("[{$logId}] Archivos en minio-temp/images:", [
+                            'count' => count($allFiles),
+                            'files' => $allFiles,
+                        ]);
+                    } catch (\Exception $listError) {
+                        \Illuminate\Support\Facades\Log::error("[{$logId}] Error listando archivos: " . $listError->getMessage());
+                    }
+                    
                     DebugLogger::error('Archivo temporal NO EXISTE en MinIO', [
+                        'log_id' => $logId,
                         'expected_path' => $imagePath,
                         'disk' => 'minio-temp',
                     ]);
                     throw new \RuntimeException('Archivo temporal no encontrado en MinIO: ' . $imagePath);
                 }
                 
-                // Descargar archivo temporalmente para procesarlo
+                // PASO 3: Descargar a temporal local
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ─── PASO 3: DESCARGAR A LOCAL TEMPORAL ───");
+                
                 $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($imagePath);
                 file_put_contents($tempLocalPath, $tempDisk->get($imagePath));
+                
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ Descargado a local", [
+                    'local_path' => $tempLocalPath,
+                    'size_bytes' => filesize($tempLocalPath),
+                    'readable' => is_readable($tempLocalPath),
+                ]);
+                
+                // PASO 4: Crear UploadedFile
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ─── PASO 4: CREAR UPLOADED FILE ───");
                 
                 // Crear UploadedFile desde el archivo temporal
                 $uploadedFile = new \Illuminate\Http\UploadedFile(
@@ -352,80 +401,133 @@ class CreateNews extends CreateRecord
                     true
                 );
                 
-                DebugLogger::success('UploadedFile creado desde MinIO', [
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ UploadedFile creado", [
                     'name' => $uploadedFile->getClientOriginalName(),
                     'size_mb' => round($uploadedFile->getSize() / 1024 / 1024, 2),
                     'mime' => $uploadedFile->getMimeType(),
                 ]);
                 
-                // Procesar y almacenar en MinIO (ubicación final)
+                DebugLogger::success('UploadedFile creado desde MinIO', [
+                    'log_id' => $logId,
+                    'name' => $uploadedFile->getClientOriginalName(),
+                    'size_mb' => round($uploadedFile->getSize() / 1024 / 1024, 2),
+                    'mime' => $uploadedFile->getMimeType(),
+                ]);
+                
+                // PASO 5: Procesar con ImageService
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ─── PASO 5: PROCESAR CON IMAGE SERVICE ───");
+                \Illuminate\Support\Facades\Log::info("[{$logId}] Llamando a ImageService->processAndStore()");
+                
                 DebugLogger::upload('Llamando a ImageService');
                 $imageService = app(\App\Services\ImageService::class);
                 $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
                 
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ✓✓✓ ImageService completado exitosamente", [
+                    'resource_id' => $resource->id,
+                    'path' => $resource->path,
+                    'preview_path' => $resource->preview_path ?? 'N/A',
+                ]);
+                
                 DebugLogger::success('Imagen procesada por ImageService', [
+                    'log_id' => $logId,
                     'resource_id' => $resource->id,
                     'path' => $resource->path,
                 ]);
                 
-                // Vincular recurso con la noticia
+                // PASO 6: Vincular con noticia
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ─── PASO 6: VINCULAR RECURSO CON NOTICIA ───");
+                
                 $this->record->resources()->attach($resource->id, ['type' => 'main']);
+                
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ Recurso vinculado", [
+                    'news_id' => $this->record->id,
+                    'resource_id' => $resource->id,
+                    'type' => 'main',
+                ]);
+                
                 DebugLogger::success('Recurso vinculado a noticia');
                 
-                // Eliminar archivo temporal de MinIO y local
+                // PASO 7: Limpiar temporales
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ─── PASO 7: LIMPIEZA DE TEMPORALES ───");
+                
                 $tempDisk->delete($imagePath);
                 @unlink($tempLocalPath);
-                DebugLogger::info('Archivos temporales eliminados');
+                
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ Archivos temporales eliminados", [
+                    'minio_temp' => $imagePath,
+                    'local_temp' => $tempLocalPath,
+                ]);
+                
+                DebugLogger::info('Archivo temporal eliminado');
+            } else {
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ⊘ No hay imagen para procesar");
             }
             
-            // Procesar PDF si existe
+            // PROCESAR PDF SI EXISTE
+            \Illuminate\Support\Facades\Log::info("[{$logId}] ═══ PROCESANDO PDF ═══");
+            
             if (!empty($this->tempPdfPaths)) {
-                // Livewire puede devolver array o string
                 $pdfPath = $this->tempPdfPaths;
                 
-                // Si es array, tomar el primer elemento
                 if (is_array($pdfPath)) {
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] PDF es array, tomando primer elemento");
                     $pdfPath = $pdfPath[0] ?? null;
                 }
                 
                 if (!$pdfPath) {
+                    \Illuminate\Support\Facades\Log::warning("[{$logId}] ✗ pdf_file está vacío", [
+                        'raw_value' => $this->tempPdfPaths,
+                    ]);
                     DebugLogger::warning('[CREATE] pdf_file está vacío o es inválido', [
                         'raw_value' => $this->tempPdfPaths,
                     ]);
-                    return;
-                }
-                
-                DebugLogger::pdf('Procesando PDF', [
-                    'temp_path' => $pdfPath,
-                    'news_id' => $this->record->id,
-                    'is_array' => is_array($this->tempPdfPaths),
-                ]);
-                
-                // El archivo está en MinIO minio-temp/pdfs/
-                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
-                
-                if (!$tempDisk->exists($pdfPath)) {
-                    DebugLogger::error('PDF temporal NO EXISTE en MinIO', [
-                        'expected_path' => $pdfPath,
-                    ]);
-                    throw new \RuntimeException('Archivo PDF temporal no encontrado en MinIO');
-                }
-                
-                // Descargar archivo temporalmente para procesarlo
-                $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($pdfPath);
-                file_put_contents($tempLocalPath, $tempDisk->get($pdfPath));
-                
-                $uploadedFile = new \Illuminate\Http\UploadedFile(
-                    $tempLocalPath,
-                    basename($pdfPath),
-                    'application/pdf',
-                    null,
-                    true
-                );
-                
-                $pdfService = app(\App\Services\PdfService::class);
-                $pdfData = $pdfService->store($uploadedFile, 'news/pdfs');
+                } else {
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ Path de PDF identificado: {$pdfPath}");
                     
+                    DebugLogger::pdf('Procesando PDF', [
+                        'temp_path' => $pdfPath,
+                        'news_id' => $this->record->id,
+                        'is_array' => is_array($this->tempPdfPaths),
+                    ]);
+                    
+                    $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
+                    
+                    if (!$tempDisk->exists($pdfPath)) {
+                        \Illuminate\Support\Facades\Log::error("[{$logId}] ✗✗✗ PDF NO EXISTE EN MINIO-TEMP ✗✗✗", [
+                            'expected_path' => $pdfPath,
+                        ]);
+                        DebugLogger::error('PDF temporal NO EXISTE en MinIO', [
+                            'expected_path' => $pdfPath,
+                        ]);
+                        throw new \RuntimeException('Archivo PDF temporal no encontrado en MinIO');
+                    }
+                    
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ PDF encontrado en minio-temp", [
+                        'path' => $pdfPath,
+                        'size' => $tempDisk->size($pdfPath),
+                    ]);
+                    
+                    // Descargar archivo temporalmente para procesarlo
+                    $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($pdfPath);
+                    file_put_contents($tempLocalPath, $tempDisk->get($pdfPath));
+                    
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ PDF descargado a local: {$tempLocalPath}");
+                    
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempLocalPath,
+                        basename($pdfPath),
+                        'application/pdf',
+                        null,
+                        true
+                    );
+                    
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfData = $pdfService->store($uploadedFile, 'news/pdfs');
+                    
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ PDF almacenado en MinIO final", [
+                        'path' => $pdfData['path'],
+                    ]);
+                        
                     // Crear recurso para el PDF
                     $resource = \App\Models\Resource::create([
                         'type' => 'document',
@@ -439,18 +541,39 @@ class CreateNews extends CreateRecord
                     // Vincular recurso con la noticia
                     $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
                     
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ PDF vinculado a noticia", [
+                        'resource_id' => $resource->id,
+                    ]);
+                    
                     // Eliminar archivos temporales
                     $tempDisk->delete($pdfPath);
                     @unlink($tempLocalPath);
                     
+                    \Illuminate\Support\Facades\Log::info("[{$logId}] ✓ PDF temporales eliminados");
+                    
                     DebugLogger::success('PDF procesado exitosamente', [
                         'resource_id' => $resource->id,
                     ]);
+                }
+            } else {
+                \Illuminate\Support\Facades\Log::info("[{$logId}] ⊘ No hay PDF para procesar");
             }
+            
+            \Illuminate\Support\Facades\Log::info("════════════════════════════════════════════════════════");
+            \Illuminate\Support\Facades\Log::info("[{$logId}] ✓✓✓ FIN PROCESS UPLOADED FILES - ÉXITO ✓✓✓");
+            \Illuminate\Support\Facades\Log::info("════════════════════════════════════════════════════════");
             
             DebugLogger::success('FIN processUploadedFiles - ÉXITO');
             
         } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("════════════════════════════════════════════════════════");
+            \Illuminate\Support\Facades\Log::error("[{$logId}] ✗✗✗ ERROR EN PROCESS UPLOADED FILES ✗✗✗", [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            \Illuminate\Support\Facades\Log::error("════════════════════════════════════════════════════════");
+            
             DebugLogger::error('ERROR EN processUploadedFiles', [
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),

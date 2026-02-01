@@ -75,3 +75,15 @@ Route::get('/minio-proxy/{path}', function (string $path) {
         abort(500, 'Error al obtener archivo: ' . $e->getMessage());
     }
 })->where('path', '.*')->name('minio.proxy');
+
+/**
+ * Debug: Upload Flow - Página completa de debug del flujo de uploads
+ */
+Route::get('/debug-upload-flow', [App\Http\Controllers\DebugUploadController::class, 'debugFlow'])
+    ->name('debug.upload.flow');
+
+/**
+ * Debug: Simular upload completo
+ */
+Route::post('/debug-upload-simulate', [App\Http\Controllers\DebugUploadController::class, 'simulateUpload'])
+    ->name('debug.upload.simulate');
