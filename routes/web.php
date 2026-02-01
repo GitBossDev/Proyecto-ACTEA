@@ -152,49 +152,65 @@ Route::get('/debug-logs-recent', function () {
 })->name('debug.logs.recent');
 
 /**
- * Debug: Test directo de MinIO
+ * Debug: Test directo de MinIO - DEBE IR ANTES DE minio-proxy para no conflictuar
  */
-Route::get('/debug-minio-direct/{path}', function (string $path) {
-    $path = urldecode($path);
+Route::get('/debug-minio-test', function () {
+    $testPath = 'news/images/01KGDM1DKHV2NPK4F2J14W3JK3.jpg';
     
     try {
         $disk = Storage::disk('minio');
+        $config = config('filesystems.disks.minio');
         
         $result = [
-            'path' => $path,
-            'config' => config('filesystems.disks.minio'),
-            'exists' => $disk->exists($path),
-            'size' => $disk->exists($path) ? $disk->size($path) : null,
-            'mime' => $disk->exists($path) ? $disk->mimeType($path) : null,
-            'url' => $disk->exists($path) ? $disk->url($path) : null,
+            'test_path' => $testPath,
+            'config' => [
+                'driver' => $config['driver'],
+                'endpoint' => $config['endpoint'],
+                'bucket' => $config['bucket'],
+                'region' => $config['region'],
+                'use_path_style_endpoint' => $config['use_path_style_endpoint'] ?? null,
+            ],
+            'exists' => false,
+            'directory_listing' => [],
         ];
         
-        // Intentar listar directorio
-        $directory = dirname($path);
+        // Test exists
         try {
-            $result['directory_files'] = $disk->files($directory);
+            $result['exists'] = $disk->exists($testPath);
+            $result['exists_raw'] = $disk->exists($testPath) ? 'true' : 'false';
+        } catch (\Exception $e) {
+            $result['exists_error'] = $e->getMessage();
+        }
+        
+        // Listar directorio
+        try {
+            $result['directory_listing'] = $disk->files('news/images');
         } catch (\Exception $e) {
             $result['directory_error'] = $e->getMessage();
         }
         
-        // Intentar obtener contenido
-        if ($disk->exists($path)) {
+        // Si existe, obtener info
+        if ($result['exists']) {
             try {
-                $contents = $disk->get($path);
+                $result['size'] = $disk->size($testPath);
+                $result['mime'] = $disk->mimeType($testPath);
+                $result['url'] = $disk->url($testPath);
+                
+                $contents = $disk->get($testPath);
                 $result['content_length'] = strlen($contents);
-                $result['content_sample'] = substr($contents, 0, 100);
+                $result['content_first_100_bytes'] = bin2hex(substr($contents, 0, 100));
             } catch (\Exception $e) {
                 $result['content_error'] = $e->getMessage();
             }
         }
         
-        return response()->json($result, 200, [], JSON_PRETTY_PRINT);
+        return response()->json($result, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     } catch (\Exception $e) {
         return response()->json([
             'error' => $e->getMessage(),
             'file' => $e->getFile(),
             'line' => $e->getLine(),
-            'trace' => explode("\n", $e->getTraceAsString()),
+            'trace' => array_slice(explode("\n", $e->getTraceAsString()), 0, 10),
         ], 500, [], JSON_PRETTY_PRINT);
     }
-})->where('path', '.*')->name('debug.minio.direct');
+})->name('debug.minio.test');
