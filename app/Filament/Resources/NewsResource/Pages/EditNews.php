@@ -135,16 +135,26 @@ class EditNews extends EditRecord
         
         // IMPORTANTE: Capturar archivos temporales AQUÍ antes de que se pierdan
         try {
+            \Illuminate\Support\Facades\Log::info('[EDIT] INICIANDO CAPTURA DE ARCHIVOS', [
+                'has_form' => isset($this->form),
+                'form_class' => get_class($this->form),
+                'news_id' => $this->record->id,
+            ]);
+            
             // Buscar componentes recursivamente
             $this->tempImagePaths = $this->findComponentState($this->form, 'main_image_temp');
             $this->tempPdfPaths = $this->findComponentState($this->form, 'pdf_file');
             
-            \Illuminate\Support\Facades\Log::info('🟢 Archivos capturados en mutate (EDIT)', [
+            \Illuminate\Support\Facades\Log::info('[EDIT] Archivos capturados en mutate', [
                 'images' => $this->tempImagePaths,
+                'images_type' => gettype($this->tempImagePaths),
+                'images_is_empty' => empty($this->tempImagePaths),
                 'pdfs' => $this->tempPdfPaths,
+                'pdfs_type' => gettype($this->tempPdfPaths),
+                'pdfs_is_empty' => empty($this->tempPdfPaths),
             ]);
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Error capturando archivos temporales en EDIT', [
+            \Illuminate\Support\Facades\Log::error('[EDIT] Error capturando archivos temporales', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -156,27 +166,56 @@ class EditNews extends EditRecord
     /**
      * Buscar el estado de un componente por nombre recursivamente
      */
-    protected function findComponentState($container, string $componentName)
+    protected function findComponentState($container, string $componentName, int $level = 0)
     {
+        $indent = str_repeat('  ', $level);
+        
         $components = method_exists($container, 'getComponents') 
             ? $container->getComponents() 
             : [];
+        
+        \Illuminate\Support\Facades\Log::info("{$indent}[LEVEL {$level}] Buscando '{$componentName}'", [
+            'container_class' => get_class($container),
+            'components_count' => count($components),
+        ]);
             
-        foreach ($components as $component) {
+        foreach ($components as $index => $component) {
+            $componentClass = get_class($component);
+            $componentHasName = method_exists($component, 'getName');
+            $currentName = $componentHasName ? $component->getName() : 'NO-NAME';
+            
+            \Illuminate\Support\Facades\Log::info("{$indent}  [COMPONENT {$index}]", [
+                'class' => $componentClass,
+                'name' => $currentName,
+                'has_state_method' => method_exists($component, 'getState'),
+                'has_children' => method_exists($component, 'getChildComponents'),
+            ]);
+            
             // Si el componente tiene el nombre que buscamos
-            if (method_exists($component, 'getName') && $component->getName() === $componentName) {
-                return method_exists($component, 'getState') ? $component->getState() : null;
+            if ($componentHasName && $currentName === $componentName) {
+                $state = method_exists($component, 'getState') ? $component->getState() : null;
+                
+                \Illuminate\Support\Facades\Log::info("{$indent}  [FOUND] '{$componentName}'", [
+                    'state' => $state,
+                    'state_type' => gettype($state),
+                    'is_array' => is_array($state),
+                    'is_string' => is_string($state),
+                ]);
+                
+                return $state;
             }
             
             // Si el componente tiene hijos, buscar recursivamente
             if (method_exists($component, 'getChildComponents')) {
-                $result = $this->findComponentState($component, $componentName);
+                \Illuminate\Support\Facades\Log::info("{$indent}  [ENTER] Entrando en hijos de {$currentName}");
+                $result = $this->findComponentState($component, $componentName, $level + 1);
                 if ($result !== null) {
                     return $result;
                 }
             }
         }
         
+        \Illuminate\Support\Facades\Log::info("{$indent}[NOT FOUND] Nivel {$level}: '{$componentName}'");
         return null;
     }
 
@@ -201,7 +240,7 @@ class EditNews extends EditRecord
      */
     protected function processUploadedFiles(): void
     {
-        \Illuminate\Support\Facades\Log::channel('uploads')->info('🔵 INICIO processUploadedFiles (EDIT)', [
+        \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] INICIO processUploadedFiles', [
             'news_id' => $this->record->id,
             'has_temp_images' => !empty($this->tempImagePaths),
             'has_temp_pdfs' => !empty($this->tempPdfPaths),
@@ -220,13 +259,13 @@ class EditNews extends EditRecord
                 }
                 
                 if (!$imagePath) {
-                    \Illuminate\Support\Facades\Log::channel('uploads')->warning('⚠️ main_image_temp está vacío o es inválido', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->warning('[EDIT] main_image_temp está vacío o es inválido', [
                         'raw_value' => $this->tempImagePaths,
                     ]);
                     return;
                 }
                 
-                \Illuminate\Support\Facades\Log::channel('uploads')->info('📸 Procesando nueva imagen principal', [
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Procesando nueva imagen principal', [
                     'temp_path' => $imagePath,
                     'news_id' => $this->record->id,
                     'is_array' => is_array($this->tempImagePaths),
@@ -235,7 +274,7 @@ class EditNews extends EditRecord
                 // Eliminar imagen anterior
                 $oldMainImage = $this->record->mainImage();
                 if ($oldMainImage) {
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🗑️  Eliminando imagen anterior', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Eliminando imagen anterior', [
                         'old_resource_id' => $oldMainImage->id,
                         'old_path' => $oldMainImage->path,
                     ]);
@@ -248,7 +287,7 @@ class EditNews extends EditRecord
                 // Procesar nueva imagen
                 $tempFilePath = storage_path('app/public/' . $imagePath);
                 
-                \Illuminate\Support\Facades\Log::channel('uploads')->debug('🔍 Verificando archivo temporal', [
+                \Illuminate\Support\Facades\Log::channel('uploads')->debug('[EDIT] Verificando archivo temporal', [
                     'temp_file_path' => $tempFilePath,
                     'exists' => file_exists($tempFilePath),
                     'readable' => is_readable($tempFilePath),
@@ -264,13 +303,13 @@ class EditNews extends EditRecord
                         true
                     );
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ UploadedFile creado', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] UploadedFile creado', [
                         'name' => $uploadedFile->getClientOriginalName(),
                         'size' => $uploadedFile->getSize(),
                         'mime' => $uploadedFile->getMimeType(),
                     ]);
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('📤 Llamando a ImageService');
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Llamando a ImageService');
                     $imageService = app(\App\Services\ImageService::class);
                     $resource = $imageService->processAndStore($uploadedFile, 'news/images', $this->record->user_id);
                     
@@ -278,12 +317,12 @@ class EditNews extends EditRecord
                     
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($imagePath);
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ Imagen actualizada exitosamente', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Imagen actualizada exitosamente', [
                         'resource_id' => $resource->id,
                         'path' => $resource->path,
                     ]);
                 } else {
-                    \Illuminate\Support\Facades\Log::channel('uploads')->error('❌ Archivo temporal NO EXISTE', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->error('[EDIT] Archivo temporal NO EXISTE', [
                         'expected_path' => $tempFilePath,
                     ]);
                 }
@@ -300,13 +339,13 @@ class EditNews extends EditRecord
                 }
                 
                 if (!$pdfPath) {
-                    \Illuminate\Support\Facades\Log::channel('uploads')->warning('⚠️ pdf_file está vacío o es inválido', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->warning('[EDIT] pdf_file está vacío o es inválido', [
                         'raw_value' => $this->tempPdfPaths,
                     ]);
                     return;
                 }
                 
-                \Illuminate\Support\Facades\Log::channel('uploads')->info('📄 Procesando nuevo PDF', [
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Procesando nuevo PDF', [
                     'temp_path' => $pdfPath,
                     'news_id' => $this->record->id,
                     'is_array' => is_array($this->tempPdfPaths),
@@ -315,7 +354,7 @@ class EditNews extends EditRecord
                 // Eliminar PDF anterior
                 $oldPdf = $this->record->pdfs()->first();
                 if ($oldPdf) {
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('🗑️  Eliminando PDF anterior', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Eliminando PDF anterior', [
                         'old_resource_id' => $oldPdf->id,
                     ]);
                     
@@ -353,16 +392,16 @@ class EditNews extends EditRecord
                     
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($pdfPath);
                     
-                    \Illuminate\Support\Facades\Log::channel('uploads')->info('✅ PDF actualizado exitosamente', [
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] PDF actualizado exitosamente', [
                         'resource_id' => $resource->id,
                     ]);
                 }
             }
             
-            \Illuminate\Support\Facades\Log::channel('uploads')->info('🟢 FIN processUploadedFiles (EDIT) - ÉXITO');
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] FIN processUploadedFiles - EXITO');
             
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::channel('uploads')->error('🔴 ERROR EN processUploadedFiles (EDIT)', [
+            \Illuminate\Support\Facades\Log::channel('uploads')->error('[EDIT] ERROR EN processUploadedFiles', [
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),

@@ -34,16 +34,25 @@ class CreateNews extends CreateRecord
         // IMPORTANTE: Capturar archivos temporales AQUÍ antes de que se pierdan
         // Acceder directamente al componente Livewire
         try {
+            \Illuminate\Support\Facades\Log::info('[CREATE] INICIANDO CAPTURA DE ARCHIVOS', [
+                'has_form' => isset($this->form),
+                'form_class' => get_class($this->form),
+            ]);
+            
             // Buscar componentes recursivamente
             $this->tempImagePaths = $this->findComponentState($this->form, 'main_image_temp');
             $this->tempPdfPaths = $this->findComponentState($this->form, 'pdf_file');
             
-            \Illuminate\Support\Facades\Log::info('🟢 Archivos capturados en mutate', [
+            \Illuminate\Support\Facades\Log::info('[CREATE] Archivos capturados en mutate', [
                 'images' => $this->tempImagePaths,
+                'images_type' => gettype($this->tempImagePaths),
+                'images_is_empty' => empty($this->tempImagePaths),
                 'pdfs' => $this->tempPdfPaths,
+                'pdfs_type' => gettype($this->tempPdfPaths),
+                'pdfs_is_empty' => empty($this->tempPdfPaths),
             ]);
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Error capturando archivos temporales', [
+            \Illuminate\Support\Facades\Log::error('[CREATE] Error capturando archivos temporales', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -68,27 +77,56 @@ class CreateNews extends CreateRecord
     /**
      * Buscar el estado de un componente por nombre recursivamente
      */
-    protected function findComponentState($container, string $componentName)
+    protected function findComponentState($container, string $componentName, int $level = 0)
     {
+        $indent = str_repeat('  ', $level);
+        
         $components = method_exists($container, 'getComponents') 
             ? $container->getComponents() 
             : [];
+        
+        \Illuminate\Support\Facades\Log::info("{$indent}[LEVEL {$level}] Buscando '{$componentName}'", [
+            'container_class' => get_class($container),
+            'components_count' => count($components),
+        ]);
             
-        foreach ($components as $component) {
+        foreach ($components as $index => $component) {
+            $componentClass = get_class($component);
+            $componentHasName = method_exists($component, 'getName');
+            $currentName = $componentHasName ? $component->getName() : 'NO-NAME';
+            
+            \Illuminate\Support\Facades\Log::info("{$indent}  [COMPONENT {$index}]", [
+                'class' => $componentClass,
+                'name' => $currentName,
+                'has_state_method' => method_exists($component, 'getState'),
+                'has_children' => method_exists($component, 'getChildComponents'),
+            ]);
+            
             // Si el componente tiene el nombre que buscamos
-            if (method_exists($component, 'getName') && $component->getName() === $componentName) {
-                return method_exists($component, 'getState') ? $component->getState() : null;
+            if ($componentHasName && $currentName === $componentName) {
+                $state = method_exists($component, 'getState') ? $component->getState() : null;
+                
+                \Illuminate\Support\Facades\Log::info("{$indent}  [FOUND] '{$componentName}'", [
+                    'state' => $state,
+                    'state_type' => gettype($state),
+                    'is_array' => is_array($state),
+                    'is_string' => is_string($state),
+                ]);
+                
+                return $state;
             }
             
             // Si el componente tiene hijos, buscar recursivamente
             if (method_exists($component, 'getChildComponents')) {
-                $result = $this->findComponentState($component, $componentName);
+                \Illuminate\Support\Facades\Log::info("{$indent}  [ENTER] Entrando en hijos de {$currentName}");
+                $result = $this->findComponentState($component, $componentName, $level + 1);
                 if ($result !== null) {
                     return $result;
                 }
             }
         }
         
+        \Illuminate\Support\Facades\Log::info("{$indent}[NOT FOUND] Nivel {$level}: '{$componentName}'");
         return null;
     }
 
@@ -156,7 +194,7 @@ class CreateNews extends CreateRecord
     protected function afterCreate(): void
     {
         // Log muy visible en stderr
-        \Illuminate\Support\Facades\Log::info('🔵🔵🔵 AFTER CREATE LLAMADO', [
+        \Illuminate\Support\Facades\Log::info('[CREATE] AFTER CREATE LLAMADO', [
             'news_id' => $this->record->id,
             'data_keys' => array_keys($this->data),
         ]);
@@ -164,10 +202,10 @@ class CreateNews extends CreateRecord
         try {
             $this->processUploadedFiles();
             
-            \Illuminate\Support\Facades\Log::info('✅✅✅ PROCESS UPLOADED FILES COMPLETADO');
+            \Illuminate\Support\Facades\Log::info('[CREATE] PROCESS UPLOADED FILES COMPLETADO');
         } catch (\Exception $e) {
             // Loggear error detallado
-            \Illuminate\Support\Facades\Log::error('❌❌❌ ERROR EN afterCreate', [
+            \Illuminate\Support\Facades\Log::error('[CREATE] ERROR EN afterCreate', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
@@ -175,7 +213,7 @@ class CreateNews extends CreateRecord
                 'news_id' => $this->record->id ?? 'no-id',
             ]);
             
-            \App\Helpers\DebugLogger::error('❌ ERROR EN afterCreate', [
+            \App\Helpers\DebugLogger::error('[CREATE] ERROR EN afterCreate', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
@@ -193,7 +231,7 @@ class CreateNews extends CreateRecord
      */
     protected function processUploadedFiles(): void
     {
-        \Illuminate\Support\Facades\Log::info('🟡🟡🟡 PROCESS UPLOADED FILES INICIADO', [
+        \Illuminate\Support\Facades\Log::info('[CREATE] PROCESS UPLOADED FILES INICIADO', [
             'news_id' => $this->record->id,
             'temp_image_paths' => $this->tempImagePaths,
             'temp_pdf_paths' => $this->tempPdfPaths,
@@ -218,7 +256,7 @@ class CreateNews extends CreateRecord
                 }
                 
                 if (!$imagePath) {
-                    DebugLogger::warning('⚠️ main_image_temp está vacío o es inválido', [
+                    DebugLogger::warning('[CREATE] main_image_temp está vacío o es inválido', [
                         'raw_value' => $this->tempImagePaths,
                     ]);
                     return;
@@ -294,7 +332,7 @@ class CreateNews extends CreateRecord
                 }
                 
                 if (!$pdfPath) {
-                    DebugLogger::warning('⚠️ pdf_file está vacío o es inválido', [
+                    DebugLogger::warning('[CREATE] pdf_file está vacío o es inválido', [
                         'raw_value' => $this->tempPdfPaths,
                     ]);
                     return;
