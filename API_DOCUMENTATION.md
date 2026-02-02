@@ -449,4 +449,356 @@ Las fechas vienen en dos formatos:
 
 ---
 
+## ❓ Preguntas Frecuentes (FAQs)
+
+### 1. Listado de FAQs Agrupadas por Categoría
+
+Obtiene todas las FAQs publicadas organizadas por categorías en el orden configurado.
+
+**Endpoint:** `GET /api/faqs`
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español (default)
+GET /api/faqs
+
+# Inglés
+GET /api/faqs?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": [
+    {
+      "category": "Registro",
+      "category_order": 1,
+      "questions": [
+        {
+          "id": 1,
+          "question": "¿Cómo puedo registrarme en la plataforma ACTEA?",
+          "answer": "<p>Para registrarte en ACTEA, sigue estos pasos:</p><ol><li>Haz clic en el botón \"Registrarse\" en la página principal</li><li>Completa el formulario con tus datos personales</li><li>Verifica tu correo electrónico</li><li>¡Listo! Ya puedes acceder a todos los servicios</li></ol>",
+          "category": "Registro",
+          "order": 1,
+          "meta": {
+            "locale": "es",
+            "has_english": true,
+            "available_languages": ["es", "en"]
+          }
+        },
+        {
+          "id": 2,
+          "question": "¿Qué requisitos necesito para crear una cuenta?",
+          "answer": "<p>Para crear una cuenta en ACTEA necesitas:</p><ul><li>Tener al menos 18 años de edad</li><li>Un correo electrónico válido</li><li>Aceptar nuestros términos y condiciones</li><li>Completar el proceso de verificación de identidad</li></ul>",
+          "category": "Registro",
+          "order": 2,
+          "meta": {
+            "locale": "es",
+            "has_english": true,
+            "available_languages": ["es", "en"]
+          }
+        }
+      ]
+    },
+    {
+      "category": "Servicios",
+      "category_order": 2,
+      "questions": [
+        {
+          "id": 3,
+          "question": "¿Qué servicios ofrece ACTEA?",
+          "answer": "<p>ACTEA ofrece una amplia gama de servicios para empresas y profesionales:</p><ul><li><strong>Asesoría empresarial</strong>: Consultoría estratégica y operativa</li><li><strong>Capacitación</strong>: Programas de formación especializados</li><li><strong>Networking</strong>: Eventos y conexiones profesionales</li><li><strong>Recursos digitales</strong>: Herramientas y materiales descargables</li></ul>",
+          "category": "Servicios",
+          "order": 1,
+          "meta": {
+            "locale": "es",
+            "has_english": true,
+            "available_languages": ["es", "en"]
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "total_categories": 2,
+    "total_faqs": 3,
+    "locale": "es"
+  }
+}
+```
+
+**Estructura de Respuesta:**
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `data` | array | Array de categorías con sus preguntas |
+| `data[].category` | string | Nombre de la categoría (según idioma) |
+| `data[].category_order` | integer | Orden de la categoría |
+| `data[].questions` | array | Array de preguntas de esta categoría |
+| `data[].questions[].id` | integer | ID de la FAQ |
+| `data[].questions[].question` | string | Pregunta (según idioma) |
+| `data[].questions[].answer` | string | Respuesta en formato HTML (según idioma) |
+| `data[].questions[].category` | string | Categoría de la pregunta |
+| `data[].questions[].order` | integer | Orden de la pregunta dentro de su categoría |
+| `data[].questions[].meta` | object | Metadatos de la FAQ |
+| `meta.total_categories` | integer | Total de categorías |
+| `meta.total_faqs` | integer | Total de FAQs |
+| `meta.locale` | string | Idioma de la respuesta |
+
+---
+
+### 2. Lista de Categorías con Conteo
+
+Obtiene la lista de categorías disponibles con el número de FAQs en cada una.
+
+**Endpoint:** `GET /api/faqs/categories`
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español (default)
+GET /api/faqs/categories
+
+# Inglés
+GET /api/faqs/categories?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": [
+    {
+      "name": "Registro",
+      "count": 2,
+      "order": 1
+    },
+    {
+      "name": "Servicios",
+      "count": 2,
+      "order": 2
+    },
+    {
+      "name": "Soporte",
+      "count": 2,
+      "order": 3
+    },
+    {
+      "name": "Pagos",
+      "count": 1,
+      "order": 4
+    }
+  ],
+  "meta": {
+    "total_categories": 4,
+    "locale": "es"
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `name` | string | Nombre de la categoría (según idioma) |
+| `count` | integer | Número de FAQs en esta categoría |
+| `order` | integer | Orden de la categoría |
+
+---
+
+## 🌐 Reglas de Filtrado por Idioma
+
+### Noticias
+- **Español (`lang=es`)**: Muestra todas las noticias publicadas
+- **Inglés (`lang=en`)**: Solo muestra noticias que tienen `title_en` Y `content_en` completos
+
+### FAQs
+- **Español (`lang=es`)**: Muestra todas las FAQs publicadas
+- **Inglés (`lang=en`)**: Solo muestra FAQs que tienen `question_en`, `answer_en` Y `category_en` completos
+
+---
+
+## 📝 Ejemplos de Uso
+
+### Ejemplo con Fetch API (JavaScript)
+
+```javascript
+// Obtener FAQs en español
+async function getFaqs(lang = 'es') {
+  try {
+    const response = await fetch(`/api/faqs?lang=${lang}`);
+    const data = await response.json();
+    
+    // Iterar por categorías
+    data.data.forEach(category => {
+      console.log(`Categoría: ${category.category}`);
+      
+      // Iterar por preguntas
+      category.questions.forEach(faq => {
+        console.log(`  - ${faq.question}`);
+      });
+    });
+    
+    return data;
+  } catch (error) {
+    console.error('Error al obtener FAQs:', error);
+  }
+}
+
+// Obtener categorías
+async function getCategories() {
+  try {
+    const response = await fetch('/api/faqs/categories');
+    const data = await response.json();
+    
+    console.log(`Total de categorías: ${data.meta.total_categories}`);
+    
+    return data;
+  } catch (error) {
+    console.error('Error al obtener categorías:', error);
+  }
+}
+```
+
+### Ejemplo con React
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function FaqList({ lang = 'es' }) {
+  const [faqs, setFaqs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`/api/faqs?lang=${lang}`)
+      .then(res => res.json())
+      .then(data => {
+        setFaqs(data.data);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        setLoading(false);
+      });
+  }, [lang]);
+
+  if (loading) return <div>Cargando...</div>;
+
+  return (
+    <div className="faq-container">
+      {faqs.map(category => (
+        <div key={category.category} className="faq-category">
+          <h2>{category.category}</h2>
+          
+          {category.questions.map(faq => (
+            <div key={faq.id} className="faq-item">
+              <h3>{faq.question}</h3>
+              <div 
+                dangerouslySetInnerHTML={{ __html: faq.answer }}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+### Ejemplo con Axios
+
+```javascript
+import axios from 'axios';
+
+// Configurar base URL
+const api = axios.create({
+  baseURL: 'http://localhost:8000/api'
+});
+
+// Obtener FAQs en inglés
+async function getFaqsInEnglish() {
+  try {
+    const response = await api.get('/faqs', {
+      params: { lang: 'en' }
+    });
+    
+    console.log(`Total FAQs: ${response.data.meta.total_faqs}`);
+    
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      console.error('Error del servidor:', error.response.data);
+    } else {
+      console.error('Error de red:', error.message);
+    }
+  }
+}
+
+// Obtener categorías
+async function getFaqCategories() {
+  try {
+    const response = await api.get('/faqs/categories');
+    
+    return response.data.data;
+  } catch (error) {
+    console.error('Error:', error);
+  }
+}
+```
+
+### Ejemplo con cURL
+
+```bash
+# FAQs en español
+curl -X GET "http://localhost:8000/api/faqs" \
+  -H "Accept: application/json"
+
+# FAQs en inglés
+curl -X GET "http://localhost:8000/api/faqs?lang=en" \
+  -H "Accept: application/json"
+
+# Categorías
+curl -X GET "http://localhost:8000/api/faqs/categories" \
+  -H "Accept: application/json"
+
+# Categorías en inglés
+curl -X GET "http://localhost:8000/api/faqs/categories?lang=en" \
+  -H "Accept: application/json"
+```
+
+---
+
+## 🔒 Notas de Seguridad
+
+### HTML en Respuestas
+- El campo `answer` contiene HTML sin escapar
+- **IMPORTANTE**: El backend NO sanitiza el HTML antes de enviarlo
+- Se asume que el contenido HTML es seguro porque proviene del panel administrativo
+- Si muestras el HTML en el frontend, usa `dangerouslySetInnerHTML` con precaución
+- Considera implementar sanitización del lado del cliente si es necesario
+
+### Errores Comunes
+
+| Código | Situación | Solución |
+|--------|-----------|----------|
+| `404` | Endpoint no encontrado | Verifica la URL del endpoint |
+| `422` | Parámetros inválidos | Revisa que `lang` sea 'es' o 'en' |
+| `500` | Error del servidor | Revisa logs en `storage/logs/laravel.log` |
+
+---
+
 **Última actualización:** 2 de Febrero, 2026

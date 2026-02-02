@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\NewsController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,4 +27,14 @@ Route::prefix('news')->name('news.')->group(function () {
     
     // GET /api/news/{slug} - Detalle de una noticia
     Route::get('/{slug}', [NewsController::class, 'show'])->name('show');
+});
+
+// Rutas de FAQs
+Route::prefix('faqs')->name('faqs.')->group(function () {
+    
+    // GET /api/faqs - Listado de FAQs agrupadas por categoría
+    Route::get('/', [FaqController::class, 'index'])->name('index');
+    
+    // GET /api/faqs/categories - Lista de categorías con conteo
+    Route::get('/categories', [FaqController::class, 'categories'])->name('categories');
 });
