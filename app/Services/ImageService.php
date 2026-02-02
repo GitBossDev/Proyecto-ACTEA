@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Models\Resource;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -176,7 +175,7 @@ class ImageService
                 'filename' => $file->getClientOriginalName(),
                 'mime_type' => 'image/jpeg', // Siempre JPG después del procesamiento
                 'size' => strlen((string) $encodedOptimized),
-                'user_id' => $userId ?? Auth::id(),
+                'user_id' => $userId ?? auth()->id(),
             ]);
             
             Log::channel('uploads')->info('🟢 [ImageService] FIN processAndStore - ÉXITO', [
@@ -243,11 +242,7 @@ class ImageService
             return null;
         }
 
-        // Construir URL manualmente para MinIO
-        $bucket = config('filesystems.disks.minio.bucket', 'actea');
-        $endpoint = config('filesystems.disks.minio.endpoint', 'http://minio:9000');
-        
-        return "{$endpoint}/{$bucket}/{$path}";
+        return Storage::disk('minio')->url($path);
     }
 
     /**

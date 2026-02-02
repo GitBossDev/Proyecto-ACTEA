@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class News extends Model
@@ -50,8 +49,8 @@ class News extends Model
             $news->slug = static::generateUniqueSlug($news->title);
             
             // Asignar usuario autenticado automáticamente
-            if (empty($news->user_id) && Auth::check()) {
-                $news->user_id = Auth::id();
+            if (empty($news->user_id) && auth()->check()) {
+                $news->user_id = auth()->id();
             }
         });
 

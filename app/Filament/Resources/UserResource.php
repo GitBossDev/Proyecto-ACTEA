@@ -11,7 +11,6 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -195,6 +194,6 @@ class UserResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return Auth::user()?->isAdmin() ?? false;
+        return auth()->user()?->isAdmin() ?? false;
     }
 }

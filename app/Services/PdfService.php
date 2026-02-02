@@ -134,11 +134,7 @@ class PdfService
             return null;
         }
 
-        // Construir URL manualmente para MinIO
-        $bucket = config('filesystems.disks.minio.bucket', 'actea');
-        $endpoint = config('filesystems.disks.minio.endpoint', 'http://minio:9000');
-        
-        return "{$endpoint}/{$bucket}/{$path}";
+        return Storage::disk('minio')->url($path);
     }
 
     /**
