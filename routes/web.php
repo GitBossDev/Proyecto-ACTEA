@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\RutaController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return view('pages.inicio');
@@ -21,4 +22,3 @@ Route::get('/actividades', function () {
 Route::get('/informacion', function () {
     return view('pages.informacion');
 });
-

@@ -60,6 +60,50 @@ return [
             'report' => false,
         ],
 
+        // MinIO - Almacenamiento local S3-compatible
+        'minio' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID', env('MINIO_ACCESS_KEY', 'actea_admin')),
+            'secret' => env('AWS_SECRET_ACCESS_KEY', env('MINIO_SECRET_KEY', 'ActeaSecure2026!')),
+            'region' => env('AWS_DEFAULT_REGION', env('MINIO_REGION', 'us-east-1')),
+            'bucket' => env('AWS_BUCKET', env('MINIO_BUCKET', 'actea')),
+            'url' => env('AWS_URL', env('MINIO_URL', 'http://localhost:9000/actea')),
+            'endpoint' => env('AWS_ENDPOINT', env('MINIO_ENDPOINT', 'http://localhost:9000')),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', true),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => true,
+            'options' => [
+                'CacheControl' => 'max-age=31536000, public',
+                'Metadata' => [
+                    'uploaded-by' => 'actea',
+                ],
+            ],
+        ],
+
+        // MinIO Temp - Carpeta temporal para uploads de Filament/Livewire
+        'minio-temp' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID', env('MINIO_ACCESS_KEY', 'actea_admin')),
+            'secret' => env('AWS_SECRET_ACCESS_KEY', env('MINIO_SECRET_KEY', 'ActeaSecure2026!')),
+            'region' => env('AWS_DEFAULT_REGION', env('MINIO_REGION', 'us-east-1')),
+            'bucket' => env('AWS_BUCKET', env('MINIO_BUCKET', 'actea')),
+            'url' => env('AWS_URL', env('MINIO_URL', 'http://localhost:9000/actea')),
+            'endpoint' => env('AWS_ENDPOINT', env('MINIO_ENDPOINT', 'http://localhost:9000')),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', true),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => true,
+            'root' => 'livewire-tmp', // Carpeta temporal en MinIO
+            'options' => [
+                'CacheControl' => 'no-cache, no-store, must-revalidate',
+                'Metadata' => [
+                    'uploaded-by' => 'actea',
+                ],
+            ],
+            'stream_reads' => true,
+        ],
+
     ],
 
     /*

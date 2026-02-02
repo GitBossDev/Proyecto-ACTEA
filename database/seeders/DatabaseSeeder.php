@@ -15,13 +15,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Usuario Prueba',
-            'email' => 'prueba@example.com',
+        // Llamar al seeder de usuario administrador
+        $this->call([
+            AdminUserSeeder::class,
         ]);
 
-        $this->call([
-            RutaSeeder::class,
-        ]);
+        // Descomentar para crear usuarios de prueba adicionales
+        // User::factory(10)->create();
     }
 }

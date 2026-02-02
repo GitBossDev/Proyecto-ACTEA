@@ -18,7 +18,7 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => env('LOG_CHANNEL', 'stderr'),
 
     /*
     |--------------------------------------------------------------------------
@@ -54,7 +54,7 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'stderr,single')),
             'ignore_exceptions' => false,
         ],
 
@@ -73,6 +73,36 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Canal específico para debugging de uploads
+        // ESCRIBE A ARCHIVO Y STDERR para que Coolify lo capture
+        'uploads' => [
+            'driver' => 'stack',
+            'channels' => ['uploads_file', 'stderr'],
+            'ignore_exceptions' => false,
+        ],
+
+        'uploads_file' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/uploads.log'),
+            'level' => 'debug',
+            'days' => 7,
+        ],
+
+        // Canal para Livewire/Filament
+        // ESCRIBE A ARCHIVO Y STDERR para que Coolify lo capture
+        'livewire' => [
+            'driver' => 'stack',
+            'channels' => ['livewire_file', 'stderr'],
+            'ignore_exceptions' => false,
+        ],
+
+        'livewire_file' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/livewire.log'),
+            'level' => 'debug',
+            'days' => 7,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
@@ -80,6 +110,17 @@ return [
             'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
             'level' => env('LOG_LEVEL', 'critical'),
             'replace_placeholders' => true,
+        ],
+
+        'stderr' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_LEVEL', 'debug'),
+            'handler' => StreamHandler::class,
+            'formatter' => env('LOG_STDERR_FORMATTER'),
+            'with' => [
+                'stream' => 'php://stderr',
+            ],
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
         'papertrail' => [
