@@ -79,16 +79,10 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso
-     * Usa storage local para desarrollo, MinIO en producción
+     * Usa proxy Laravel que maneja fallback automático
      */
     public function getUrlAttribute(): string
     {
-        // Si el archivo existe en storage público, usar esa URL
-        if (Storage::disk('public')->exists($this->path)) {
-            return Storage::disk('public')->url($this->path);
-        }
-        
-        // Si no, asumir que está en MinIO y construir URL del proxy
         return url('/minio-proxy/' . $this->path);
     }
 
@@ -107,12 +101,6 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        // Verificar en storage público primero
-        if (Storage::disk('public')->exists($previewPath)) {
-            return Storage::disk('public')->url($previewPath);
-        }
-        
-        // Si no, usar proxy MinIO
         return url('/minio-proxy/' . $previewPath);
     }
 
