@@ -28,7 +28,7 @@ class RutaController extends Controller
     /**
      * Devuelve las rutas en JSON para el mapa (Fetch desde el front).
      *
-     * Opcionalmente aplica filtros por dificultad y duración si se pasan
+     * Además aplica filtros por dificultad y duración si se pasan
      * como query params.
      */
     public function datos(Request $request): JsonResponse
