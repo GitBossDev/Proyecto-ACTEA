@@ -17,11 +17,12 @@ Route::get('/', function () {
 Route::get('/minio-proxy/{path}', function (string $path) {
     try {
         // Decodificar el path
-        $path = urldecode($path);
+        $decodedPath = urldecode($path);
         
         \Log::info('[MINIO-PROXY] Solicitando archivo', [
-            'path' => $path,
-            'raw_path' => request()->path(),
+            'raw_path' => $path,
+            'decoded_path' => $decodedPath,
+            'request_url' => request()->fullUrl(),
         ]);
         
         // Intentar primero con MinIO
@@ -30,25 +31,38 @@ Route::get('/minio-proxy/{path}', function (string $path) {
         
         try {
             $minioDisk = Storage::disk('minio');
-            $exists = $minioDisk->exists($path);
+            
+            // Probar ambas versiones del path (encoded y decoded)
+            $exists = $minioDisk->exists($decodedPath);
+            $existsOriginal = $minioDisk->exists($path);
             
             \Log::info('[MINIO-PROXY] Verificación en MinIO', [
-                'path' => $path,
-                'exists' => $exists,
-                'disk_config' => config('filesystems.disks.minio'),
+                'decoded_path' => $decodedPath,
+                'exists_decoded' => $exists,
+                'original_path' => $path,
+                'exists_original' => $existsOriginal,
+                'disk_config' => [
+                    'endpoint' => config('filesystems.disks.minio.endpoint'),
+                    'bucket' => config('filesystems.disks.minio.bucket'),
+                ],
             ]);
             
-            if (!$exists) {
+            // Usar el path que existe
+            $finalPath = $exists ? $decodedPath : ($existsOriginal ? $path : $decodedPath);
+            
+            if (!$exists && !$existsOriginal) {
                 // Listar archivos en el directorio para debug
-                $directory = dirname($path);
+                $directory = dirname($decodedPath);
                 try {
                     $files = $minioDisk->files($directory);
                     \Log::info('[MINIO-PROXY] Archivos en directorio', [
                         'directory' => $directory,
                         'files' => $files,
+                        'count' => count($files),
                     ]);
                 } catch (\Exception $listError) {
                     \Log::error('[MINIO-PROXY] Error listando directorio', [
+                        'directory' => $directory,
                         'error' => $listError->getMessage(),
                     ]);
                 }
@@ -57,42 +71,46 @@ Route::get('/minio-proxy/{path}', function (string $path) {
                 $disk = 'public';
                 $usedFallback = true;
                 
-                if (!Storage::disk('public')->exists($path)) {
+                if (!Storage::disk('public')->exists($decodedPath)) {
                     \Log::error('[MINIO-PROXY] Archivo no encontrado en ningún storage', [
-                        'path' => $path,
+                        'decoded_path' => $decodedPath,
+                        'original_path' => $path,
                     ]);
                     abort(404, 'Archivo no encontrado');
                 }
+                
+                $finalPath = $decodedPath;
             }
         } catch (\Exception $minioError) {
             // Si MinIO no está disponible, usar storage local
             \Log::warning('[MINIO-PROXY] MinIO no disponible, usando storage local', [
-                'path' => $path,
+                'decoded_path' => $decodedPath,
                 'error' => $minioError->getMessage(),
                 'trace' => substr($minioError->getTraceAsString(), 0, 500),
             ]);
             
             $disk = 'public';
             $usedFallback = true;
+            $finalPath = $decodedPath;
             
-            if (!Storage::disk('public')->exists($path)) {
+            if (!Storage::disk('public')->exists($decodedPath)) {
                 abort(404, 'Archivo no encontrado en ningún storage');
             }
         }
         
         \Log::info('[MINIO-PROXY] Obteniendo contenido', [
             'disk' => $disk,
-            'path' => $path,
+            'final_path' => $finalPath,
         ]);
         
         // Obtener el contenido del archivo
-        $contents = Storage::disk($disk)->get($path);
+        $contents = Storage::disk($disk)->get($finalPath);
         
         // Determinar el tipo MIME
-        $mimeType = Storage::disk($disk)->mimeType($path) ?? 'application/octet-stream';
+        $mimeType = Storage::disk($disk)->mimeType($finalPath) ?? 'application/octet-stream';
         
         \Log::info('[MINIO-PROXY] Archivo servido correctamente', [
-            'path' => $path,
+            'path' => $finalPath,
             'disk' => $disk,
             'mime' => $mimeType,
             'size' => strlen($contents),
