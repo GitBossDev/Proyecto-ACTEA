@@ -1,34 +1,26 @@
 # Guía de Desarrollo Local - Proyecto ACTEA
 
-Esta guía proporciona instrucciones detalladas para configurar y ejecutar el proyecto ACTEA en un entorno de desarrollo local usando **Laragon** y **Docker Desktop**.
+Esta guía proporciona instrucciones para configurar y ejecutar el proyecto ACTEA en entorno de desarrollo local.
 
 ---
 
-## Requisitos Previos
+## 📋 Stack de Desarrollo
 
-### Software Necesario
-
-- **Laragon Full** (incluye Apache, PHP 8.2+, MySQL, Node.js)
-  - Descargar: https://laragon.org/download/
-  - Versión recomendada: Laragon Full 6.0+
-
-- **Docker Desktop para Windows**
-  - Descargar: https://www.docker.com/products/docker-desktop/
-  - Versión recomendada: 4.25+
-  - Habilitar WSL 2 backend
-
-- **Git for Windows**
-  - Descargar: https://git-scm.com/download/win
-  - Para clonar el repositorio
-
-- **Composer** (incluido en Laragon)
-- **Node.js y npm** (incluido en Laragon)
+- **PHP + MySQL**: Laragon (Apache, PHP 8.2, MySQL)
+- **MinIO + LibreTranslate**: Docker (solo servicios externos)
+- **Control de versiones**: Git (rama `backend-dev`)
 
 ---
 
-## Opción 1: Desarrollo con Laragon (Sin Docker)
+## ⚙️ Requisitos Previos
 
-Esta opción es **ideal para desarrollo rápido** sin contenedores.
+- **Laragon Full 6.0+**: https://laragon.org/download/
+- **Docker Desktop for Windows 4.25+**: https://www.docker.com/products/docker-desktop/
+- **Git for Windows**: https://git-scm.com/download/win
+
+---
+
+## 🚀 Configuración Inicial (Primera Vez)
 
 ### 1. Clonar el Repositorio
 
@@ -39,163 +31,22 @@ cd actea
 git checkout backend-dev
 ```
 
-### 2. Configurar Variables de Entorno
+### 2. Iniciar MySQL de Laragon
 
-Copiar el archivo `.env.example` y configurarlo:
-
-```bash
-cp .env.example .env
-```
-
-Editar `.env` con los siguientes valores para desarrollo local:
-
-```env
-APP_NAME=ACTEA
-APP_ENV=local
-APP_KEY=
-APP_DEBUG=true
-APP_TIMEZONE=Europe/Madrid
-APP_URL=http://actea.test
-
-# Base de datos local (Laragon MySQL)
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=actea_dev
-DB_USERNAME=root
-DB_PASSWORD=
-
-# Filesystem (usar local en desarrollo)
-FILESYSTEM_DISK=public
-
-# MinIO (opcional, se puede omitir en desarrollo)
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_DEFAULT_REGION=us-east-1
-AWS_BUCKET=actea
-AWS_ENDPOINT=
-AWS_USE_PATH_STYLE_ENDPOINT=false
-
-# LibreTranslate (opcional)
-LIBRETRANSLATE_URL=http://localhost:5000
-
-# Logs
-LOG_CHANNEL=stack
-LOG_LEVEL=debug
-```
-
-### 3. Instalar Dependencias
-
-```bash
-# Dependencias PHP
-composer install
-
-# Dependencias JavaScript
-npm install
-```
-
-### 4. Generar App Key
-
-```bash
-php artisan key:generate
-```
-
-### 5. Crear Base de Datos
-
-**Opción A: Desde HeidiSQL (incluido en Laragon)**
-1. Abrir HeidiSQL
-2. Conectar a `localhost` (usuario: `root`, sin contraseña)
-3. Click derecho → "Create new" → "Database"
-4. Nombre: `actea_dev`
-5. Charset: `utf8mb4_unicode_ci`
-
-**Opción B: Desde terminal**
-```bash
-# Abrir terminal de Laragon
-mysql -u root -e "CREATE DATABASE actea_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-```
-
-### 6. Ejecutar Migraciones y Seeders
-
-```bash
-# Ejecutar migraciones
-php artisan migrate
-
-# Ejecutar seeders (crea usuario admin)
-php artisan db:seed
-```
-
-**Credenciales del usuario admin:**
-- Email: `admin@actea.com`
-- Password: `Actea@2026`
-
-### 7. Crear Enlace Simbólico de Storage
-
-```bash
-php artisan storage:link
-```
-
-### 8. Publicar Assets de Filament
-
-```bash
-php artisan filament:upgrade
-```
-
-### 9. Compilar Assets
-
-**Para desarrollo (con hot-reload):**
-```bash
-npm run dev
-```
-
-**Para producción:**
-```bash
-npm run build
-```
-
-### 10. Iniciar Servidor de Desarrollo
-
-**Opción A: Usar servidor de Laragon (Apache)**
 1. Abrir Laragon
-2. Click en "Start All"
-3. Acceder a: `http://actea.test`
+2. Click en **"Start All"** (solo necesitas MySQL corriendo)
+3. Crear base de datos en HeidiSQL:
+   - Nombre: `actea`
+   - Charset: `utf8mb4_unicode_ci`
 
-**Opción B: Usar servidor de Artisan**
+**O desde terminal:**
 ```bash
-php artisan serve
-```
-Acceder a: `http://localhost:8000`
-
-### 11. Acceder a la Aplicación
-
-- **Frontend:** `http://actea.test` (o `http://localhost:8000`)
-- **Admin Panel:** `http://actea.test/admin`
-- **API:** `http://actea.test/api/news`
-
----
-
-## Opción 2: Desarrollo con Docker (Entorno similar a producción)
-
-Esta opción replica el entorno de producción exactamente.
-
-### 1. Clonar el Repositorio
-
-```bash
-cd C:\Users\<tu-usuario>\Projects
-git clone <url-repositorio> actea
-cd actea
-git checkout backend-dev
+mysql -u root -p -e "CREATE DATABASE actea CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 
-### 2. Configurar Variables de Entorno
+### 3. Configurar Variables de Entorno
 
-Copiar `.env.example` y configurar para Docker:
-
-```bash
-cp .env.example .env
-```
-
-Editar `.env`:
+Tu archivo `.env` debe tener:
 
 ```env
 APP_NAME=ACTEA
@@ -204,227 +55,351 @@ APP_KEY=
 APP_DEBUG=true
 APP_URL=http://localhost:8000
 
-# Base de datos Docker
 DB_CONNECTION=mysql
-DB_HOST=mysql
+DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=actea
-DB_USERNAME=actea_user
-DB_PASSWORD=actea_password
+DB_USERNAME=root
+DB_PASSWORD=Usuario@1
 
-# MySQL (usado por docker-compose)
-MYSQL_DATABASE=actea
-MYSQL_USER=actea_user
-MYSQL_PASSWORD=actea_password
-MYSQL_ROOT_PASSWORD=root_password
+FILESYSTEM_DISK=public
 
-# MinIO (Docker)
 AWS_ACCESS_KEY_ID=actea_admin
 AWS_SECRET_ACCESS_KEY=ActeaSecure2026!
 AWS_DEFAULT_REGION=us-east-1
 AWS_BUCKET=actea
-AWS_ENDPOINT=http://minio:9000
+AWS_ENDPOINT=http://localhost:9000
 AWS_USE_PATH_STYLE_ENDPOINT=true
 
-# LibreTranslate (opcional)
-LIBRETRANSLATE_URL=http://libretranslate:5000
-
-# Logs
-LOG_CHANNEL=stderr
-LOG_LEVEL=debug
+LIBRETRANSLATE_URL=http://localhost:5000
 ```
 
-### 3. Iniciar Docker Desktop
-
-1. Abrir Docker Desktop
-2. Esperar a que inicie completamente (icono verde en la barra de tareas)
-
-### 4. Construir y Levantar Contenedores
+### 4. Instalar Dependencias
 
 ```bash
-# Construir imágenes (primera vez o después de cambios en Dockerfile)
-docker compose build
-
-# Levantar todos los servicios
-docker compose up -d
-
-# Ver logs en tiempo real (opcional)
-docker compose logs -f app
+composer install
+npm install
 ```
 
-### 5. Generar App Key
+### 5. Generar Application Key
 
 ```bash
-docker compose exec app php artisan key:generate
+php artisan key:generate
 ```
 
-### 6. Ejecutar Migraciones (dentro del contenedor)
+### 6. Ejecutar Migraciones
 
 ```bash
-# Las migraciones se ejecutan automáticamente al iniciar
-# Pero puedes forzarlas manualmente:
-docker compose exec app php artisan migrate:fresh --seed
+php artisan migrate
 ```
 
-### 7. Acceder a la Aplicación
-
-- **Frontend:** `http://localhost:8000`
-- **Admin Panel:** `http://localhost:8000/admin`
-- **MinIO Console:** `http://localhost:9001` (usuario: `actea_admin`, password: `ActeaSecure2026!`)
-- **API:** `http://localhost:8000/api/news`
-
-### 8. Comandos Útiles Docker
+### 7. Crear Usuario Admin
 
 ```bash
-# Ver contenedores corriendo
-docker compose ps
-
-# Ver logs de un servicio específico
-docker compose logs app
-docker compose logs mysql
-docker compose logs minio
-
-# Ejecutar comandos dentro del contenedor app
-docker compose exec app php artisan migrate
-docker compose exec app php artisan tinker
-docker compose exec app composer install
-
-# Reiniciar un servicio
-docker compose restart app
-
-# Detener todos los servicios
-docker compose stop
-
-# Detener y eliminar contenedores (mantiene volúmenes)
-docker compose down
-
-# Detener y eliminar TODO (incluyendo volúmenes - CUIDADO)
-docker compose down -v
-
-# Reconstruir contenedor después de cambios
-docker compose up -d --build app
+php artisan tinker
 ```
 
-### 9. Acceder a la Base de Datos MySQL
+Luego ejecuta:
+```php
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
-**Opción A: Desde HeidiSQL**
-- Host: `localhost`
-- Puerto: `3306` (mapeo del contenedor)
-- Usuario: `actea_user`
-- Password: `actea_password`
-- Base de datos: `actea`
+User::create([
+    'name' => 'Admin Actea',
+    'email' => 'admin@actea.com',
+    'password' => Hash::make('Actea@2026'),
+    'role' => 'admin'
+]);
+```
 
-**Opción B: Desde terminal**
+Presiona `Ctrl+C` para salir de Tinker.
+
+### 8. Crear Enlace de Storage
+
 ```bash
-docker compose exec mysql mysql -u actea_user -pactea_password actea
+php artisan storage:link
 ```
 
-### 10. Estructura de Volúmenes Docker
+### 9. Iniciar Contenedores Docker
 
-Los datos persisten en volúmenes Docker:
-
-```
-actea_db_data       → Base de datos MySQL
-actea_minio_data    → Archivos de MinIO
-actea_storage_data  → Laravel storage/app
-actea_logs_data     → Laravel storage/logs
-```
-
-**Ver volúmenes:**
 ```bash
-docker volume ls | grep actea
+docker compose -f docker-compose.dev.yml up -d
 ```
 
-**Eliminar volúmenes (CUIDADO - borra todos los datos):**
+Verifica que estén corriendo:
 ```bash
-docker compose down -v
+docker compose -f docker-compose.dev.yml ps
+```
+
+Deberías ver:
+- `actea_minio` - **Up** (puerto 9000/9001)
+- `actea_libretranslate` - **Up** (puerto 5000)
+- `actea_minio_setup` - **Exited (0)**
+
+### 10. Iniciar Servidor de Desarrollo
+
+```bash
+php artisan serve
+```
+
+En otra terminal (opcional, para compilar assets):
+```bash
+npm run dev
+```
+
+### 11. Acceder a la Aplicación
+
+- **Laravel Admin**: http://localhost:8000/admin
+  - Email: `admin@actea.com`
+  - Password: `Actea@2026`
+  
+- **MinIO Console**: http://localhost:9001
+  - Usuario: `actea_admin`
+  - Password: `ActeaSecure2026!`
+
+---
+
+## 📝 Flujo de Trabajo Diario
+
+### Al Iniciar
+
+```bash
+# 1. Verificar que MySQL esté corriendo en Laragon
+# 2. Verificar contenedores Docker
+docker compose -f docker-compose.dev.yml ps
+
+# Si están detenidos:
+docker compose -f docker-compose.dev.yml up -d
+
+# 3. Actualizar código
+git pull origin backend-dev
+
+# 4. Iniciar servidor
+php artisan serve
+
+# 5. (Opcional) Compilar assets en otra terminal
+npm run dev
+```
+
+### Durante Desarrollo
+
+```bash
+# Crear nueva funcionalidad
+git checkout -b feature/nombre-funcionalidad
+
+# Crear migración
+php artisan make:migration create_nueva_tabla
+
+# Ejecutar migración
+php artisan migrate
+
+# Crear modelo/controlador/recurso
+php artisan make:model NuevoModelo -mc
+php artisan make:filament-resource NombreRecurso
+
+# Limpiar caché
+php artisan config:clear
+php artisan cache:clear
+
+# Ejecutar tests
+php artisan test
+```
+
+### Al Finalizar
+
+```bash
+# 1. Detener npm (Ctrl+C si está corriendo)
+
+# 2. Commit cambios
+git add .
+git commit -m "feat: descripción de cambios"
+git push origin feature/nombre-funcionalidad
+
+# 3. Detener servidor (Ctrl+C)
+
+# 4. (Opcional) Detener Docker
+docker compose -f docker-compose.dev.yml stop
 ```
 
 ---
 
-## Desarrollo del Backend
+## 🧹 Limpiar Entorno para Pruebas Desde Cero
 
-### Estructura del Proyecto
-
-```
-actea/
-├── app/
-│   ├── Filament/          # Recursos de Filament (Admin Panel)
-│   │   └── Resources/
-│   │       ├── NewsResource.php
-│   │       ├── UserResource.php
-│   │       └── ...
-│   ├── Http/
-│   │   └── Controllers/
-│   │       └── Api/       # Controladores API REST
-│   ├── Models/            # Modelos Eloquent
-│   ├── Services/          # Servicios (ImageService, PdfService, etc.)
-│   └── Providers/
-├── config/                # Archivos de configuración
-├── database/
-│   ├── migrations/        # Migraciones de BD
-│   └── seeders/           # Seeders
-├── routes/
-│   ├── api.php           # Rutas API
-│   └── web.php           # Rutas web
-└── docker/               # Configuración Docker
-    ├── Dockerfile
-    ├── entrypoint.sh
-    └── nginx/
-```
-
-### Comandos Frecuentes de Desarrollo
-
-#### Artisan (Laravel)
+### Resetear Base de Datos Completamente
 
 ```bash
-# Crear migración
-php artisan make:migration create_example_table
+# Opción 1: Borrar y recrear todas las tablas + seeders
+php artisan migrate:fresh --seed
 
-# Crear modelo con migración y factory
-php artisan make:model Example -mf
+# Opción 2: Solo borrar y recrear tablas (sin datos)
+php artisan migrate:fresh
 
-# Crear controlador API
-php artisan make:controller Api/ExampleController --api
+# Opción 3: Revertir última migración
+php artisan migrate:rollback
 
-# Crear Resource (Filament)
-php artisan make:filament-resource Example
+# Opción 4: Revertir TODAS las migraciones
+php artisan migrate:reset
 
-# Limpiar caché
-php artisan cache:clear
-php artisan config:clear
-php artisan route:clear
-php artisan view:clear
+# Después de resetear, crear usuario admin manualmente:
+php artisan tinker
+# Luego ejecutar:
+# User::create(['name' => 'Admin Actea', 'email' => 'admin@actea.com', 'password' => Hash::make('Actea@2026'), 'role' => 'admin']);
+```
+
+### Limpiar MinIO (Archivos Subidos)
+
+```bash
+# Opción 1: Eliminar solo los archivos dentro del bucket (mantener bucket vacío)
+docker compose -f docker-compose.dev.yml exec minio sh -c "mc alias set myminio http://localhost:9000 actea_admin ActeaSecure2026! && mc rm --recursive --force myminio/actea/"
+
+# Opción 2: Eliminar bucket completo y recrearlo vacío
+docker compose -f docker-compose.dev.yml exec minio sh -c "mc alias set myminio http://localhost:9000 actea_admin ActeaSecure2026! && mc rb --force myminio/actea && mc mb myminio/actea && mc anonymous set download myminio/actea"
+
+# Opción 3: Eliminar volumen de MinIO completamente (requiere reinicio)
+docker compose -f docker-compose.dev.yml stop minio
+docker volume rm actea_minio_data
+docker compose -f docker-compose.dev.yml up -d minio
+# Esperar 5 segundos y recrear bucket:
+docker compose -f docker-compose.dev.yml up minio_setup
+
+# Verificar que el bucket está vacío:
+docker compose -f docker-compose.dev.yml exec minio sh -c "mc alias set myminio http://localhost:9000 actea_admin ActeaSecure2026! && mc ls myminio/actea/"
+```
+
+### Limpiar Storage Local (storage/app/public)
+
+```bash
+# Eliminar todos los archivos subidos localmente
+rm -rf storage/app/public/*
+
+# O en Windows PowerShell:
+Remove-Item storage\app\public\* -Recurse -Force
+
+# Recrear estructura de directorios si es necesario
+mkdir storage\app\public
+```
+
+### Limpiar Todos los Cachés de Laravel
+
+```bash
+# Limpiar todos los cachés de una vez
+php artisan optimize:clear
+
+# O individualmente:
+php artisan config:clear    # Configuración
+php artisan cache:clear     # Caché de aplicación
+php artisan route:clear     # Rutas
+php artisan view:clear      # Vistas compiladas
+php artisan event:clear     # Eventos
+```
+
+### Reset Completo (BD + MinIO + Storage + Cachés)
+
+```bash
+# Script completo para empezar desde cero:
+
+# 1. Limpiar base de datos
+php artisan migrate:fresh --seed
+
+# 2. Crear usuario admin
+php artisan tinker --execute="User::create(['name' => 'Admin Actea', 'email' => 'admin@actea.com', 'password' => Hash::make('Actea@2026'), 'role' => 'admin']);"
+
+# 3. Limpiar MinIO
+docker compose -f docker-compose.dev.yml exec minio sh -c "mc alias set myminio http://localhost:9000 actea_admin ActeaSecure2026! && mc rm --recursive --force myminio/actea/"
+
+# 4. Limpiar storage local
+Remove-Item storage\app\public\* -Recurse -Force
+
+# 5. Limpiar cachés
+php artisan optimize:clear
+
+# 6. Recrear enlace de storage
+php artisan storage:link --force
+
+echo "✅ Entorno reseteado completamente"
+```
+
+### Verificar Estado Después del Reset
+
+```bash
+# Verificar tablas de BD
+php artisan migrate:status
+
+# Verificar usuario admin existe
+php artisan tinker --execute="User::where('email', 'admin@actea.com')->first();"
+
+# Verificar bucket MinIO
+docker compose -f docker-compose.dev.yml exec minio sh -c "mc alias set myminio http://localhost:9000 actea_admin ActeaSecure2026! && mc ls myminio/actea"
+
+# Verificar storage local
+ls storage/app/public
+```
+
+---
+
+## 🔧 Comandos Útiles
+
+### Artisan
+
+```bash
+# Crear recursos Filament
+php artisan make:filament-resource ModelName
 
 # Ver rutas
 php artisan route:list
 
-# Entrar a Tinker (REPL)
+# Consola interactiva
 php artisan tinker
+
+# Ejecutar tests
+php artisan test
+
+# Limpiar cachés
+php artisan optimize:clear
+php artisan config:clear
+php artisan cache:clear
+php artisan view:clear
 
 # Ejecutar migraciones
 php artisan migrate
-php artisan migrate:fresh --seed  # Resetear BD
-php artisan migrate:rollback      # Revertir última migración
+php artisan migrate:fresh --seed  # CUIDADO: Borra todo
+php artisan migrate:status
 ```
 
-#### Composer (PHP)
+### Docker (MinIO y LibreTranslate)
 
 ```bash
-# Instalar dependencias
-composer install
+# Ver estado
+docker compose -f docker-compose.dev.yml ps
 
-# Actualizar dependencias
-composer update
+# Ver logs
+docker compose -f docker-compose.dev.yml logs minio
+docker compose -f docker-compose.dev.yml logs libretranslate
 
-# Agregar paquete
-composer require vendor/package
+# Reiniciar servicios
+docker compose -f docker-compose.dev.yml restart
 
-# Autoload (después de crear clases nuevas)
-composer dump-autoload
+# Detener servicios
+docker compose -f docker-compose.dev.yml stop
+
+# Eliminar todo (volúmenes incluidos)
+docker compose -f docker-compose.dev.yml down -v
 ```
 
-#### NPM (JavaScript)
+### Base de Datos
+
+```bash
+# Acceder a MySQL
+mysql -u root -p actea
+
+# Backup de BD
+mysqldump -u root -p actea > backup_$(date +%Y%m%d).sql
+
+# Restaurar BD
+mysql -u root -p actea < backup_20260202.sql
+```
+
+### NPM
 
 ```bash
 # Instalar dependencias
@@ -433,47 +408,217 @@ npm install
 # Desarrollo con hot-reload
 npm run dev
 
-# Build para producción
+# Compilar para producción
 npm run build
-
-# Linter
-npm run lint
-```
-
-### Testing
-
-```bash
-# Ejecutar todos los tests
-php artisan test
-
-# Ejecutar tests específicos
-php artisan test --filter=ExampleTest
-
-# Ejecutar con coverage
-php artisan test --coverage
 ```
 
 ---
 
-## Solución de Problemas Comunes
+## 🚀 Despliegue a Producción
 
-### Error: "Target class [App\...] does not exist"
+### Diferencias Desarrollo vs Producción
 
-**Solución:**
+| Aspecto | Desarrollo | Producción |
+|---------|------------|------------|
+| Servidor Web | `php artisan serve` | Nginx (Docker) |
+| PHP | Laragon | PHP-FPM (Docker) |
+| Base de Datos | MySQL Laragon | MySQL (Docker) |
+| Storage | `storage/app/public` | MinIO obligatorio |
+| Assets | `npm run dev` | `npm run build` |
+| Debug | Habilitado | Deshabilitado |
+| HTTPS | No | Sí (Traefik) |
+| Docker Compose | `docker-compose.dev.yml` | `docker-compose.yml` |
+
+### Proceso de Deploy
+
 ```bash
-composer dump-autoload
-php artisan config:clear
+# 1. Asegurarte de estar en backend-dev
+git checkout backend-dev
+
+# 2. Probar localmente
+php artisan test
+npm run build
+
+# 3. Merge a main
+git checkout main
+git merge backend-dev
+
+# 4. Push a GitLab (Coolify despliega automáticamente)
+git push origin main
 ```
 
-### Error: "SQLSTATE[HY000] [2002] Connection refused"
+Coolify ejecuta automáticamente:
+- `git pull origin main`
+- `docker compose build`
+- `docker compose up -d`
+- `php artisan migrate --force`
+- Cachés de configuración
 
-**Laragon:**
-- Verificar que MySQL esté corriendo en Laragon
-- Verificar `DB_HOST=127.0.0.1` en `.env`
+### Verificar Deployment
 
-**Docker:**
-- Verificar que el contenedor MySQL esté corriendo: `docker compose ps`
-- Verificar `DB_HOST=mysql` en `.env`
+```bash
+# SSH al servidor
+ssh root@94.143.142.74
+
+# Ver logs
+docker logs actea_app --tail 100
+
+# Verificar servicios
+docker ps | grep actea
+docker exec actea_app supervisorctl status
+```
+
+### Rollback
+
+```bash
+git revert HEAD
+git push origin main
+# Coolify re-despliega automáticamente
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### MinIO no conecta
+
+```bash
+# Verificar contenedor
+docker compose -f docker-compose.dev.yml ps
+docker compose -f docker-compose.dev.yml logs minio
+
+# Reiniciar
+docker compose -f docker-compose.dev.yml restart minio
+
+# Probar acceso
+curl http://localhost:9000/minio/health/live
+```
+
+### MySQL no conecta
+
+```bash
+# Verificar que MySQL esté corriendo en Laragon
+# O verificar puerto
+netstat -ano | findstr :3306
+
+# Verificar conexión
+mysql -u root -p actea -e "SELECT 1;"
+```
+
+### Assets no compilan
+
+```bash
+# Limpiar caché de Vite
+rm -rf node_modules/.vite
+
+# Reinstalar
+npm install
+npm run dev
+```
+
+### Migraciones fallan
+
+```bash
+# Ver estado
+php artisan migrate:status
+
+# Limpiar caché de configuración
+php artisan config:clear
+
+# Reintentar
+php artisan migrate
+```
+
+### Error "Mix manifest not found"
+
+```bash
+# Compilar assets
+npm run build
+```
+
+---
+
+## 📚 URLs y Credenciales
+
+### Desarrollo Local
+
+- **App**: http://localhost:8000
+- **Admin**: http://localhost:8000/admin
+- **MinIO Console**: http://localhost:9001
+- **LibreTranslate**: http://localhost:5000
+
+### Producción
+
+- **App**: https://proyectoactea.com
+- **Admin**: https://proyectoactea.com/admin
+
+### Credenciales
+
+**Admin Panel (ambos entornos):**
+- Email: `admin@actea.com`
+- Password: `Actea@2026`
+
+**MySQL Desarrollo:**
+- Usuario: `root`
+- Password: `Usuario@1`
+- Base de datos: `actea`
+
+**MinIO Desarrollo:**
+- Usuario: `actea_admin`
+- Password: `ActeaSecure2026!`
+
+---
+
+**Última actualización:** 2 de Febrero, 2026
+
+### Docker: No se puede acceder a localhost:8000
+
+**Verificaciones:**
+
+```bash
+# 1. Ver si el puerto está en uso
+netstat -ano | findstr :8000
+
+# 2. Ver logs del app
+docker compose logs app --tail 100
+
+# 3. Verificar que supervisor esté corriendo nginx y php-fpm
+docker compose exec app supervisorctl status
+
+# Debe mostrar:
+# nginx         RUNNING
+# php-fpm       RUNNING
+# laravel-queue RUNNING
+
+# 4. Si alguno está FATAL o STOPPED, reiniciar
+docker compose restart app
+
+# 5. Verificar nginx directamente desde dentro del contenedor
+docker compose exec app curl -I http://localhost:80
+```
+
+### Docker: Estoy en C:\laragon\www pero Docker no funciona
+
+**Problema:** Docker y Laragon no deben mezclarse.
+
+**Solución:** Usar Docker en un directorio completamente separado:
+
+```bash
+# 1. Ir a un directorio fuera de Laragon
+cd C:\Users\<tu-usuario>\Projects
+
+# 2. Clonar proyecto de nuevo
+git clone <url-repositorio> actea-docker
+cd actea-docker
+git checkout backend-dev
+
+# 3. Configurar .env para Docker
+copy .env.example .env
+# Editar con DB_HOST=mysql
+
+# 4. Levantar Docker
+docker compose up -d
+```
 
 ### Error: "The stream or file could not be opened"
 
