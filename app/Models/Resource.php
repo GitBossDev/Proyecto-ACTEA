@@ -79,11 +79,22 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso
-     * Usa proxy Laravel que maneja fallback automático
+     * Construye URL directa a MinIO sin proxy
      */
     public function getUrlAttribute(): string
     {
-        return url('/minio-proxy/' . $this->path);
+        // Construir URL directa a MinIO
+        // En producción: https://proyectoactea.com/storage/{path}
+        // O directamente al bucket si está público
+        
+        $appUrl = rtrim(config('app.url'), '/');
+        
+        // Opción 1: Usar ruta de storage (requiere nginx rewrite a MinIO)
+        // return "{$appUrl}/storage/{$this->path}";
+        
+        // Opción 2: URL directa al bucket de MinIO (si es público)
+        $bucket = config('filesystems.disks.minio.bucket', 'actea');
+        return "{$appUrl}/minio/{$bucket}/{$this->path}";
     }
 
     /**
@@ -101,7 +112,10 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        return url('/minio-proxy/' . $previewPath);
+        $appUrl = rtrim(config('app.url'), '/');
+        $bucket = config('filesystems.disks.minio.bucket', 'actea');
+        
+        return "{$appUrl}/minio/{$bucket}/{$previewPath}";
     }
 
     /**
