@@ -8,6 +8,7 @@ use App\Filament\Resources\NewsResource;
 use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
 use App\Helpers\DebugLogger;
 
 class CreateNews extends CreateRecord
@@ -112,7 +113,7 @@ class CreateNews extends CreateRecord
         }
         
         // Asignar usuario automáticamente
-        $data['user_id'] = auth()->id();
+        $data['user_id'] = Auth::id();
         
         // Si es borrador, no asignar fecha de publicación
         if ($data['status'] === 'borrador') {

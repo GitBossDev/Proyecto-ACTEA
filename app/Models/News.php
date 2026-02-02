@@ -49,8 +49,8 @@ class News extends Model
             $news->slug = static::generateUniqueSlug($news->title);
             
             // Asignar usuario autenticado automáticamente
-            if (empty($news->user_id) && auth()->check()) {
-                $news->user_id = auth()->id();
+            if (empty($news->user_id) && Auth::check()) {
+                $news->user_id = Auth::id();
             }
         });
 

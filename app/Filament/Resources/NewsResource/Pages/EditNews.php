@@ -8,6 +8,7 @@ use App\Filament\Resources\NewsResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
 
 class EditNews extends EditRecord
 {
@@ -62,7 +63,7 @@ class EditNews extends EditRecord
         ];
 
         // Acciones según el rol del usuario
-        $user = auth()->user();
+        $user = Auth::user();
         $record = $this->record;
 
         // Si es admin, puede aprobar/rechazar noticias pendientes
@@ -116,7 +117,7 @@ class EditNews extends EditRecord
     protected function getFormActions(): array
     {
         $record = $this->record;
-        $user = auth()->user();
+        $user = Auth::user();
 
         $actions = [];
 

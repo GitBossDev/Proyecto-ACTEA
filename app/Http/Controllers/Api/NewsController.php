@@ -55,7 +55,7 @@ class NewsController extends Controller
             
         } catch (\Exception $e) {
             // Log del error
-            \Log::error('Error al obtener listado de noticias: ' . $e->getMessage(), [
+            Log::error('Error al obtener listado de noticias: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString()
             ]);
             
@@ -101,7 +101,7 @@ class NewsController extends Controller
             
         } catch (\Exception $e) {
             // Log del error
-            \Log::error('Error al obtener detalle de noticia: ' . $e->getMessage(), [
+            Log::error('Error al obtener detalle de noticia: ' . $e->getMessage(), [
                 'slug' => $slug,
                 'trace' => $e->getTraceAsString()
             ]);
@@ -146,7 +146,7 @@ class NewsController extends Controller
             
         } catch (\Exception $e) {
             // Log del error
-            \Log::error('Error al obtener últimas noticias: ' . $e->getMessage(), [
+            Log::error('Error al obtener últimas noticias: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString()
             ]);
             
