@@ -43,15 +43,34 @@ class NewsController extends Controller
         ]);
 
         $perPage = $validated['per_page'] ?? 10;
+        $lang = $validated['lang'] ?? 'es';
 
         try {
             // Obtener noticias publicadas ordenadas por fecha
-            $news = News::published()
-                ->with(['user', 'resources'])
-                ->recent()
-                ->paginate($perPage);
+            $query = News::published()->recent();
+            
+            // Filtrar por idioma disponible
+            if ($lang === 'en') {
+                // Solo mostrar noticias que tienen título Y contenido en inglés
+                $query->whereNotNull('title_en')
+                      ->whereNotNull('content_en')
+                      ->where('title_en', '!=', '')
+                      ->where('content_en', '!=', '');
+            }
+            
+            $news = $query->paginate($perPage);
 
-            return NewsListResource::collection($news);
+            return NewsListResource::collection($news)
+                ->additional([
+                    'meta' => [
+                        'total' => $news->total(),
+                        'per_page' => $news->perPage(),
+                        'current_page' => $news->currentPage(),
+                        'last_page' => $news->lastPage(),
+                        'from' => $news->firstItem(),
+                        'to' => $news->lastItem(),
+                    ]
+                ]);
             
         } catch (\Exception $e) {
             // Log del error
@@ -82,17 +101,30 @@ class NewsController extends Controller
             'lang' => 'sometimes|string|in:es,en',
         ]);
 
+        $lang = $validated['lang'] ?? 'es';
+
         try {
             // Buscar noticia por slug
-            $news = News::where('slug', $slug)
-                ->published()
-                ->with(['user', 'resources'])
-                ->first();
+            $query = News::where('slug', $slug)->published();
+            
+            // Si se solicita inglés, verificar que tenga traducción
+            if ($lang === 'en') {
+                $query->whereNotNull('title_en')
+                      ->whereNotNull('content_en')
+                      ->where('title_en', '!=', '')
+                      ->where('content_en', '!=', '');
+            }
+            
+            $news = $query->first();
 
             // Validar que existe
             if (!$news) {
+                $message = $lang === 'en' 
+                    ? 'Noticia no encontrada o sin traducción disponible' 
+                    : 'Noticia no encontrada';
+                    
                 return response()->json([
-                    'message' => 'Noticia no encontrada',
+                    'message' => $message,
                     'error' => 'NOT_FOUND',
                 ], 404);
             }

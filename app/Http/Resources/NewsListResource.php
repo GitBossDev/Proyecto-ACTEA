@@ -24,8 +24,8 @@ class NewsListResource extends JsonResource
     {
         $locale = $request->query('lang', 'es');
         
-        // Obtener imagen principal desde la relación precargada
-        $mainImage = $this->resources->firstWhere('pivot.type', 'main');
+        // Obtener imagen principal
+        $mainImage = $this->mainImage();
         
         return [
             'id' => $this->id,
@@ -34,20 +34,14 @@ class NewsListResource extends JsonResource
                 : $this->title,
             'slug' => $this->slug,
             'excerpt' => $this->getExcerpt($locale),
-            'image' => $mainImage ? [
-                'url' => $mainImage->url,
-                'preview_url' => $mainImage->preview_url,
-            ] : null,
-            'published_at' => $this->published_at?->toIso8601String(),
-            'author' => [
-                'id' => $this->user->id,
-                'name' => $this->user->name,
-            ],
+            'image_preview' => $mainImage ? $mainImage->preview_url : null,
+            'published_at' => $this->published_at?->format('Y-m-d'),
+            'published_at_formatted' => $this->published_at?->format('d/m/Y'),
         ];
     }
 
     /**
-     * Genera un extracto del contenido
+     * Genera un extracto del contenido sin HTML
      * 
      * @param string $locale Idioma (es|en)
      * @return string
@@ -61,9 +55,28 @@ class NewsListResource extends JsonResource
         // Remover etiquetas HTML
         $text = strip_tags($content);
         
-        // Limitar a 200 caracteres
-        return mb_strlen($text) > 200 
-            ? mb_substr($text, 0, 200) . '...' 
+        // Remover espacios múltiples y saltos de línea
+        $text = preg_replace('/\s+/', ' ', $text);
+        $text = trim($text);
+        
+        // Limitar a 250 caracteres para la tarjeta
+        return mb_strlen($text) > 250 
+            ? mb_substr($text, 0, 250) . '...' 
             : $text;
+    }
+    
+    /**
+     * Agregar metadata de paginación
+     *
+     * @param Request $request
+     * @return array
+     */
+    public function with(Request $request): array
+    {
+        return [
+            'meta' => [
+                'locale' => $request->query('lang', 'es'),
+            ],
+        ];
     }
 }
