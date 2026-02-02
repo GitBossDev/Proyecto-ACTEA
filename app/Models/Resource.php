@@ -79,22 +79,17 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso
-     * Construye URL directa a MinIO sin proxy
+     * Usa storage local para desarrollo, MinIO en producción
      */
     public function getUrlAttribute(): string
     {
-        // Construir URL directa a MinIO
-        // En producción: https://proyectoactea.com/storage/{path}
-        // O directamente al bucket si está público
+        // Si el archivo existe en storage público, usar esa URL
+        if (Storage::disk('public')->exists($this->path)) {
+            return Storage::disk('public')->url($this->path);
+        }
         
-        $appUrl = rtrim(config('app.url'), '/');
-        
-        // Opción 1: Usar ruta de storage (requiere nginx rewrite a MinIO)
-        // return "{$appUrl}/storage/{$this->path}";
-        
-        // Opción 2: URL directa al bucket de MinIO (si es público)
-        $bucket = config('filesystems.disks.minio.bucket', 'actea');
-        return "{$appUrl}/minio/{$bucket}/{$this->path}";
+        // Si no, asumir que está en MinIO y construir URL del proxy
+        return url('/minio-proxy/' . $this->path);
     }
 
     /**
@@ -112,10 +107,13 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        $appUrl = rtrim(config('app.url'), '/');
-        $bucket = config('filesystems.disks.minio.bucket', 'actea');
+        // Verificar en storage público primero
+        if (Storage::disk('public')->exists($previewPath)) {
+            return Storage::disk('public')->url($previewPath);
+        }
         
-        return "{$appUrl}/minio/{$bucket}/{$previewPath}";
+        // Si no, usar proxy MinIO
+        return url('/minio-proxy/' . $previewPath);
     }
 
     /**
