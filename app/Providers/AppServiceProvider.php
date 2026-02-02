@@ -20,15 +20,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Confiar en los proxies (Traefik/Coolify)
-        // No forzar scheme aquí, dejar que TrustProxies maneje esto
+        // Forzar HTTPS en producción
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
         
-        // Solo forzar HTTPS si APP_URL explícitamente es https Y no estamos en local
-        if (!$this->app->environment('local') && str_starts_with(config('app.url'), 'https://')) {
-            // Verificar que el request realmente viene por HTTPS
-            if (request()->header('X-Forwarded-Proto') === 'https') {
-                URL::forceScheme('https');
-            }
+        // Forzar HTTPS si APP_URL es https
+        if (str_starts_with(config('app.url'), 'https://')) {
+            URL::forceScheme('https');
         }
     }
 }
