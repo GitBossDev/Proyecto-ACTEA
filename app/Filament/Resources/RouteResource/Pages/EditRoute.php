@@ -1,0 +1,294 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Resources\RouteResource\Pages;
+
+use App\Filament\Resources\RouteResource;
+use App\Models\Resource as ResourceModel;
+use App\Services\ImageService;
+use App\Services\PdfService;
+use App\Services\MinioService;
+use Filament\Actions;
+use Filament\Resources\Pages\EditRecord;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+
+class EditRoute extends EditRecord
+{
+    protected static string $resource = RouteResource::class;
+    
+    // Propiedades para almacenar archivos temporales
+    protected ?array $tempImagePaths = null;
+    protected ?array $tempPdfPaths = null;
+    protected ?array $tempGpxPaths = null;
+    
+    // Listeners de Livewire para capturar archivos cuando se suben
+    protected $listeners = ['fileUploaded' => 'handleFileUpload'];
+
+    /**
+     * Hook de Livewire: se ejecuta cuando cambia cualquier propiedad del componente
+     */
+    public function updated($name, $value)
+    {
+        Log::info('[ROUTE EDIT LIVEWIRE] Updated triggered', [
+            'property' => $name,
+            'value_type' => gettype($value),
+            'is_array' => is_array($value),
+            'value_sample' => is_string($value) ? substr($value, 0, 100) : $value,
+        ]);
+        
+        // Capturar cuando se actualiza main_image_temp
+        if ($name === 'data.main_image_temp' && $value) {
+            $this->tempImagePaths = is_array($value) ? $value : [$value];
+            Log::info('[ROUTE EDIT LIVEWIRE] Imagen capturada via updated()', [
+                'paths' => $this->tempImagePaths,
+            ]);
+        }
+        
+        // Capturar cuando se actualiza pdf_file
+        if ($name === 'data.pdf_file' && $value) {
+            $this->tempPdfPaths = is_array($value) ? $value : [$value];
+            Log::info('[ROUTE EDIT LIVEWIRE] PDF capturado via updated()', [
+                'paths' => $this->tempPdfPaths,
+            ]);
+        }
+        
+        // Capturar cuando se actualiza gpx_file
+        if ($name === 'data.gpx_file' && $value) {
+            $this->tempGpxPaths = is_array($value) ? $value : [$value];
+            Log::info('[ROUTE EDIT LIVEWIRE] GPX capturado via updated()', [
+                'paths' => $this->tempGpxPaths,
+            ]);
+        }
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            // Botón: Guardar como Borrador
+            Actions\Action::make('save_draft')
+                ->label('Guardar como Borrador')
+                ->icon('heroicon-o-document-text')
+                ->color('secondary')
+                ->action(function () {
+                    $this->data['status'] = 'borrador';
+                    $this->save();
+                    
+                    Notification::make()
+                        ->success()
+                        ->title('Borrador guardado')
+                        ->body('La ruta se guardó como borrador')
+                        ->send();
+                })
+                ->visible(fn () => $this->record->status !== 'publicado'),
+
+            // Botón: Proponer para Aprobación
+            Actions\Action::make('propose')
+                ->label('Proponer para Aprobación')
+                ->icon('heroicon-o-paper-airplane')
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalHeading('Proponer ruta para aprobación')
+                ->modalDescription('Esta ruta será enviada para que un administrador la revise y publique.')
+                ->modalSubmitActionLabel('Sí, proponer')
+                ->action(function () {
+                    $this->data['status'] = 'pendiente';
+                    $this->save();
+                    
+                    Notification::make()
+                        ->success()
+                        ->title('Ruta propuesta')
+                        ->body('La ruta fue enviada para aprobación del administrador')
+                        ->send();
+                })
+                ->visible(fn () => $this->record->status !== 'publicado'),
+
+            // Botón: Publicar (solo para administradores)
+            Actions\Action::make('publish')
+                ->label('Publicar')
+                ->icon('heroicon-o-globe-alt')
+                ->color('success')
+                ->visible(fn () => Auth::user()?->role === 'admin' && $this->record->status !== 'publicado')
+                ->requiresConfirmation()
+                ->modalHeading('Publicar ruta')
+                ->modalDescription('La ruta será publicada inmediatamente y visible para todos los usuarios.')
+                ->modalSubmitActionLabel('Sí, publicar')
+                ->action(function () {
+                    $this->data['status'] = 'publicado';
+                    $this->save();
+                    
+                    Notification::make()
+                        ->success()
+                        ->title('Ruta publicada')
+                        ->body('La ruta ha sido publicada exitosamente')
+                        ->send();
+                }),
+
+            // Botón: Despublicar (solo para administradores)
+            Actions\Action::make('unpublish')
+                ->label('Despublicar')
+                ->icon('heroicon-o-eye-slash')
+                ->color('warning')
+                ->visible(fn () => Auth::user()?->role === 'admin' && $this->record->status === 'publicado')
+                ->requiresConfirmation()
+                ->modalHeading('Despublicar ruta')
+                ->modalDescription('La ruta dejará de ser visible para los usuarios.')
+                ->modalSubmitActionLabel('Sí, despublicar')
+                ->action(function () {
+                    $this->data['status'] = 'borrador';
+                    $this->save();
+                    
+                    Notification::make()
+                        ->success()
+                        ->title('Ruta despublicada')
+                        ->body('La ruta ha sido despublicada')
+                        ->send();
+                }),
+
+            Actions\DeleteAction::make(),
+        ];
+    }
+
+    /**
+     * Después de guardar, procesar archivos nuevos si los hay
+     */
+    protected function afterSave(): void
+    {
+        Log::info('[ROUTE EDIT] AFTER SAVE LLAMADO', [
+            'route_id' => $this->record->id,
+        ]);
+        
+        try {
+            // COPIANDO EXACTAMENTE LO QUE HACE NEWS RESOURCE
+            $tempDisk = Storage::disk('minio-temp');
+            
+            // Buscar archivos más recientes (últimos 30 minutos)
+            $allImages = collect($tempDisk->allFiles('images'))
+                ->map(function ($path) use ($tempDisk) {
+                    return [
+                        'path' => $path,
+                        'timestamp' => $tempDisk->lastModified($path),
+                        'age_seconds' => time() - $tempDisk->lastModified($path),
+                    ];
+                })
+                ->sortByDesc('timestamp');
+            
+            $allPdfs = collect($tempDisk->allFiles('pdfs'))
+                ->map(function ($path) use ($tempDisk) {
+                    return [
+                        'path' => $path,
+                        'timestamp' => $tempDisk->lastModified($path),
+                        'age_seconds' => time() - $tempDisk->lastModified($path),
+                    ];
+                })
+                ->sortByDesc('timestamp');
+            
+            // Buscar imagen más reciente
+            $recentImage = $allImages->first(function ($file) {
+                return $file['age_seconds'] < 1800; // 30 minutos
+            });
+            
+            if ($recentImage) {
+                // Eliminar imagen anterior
+                $oldImage = $this->record->resources()->wherePivot('type', 'main')->first();
+                if ($oldImage) {
+                    $this->record->resources()->detach($oldImage->id);
+                }
+                
+                Log::info('[ROUTE EDIT] ✓ Imagen encontrada', ['path' => $recentImage['path']]);
+                $this->processImageLikeNews($recentImage['path']);
+            }
+            
+            // Buscar PDF más reciente
+            $recentPdf = $allPdfs->first(function ($file) {
+                return $file['age_seconds'] < 1800;
+            });
+            
+            if ($recentPdf) {
+                // Eliminar PDF anterior
+                $oldPdf = $this->record->resources()->wherePivot('type', 'pdf')->first();
+                if ($oldPdf) {
+                    $this->record->resources()->detach($oldPdf->id);
+                }
+                
+                Log::info('[ROUTE EDIT] ✓ PDF encontrado', ['path' => $recentPdf['path']]);
+                $this->processPdfLikeNews($recentPdf['path']);
+            }
+            
+            Log::info('[ROUTE EDIT] PROCESAMIENTO COMPLETADO');
+        } catch (\Exception $e) {
+            Log::error('[ROUTE EDIT] ERROR', [
+                'message' => $e->getMessage(),
+                'route_id' => $this->record->id,
+            ]);
+        }
+    }
+
+    /**
+     * Procesar imagen exactamente como NewsResource
+     */
+    protected function processImageLikeNews($imagePath): void
+    {
+        $tempDisk = Storage::disk('minio-temp');
+        
+        // Descargar a temporal local
+        $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($imagePath);
+        file_put_contents($tempLocalPath, $tempDisk->get($imagePath));
+        
+        // Crear UploadedFile
+        $uploadedFile = new \Illuminate\Http\UploadedFile(
+            $tempLocalPath,
+            basename($imagePath),
+            $tempDisk->mimeType($imagePath),
+            null,
+            true
+        );
+        
+        // USAR IMAGESERVICE EXACTAMENTE COMO NEWS
+        $imageService = app(\App\Services\ImageService::class);
+        $resource = $imageService->processAndStore($uploadedFile, 'routes/images', $this->record->user_id);
+        
+        // Vincular con ruta
+        $this->record->resources()->attach($resource->id, ['type' => 'main']);
+        
+        // Limpiar temporales
+        $tempDisk->delete($imagePath);
+        @unlink($tempLocalPath);
+        
+        Log::info('[ROUTE EDIT] ✅ IMAGEN PROCESADA', ['resource_id' => $resource->id]);
+    }
+
+    /**
+     * Procesar PDF simplemente
+     */
+    protected function processPdfLikeNews($pdfPath): void
+    {
+        $tempDisk = Storage::disk('minio-temp');
+        
+        // Crear Resource directamente
+        $resource = \App\Models\Resource::create([
+            'path' => 'routes/pdfs/' . basename($pdfPath),
+            'filename' => basename($pdfPath),
+            'size' => $tempDisk->size($pdfPath),
+            'mime_type' => 'application/pdf',
+            'type' => 'pdf',
+            'uploaded_by' => $this->record->user_id,
+        ]);
+        
+        // Mover archivo al destino final
+        $finalDisk = Storage::disk('public');
+        $finalDisk->put($resource->path, $tempDisk->get($pdfPath));
+        
+        // Vincular con ruta
+        $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
+        
+        // Limpiar temporal
+        $tempDisk->delete($pdfPath);
+        
+        Log::info('[ROUTE EDIT] ✅ PDF PROCESADO', ['resource_id' => $resource->id]);
+    }
+}
