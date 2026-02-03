@@ -36,7 +36,7 @@
  * rendered on the Leaflet map.
  */
 
-import { FeatureGroup, Icon, Marker, Polyline, LatLng, Util } from 'leaflet';
+const { FeatureGroup, Icon, Marker, Polyline, LatLng, Util } = L;
 
 const _MAX_POINT_INTERVAL_MS = 15000;
 const _SECOND_IN_MILLIS = 1000;
@@ -80,7 +80,7 @@ const _DEFAULT_GPX_OPTS = {
   joinTrackSegments: true
 };
 
-export class GPX extends FeatureGroup {
+class GPX extends FeatureGroup {
   constructor(gpx, options) {
     super();
     options.max_point_interval = options.max_point_interval || _MAX_POINT_INTERVAL_MS;
@@ -124,7 +124,7 @@ export class GPX extends FeatureGroup {
     if (secs < 10) s += '0';
     s += secs;
 
-    if (!hidems && duration > 0) s += '.' + Math.round(Math.floor(duration)*1000)/1000;
+    if (!hidems && duration > 0) s += '.' + Math.round(Math.floor(duration) * 1000) / 1000;
     else s += '"';
 
     return s;
@@ -132,11 +132,11 @@ export class GPX extends FeatureGroup {
 
   get_duration_string_iso(duration, hidems) {
     var s = this.get_duration_string(duration, hidems);
-    return s.replace("'",':').replace('"','');
+    return s.replace("'", ':').replace('"', '');
   }
 
   _toFixed_helper(v, unit = 0) {
-    if (typeof(v) == 'number'){
+    if (typeof (v) == 'number') {
       return v.toFixed(unit);
     }
     return "?";
@@ -165,8 +165,8 @@ export class GPX extends FeatureGroup {
   get_moving_pace() { return this.get_moving_time() / this.m_to_km(this.get_distance()); }
   get_moving_pace_imp() { return this.get_moving_time() / this.get_distance_imp(); }
 
-  get_moving_speed() { return this.m_to_km(this.get_distance()) / (this.get_moving_time() / (3600 * 1000)) ; }
-  get_moving_speed_imp() { return this.to_miles(this.m_to_km(this.get_distance())) / (this.get_moving_time() / (3600 * 1000)) ; }
+  get_moving_speed() { return this.m_to_km(this.get_distance()) / (this.get_moving_time() / (3600 * 1000)); }
+  get_moving_speed_imp() { return this.to_miles(this.m_to_km(this.get_distance())) / (this.get_moving_time() / (3600 * 1000)); }
 
   get_total_speed() { return this.m_to_km(this.get_distance()) / (this.get_total_time() / (3600 * 1000)); }
   get_total_speed_imp() { return this.to_miles(this.m_to_km(this.get_distance())) / (this.get_total_time() / (3600 * 1000)); }
@@ -175,20 +175,22 @@ export class GPX extends FeatureGroup {
   get_elevation_loss() { return this._info.elevation.loss; }
   get_elevation_gain_imp() { return this.to_ft(this.get_elevation_gain()); }
   get_elevation_loss_imp() { return this.to_ft(this.get_elevation_loss()); }
-  
+
   get_elevation_data() {
     var _this = this;
     return this._info.elevation._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_km, null,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' m'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_km, null,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' m'; });
       });
   }
 
   get_elevation_data_imp() {
     var _this = this;
     return this._info.elevation._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_mi, _this.to_ft,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' ft'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_mi, _this.to_ft,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' ft'; });
       });
   }
 
@@ -200,16 +202,18 @@ export class GPX extends FeatureGroup {
   get_speed_data() {
     var _this = this;
     return this._info.speed._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_km, _this.ms_to_kmh,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 2) + ' km/h'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_km, _this.ms_to_kmh,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 2) + ' km/h'; });
       });
   }
 
   get_speed_data_imp() {
     var _this = this;
     return this._info.speed._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_mi, _this.ms_to_mih,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 2) + ' mi/h'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_mi, _this.ms_to_mih,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 2) + ' mi/h'; });
       });
   }
 
@@ -223,48 +227,54 @@ export class GPX extends FeatureGroup {
   get_heartrate_data() {
     var _this = this;
     return this._info.hr._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_km, null,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' bpm'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_km, null,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' bpm'; });
       });
   }
 
   get_heartrate_data_imp() {
     var _this = this;
     return this._info.hr._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_mi, null,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' bpm'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_mi, null,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' bpm'; });
       });
   }
 
   get_cadence_data() {
     var _this = this;
     return this._info.cad._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_km, null,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' rpm'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_km, null,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' rpm'; });
       });
   }
 
   get_temp_data() {
     var _this = this;
     return this._info.atemp._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_km, null,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' degrees'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_km, null,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' km, ' + _this._toFixed_helper(b, 0) + ' degrees'; });
       });
   }
 
   get_cadence_data_imp() {
     var _this = this;
     return this._info.cad._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_mi, null,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' rpm'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_mi, null,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' rpm'; });
       });
   }
 
   get_temp_data_imp() {
     var _this = this;
     return this._info.atemp._points.map(
-      function(p) { return _this._prepare_data_point(p, _this.m_to_mi, null,
-        function(a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' degrees'; });
+      function (p) {
+        return _this._prepare_data_point(p, _this.m_to_mi, null,
+          function (a, b) { return _this._toFixed_helper(a, 2) + ' mi, ' + _this._toFixed_helper(b, 0) + ' degrees'; });
       });
   }
 
@@ -282,7 +292,7 @@ export class GPX extends FeatureGroup {
 
   _prepare_markers(markers) {
     const iconize = (url) => {
-      return new Icon(Object.assign({}, this.options.marker_options, {iconUrl: url}));
+      return new Icon(Object.assign({}, this.options.marker_options, { iconUrl: url }));
     }
 
     Object.entries(markers).forEach(([key, value]) => {
@@ -290,14 +300,14 @@ export class GPX extends FeatureGroup {
         markers[key] = this._prepare_markers(value);
       } else if (key === 'pointMatchers') {
         markers[key] = value.map(e => {
-          if (typeof(e.icon) === 'string') {
+          if (typeof (e.icon) === 'string') {
             e.icon = iconize(e.icon);
           }
           return e;
         });
-      } else if (typeof(value) === 'string') {
+      } else if (typeof (value) === 'string') {
         markers[key] = iconize(value);
-      } else if (typeof(value) === 'object' && value !== null) {
+      } else if (typeof (value) === 'object' && value !== null) {
         markers[key] = value;
       }
     });
@@ -309,12 +319,12 @@ export class GPX extends FeatureGroup {
     this._info = {
       name: null,
       length: 0.0,
-      elevation: {gain: 0.0, loss: 0.0, max: 0.0, min: Infinity, _points: []},
-      speed : {max: 0.0, _points: []},
-      hr: {avg: 0, _total: 0, _points: []},
-      duration: {start: null, end: null, moving: 0, total: 0},
-      atemp: {avg: 0, _total: 0, _points: []},
-      cad: {avg: 0, _total: 0, _points: []}
+      elevation: { gain: 0.0, loss: 0.0, max: 0.0, min: Infinity, _points: [] },
+      speed: { max: 0.0, _points: [] },
+      hr: { avg: 0, _total: 0, _points: [] },
+      duration: { start: null, end: null, moving: 0, total: 0 },
+      atemp: { avg: 0, _total: 0, _points: [] },
+      cad: { avg: 0, _total: 0, _points: [] }
     };
   }
 
@@ -326,7 +336,7 @@ export class GPX extends FeatureGroup {
     fetch(url)
       .then(response => {
         if (!response.ok) {
-           throw new Error('Error fetching resource: ' + url + ' (' + response.statusText + ')');
+          throw new Error('Error fetching resource: ' + url + ' (' + response.statusText + ')');
         }
         return response.text();
       })
@@ -341,7 +351,7 @@ export class GPX extends FeatureGroup {
 
   _parse(input, options, async) {
     var _this = this;
-    var cb = function(gpx, options) {
+    var cb = function (gpx, options) {
       var layers = _this._parse_gpx_data(gpx, options);
       if (!layers) {
         _this.fire('error', { err: 'No parseable layers of type(s) ' + JSON.stringify(options.gpx_options.parseElements) });
@@ -350,10 +360,10 @@ export class GPX extends FeatureGroup {
       _this.addLayer(layers);
       _this.fire('loaded', { layers: layers, element: gpx });
     }
-    if (input.substr(0,1)==='<') { // direct XML has to start with a <
+    if (input.substr(0, 1) === '<') { // direct XML has to start with a <
       var parser = new DOMParser();
       if (async) {
-        setTimeout(function() {
+        setTimeout(function () {
           cb(parser.parseFromString(input, "text/xml"), options);
         });
       } else {
@@ -424,8 +434,8 @@ export class GPX extends FeatureGroup {
       el = xml.getElementsByTagName('wpt');
       for (i = 0; i < el.length; i++) {
         var ll = new LatLng(
-            el[i].getAttribute('lat'),
-            el[i].getAttribute('lon'));
+          el[i].getAttribute('lat'),
+          el[i].getAttribute('lon'));
 
         var nameEl = el[i].getElementsByTagName('name');
         var name = nameEl.length > 0 ? nameEl[0].textContent : '';
@@ -489,7 +499,7 @@ export class GPX extends FeatureGroup {
     }
 
     if (layers.length > 1) {
-       return new FeatureGroup(layers);
+      return new FeatureGroup(layers);
     } else if (layers.length == 1) {
       return layers[0];
     }
@@ -622,11 +632,11 @@ export class GPX extends FeatureGroup {
 
     if (options.markers.endIcon) {
       // add end pin
-      var marker = new Marker(coords[coords.length-1], {
+      var marker = new Marker(coords[coords.length - 1], {
         clickable: options.marker_options.clickable,
         icon: options.markers.endIcon,
       });
-      this.fire('addpoint', { point: marker, point_type: 'end', element: el[el.length-1], line: line });
+      this.fire('addpoint', { point: marker, point_type: 'end', element: el[el.length - 1], line: line });
       layers.push(marker);
     }
 
@@ -649,7 +659,7 @@ export class GPX extends FeatureGroup {
      * Handle backwards compatibility with polyline_options being provided as a single object.
      * In this situation, the provided style is expected to apply to all routes and tracks in the file.
      */
-    if (! Array.isArray(polyline_options)) {
+    if (!Array.isArray(polyline_options)) {
       return polyline_options;
     }
     return polyline_options[i] || {};
@@ -681,13 +691,13 @@ export class GPX extends FeatureGroup {
     var R = 6371000;
     var dLat = this._deg2rad(b.lat - a.lat);
     var dLon = this._deg2rad(b.lng - a.lng);
-    var r = Math.sin(dLat/2) *
-      Math.sin(dLat/2) +
+    var r = Math.sin(dLat / 2) *
+      Math.sin(dLat / 2) +
       Math.cos(this._deg2rad(a.lat)) *
       Math.cos(this._deg2rad(b.lat)) *
-      Math.sin(dLon/2) *
-      Math.sin(dLon/2);
-    var c = 2 * Math.atan2(Math.sqrt(r), Math.sqrt(1-r));
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+    var c = 2 * Math.atan2(Math.sqrt(r), Math.sqrt(1 - r));
     var d = R * c;
     return d;
   }
@@ -702,3 +712,5 @@ export class GPX extends FeatureGroup {
     return deg * Math.PI / 180;
   }
 }
+
+L.GPX = GPX;
