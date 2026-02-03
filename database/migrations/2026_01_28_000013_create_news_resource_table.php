@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('news_id')->constrained()->cascadeOnDelete();
             $table->foreignId('resource_id')->constrained()->cascadeOnDelete();
-            $table->enum('type', ['main', 'gallery'])->default('gallery')->comment('Imagen principal o galería');
+            $table->enum('type', ['main', 'gallery', 'pdf'])->default('gallery')->comment('Tipo: imagen principal, galería o PDF');
             $table->timestamps();
 
             // Índices

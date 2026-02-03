@@ -79,12 +79,11 @@ class Resource extends Model
 
     /**
      * Obtener URL completa del recurso
-     * Siempre usa el proxy que maneja fallback automático a storage local
+     * Usa proxy Laravel que maneja fallback automático
      */
     public function getUrlAttribute(): string
     {
-        // Siempre usar proxy - maneja fallback automáticamente
-        return url('/minio-proxy/' . urlencode($this->path));
+        return url('/minio-proxy/' . $this->path);
     }
 
     /**
@@ -102,8 +101,7 @@ class Resource extends Model
         $pathInfo = pathinfo($this->path);
         $previewPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_preview.' . $pathInfo['extension'];
         
-        // Siempre usar proxy - maneja fallback automáticamente
-        return url('/minio-proxy/' . urlencode($previewPath));
+        return url('/minio-proxy/' . $previewPath);
     }
 
     /**

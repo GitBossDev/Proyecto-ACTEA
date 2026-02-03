@@ -46,9 +46,9 @@ services:
       
     depends_on:
       mysql:
-        condition: service_healthy
+        condition: service_started
       minio:
-        condition: service_healthy
+        condition: service_started
       # LibreTranslate es opcional - comentar si causa problemas de recursos
       # libretranslate:
       #   condition: service_healthy
@@ -168,14 +168,17 @@ services:
   minio_setup:
     image: minio/mc:latest
     container_name: actea_minio_setup
+    restart: "no"  # CRÍTICO: Solo ejecutar una vez
     depends_on:
       minio:
-        condition: service_healthy
+        condition: service_started  # No esperar healthy, solo que inicie
     entrypoint: >
       /bin/sh -c "
+      sleep 5;
       mc alias set myminio http://minio:9000 ${AWS_ACCESS_KEY_ID:-actea_admin} ${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!};
       mc mb myminio/${AWS_BUCKET:-actea} --ignore-existing;
       mc anonymous set download myminio/${AWS_BUCKET:-actea};
+      echo 'MinIO setup completado';
       exit 0;
       "
     networks:

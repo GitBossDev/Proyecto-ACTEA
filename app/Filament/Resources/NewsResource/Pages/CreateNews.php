@@ -290,9 +290,9 @@ class CreateNews extends CreateRecord
                 'pdfs' => $allPdfs->take(3)->toArray(),
             ]);
             
-            // Buscar imagen más reciente (subida en los últimos 5 minutos)
+            // Buscar imagen más reciente (subida en los últimos 30 minutos)
             $recentImage = $allImages->first(function ($file) {
-                return $file['age_seconds'] < 300; // 5 minutos
+                return $file['age_seconds'] < 1800; // 30 minutos
             });
             
             if ($recentImage) {
@@ -305,9 +305,9 @@ class CreateNews extends CreateRecord
                 \Illuminate\Support\Facades\Log::warning('[CREATE] ⚠ No se encontró imagen reciente');
             }
             
-            // Buscar PDF más reciente (subido en los últimos 5 minutos)
+            // Buscar PDF más reciente (subido en los últimos 30 minutos)
             $recentPdf = $allPdfs->first(function ($file) {
-                return $file['age_seconds'] < 300; // 5 minutos
+                return $file['age_seconds'] < 1800; // 30 minutos
             });
             
             if ($recentPdf) {
