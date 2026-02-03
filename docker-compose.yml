@@ -140,7 +140,8 @@ services:
     container_name: actea_minio_setup
     restart: "no" # CRÍTICO: Solo ejecutar una vez
     depends_on:
-      - minio # condition: service_started # No esperar healthy, solo que inicie
+      minio:
+        condition: service_started # No esperar healthy, solo que inicie
     entrypoint: >
       /bin/sh -c " sleep 5; mc alias set myminio http://minio:9000 actea_admin ActeaSecure2026!; mc mb myminio/actea --ignore-existing; mc anonymous set download myminio/actea; exit 0; "
     networks:
