@@ -11,6 +11,22 @@ Route::get('/', function () {
 Route::get('/novedades', function () {
     return view('pages.novedades');
 });
+
+// Página de detalle de noticia por slug
+Route::get('/novedades/{slug}', function (string $slug) {
+    return view('pages.noticia', ['slug' => $slug]);
+})->name('novedades.show');
+
+// Página listado de actividades
+Route::get('/actividades', function () {
+    return view('pages.actividades');
+});
+
+// Página detalle de actividad por slug
+Route::get('/actividades/{slug}', function (string $slug) {
+    return view('pages.actividad', ['slug' => $slug]);
+})->name('actividades.show');
+
 /**
  * Proxy para servir archivos de MinIO
  * Permite acceder a archivos de MinIO a través de la aplicación Laravel
@@ -22,26 +38,26 @@ Route::get('/minio-proxy/{path}', function (string $path) {
     try {
         // Decodificar el path
         $path = urldecode($path);
-
+        
         \Log::info('[MINIO-PROXY] Solicitando archivo', [
             'path' => $path,
             'raw_path' => request()->path(),
         ]);
-
+        
         // Intentar primero con MinIO
         $disk = 'minio';
         $usedFallback = false;
-
+        
         try {
             $minioDisk = Storage::disk('minio');
             $exists = $minioDisk->exists($path);
-
+            
             \Log::info('[MINIO-PROXY] Verificación en MinIO', [
                 'path' => $path,
                 'exists' => $exists,
                 'disk_config' => config('filesystems.disks.minio'),
             ]);
-
+            
             if (!$exists) {
                 // Listar archivos en el directorio para debug
                 $directory = dirname($path);
@@ -56,11 +72,11 @@ Route::get('/minio-proxy/{path}', function (string $path) {
                         'error' => $listError->getMessage(),
                     ]);
                 }
-
+                
                 // Si MinIO no tiene el archivo, intentar con storage local
                 $disk = 'public';
                 $usedFallback = true;
-
+                
                 if (!Storage::disk('public')->exists($path)) {
                     \Log::error('[MINIO-PROXY] Archivo no encontrado en ningún storage', [
                         'path' => $path,
@@ -75,44 +91,45 @@ Route::get('/minio-proxy/{path}', function (string $path) {
                 'error' => $minioError->getMessage(),
                 'trace' => substr($minioError->getTraceAsString(), 0, 500),
             ]);
-
+            
             $disk = 'public';
             $usedFallback = true;
-
+            
             if (!Storage::disk('public')->exists($path)) {
                 abort(404, 'Archivo no encontrado en ningún storage');
             }
         }
-
+        
         \Log::info('[MINIO-PROXY] Obteniendo contenido', [
             'disk' => $disk,
             'path' => $path,
         ]);
-
+        
         // Obtener el contenido del archivo
         $contents = Storage::disk($disk)->get($path);
-
+        
         // Determinar el tipo MIME
         $mimeType = Storage::disk($disk)->mimeType($path) ?? 'application/octet-stream';
-
+        
         \Log::info('[MINIO-PROXY] Archivo servido correctamente', [
             'path' => $path,
             'disk' => $disk,
             'mime' => $mimeType,
             'size' => strlen($contents),
         ]);
-
+        
         // Agregar header indicando si se usó fallback
         $response = response($contents)
             ->header('Content-Type', $mimeType)
             ->header('Cache-Control', 'public, max-age=31536000')
             ->header('Access-Control-Allow-Origin', '*');
-
+            
         if ($usedFallback) {
             $response->header('X-Storage-Fallback', 'local');
         }
-
+        
         return $response;
+            
     } catch (\Exception $e) {
         \Log::error('[MINIO-PROXY] Error sirviendo archivo', [
             'path' => $path ?? 'unknown',
@@ -128,13 +145,6 @@ Route::get('/minio-proxy/{path}', function (string $path) {
 Route::get('/rutas', [RutaController::class, 'index'])->name('rutas.index');
 Route::get('/api/rutas/datos', [RutaController::class, 'datos'])->name('rutas.datos');
 
-Route::get('/actividades', function () {
-    return view('pages.actividades');
-});
-
-Route::get('/informacion', function () {
-    return view('pages.informacion');
-});
 /**
  * Debug: Simular upload completo
  */
@@ -146,14 +156,14 @@ Route::post('/debug-upload-simulate', [App\Http\Controllers\DebugUploadControlle
  */
 Route::get('/debug-logs-recent', function () {
     $logPath = storage_path('logs/laravel.log');
-
+    
     if (!file_exists($logPath)) {
         return response('Log file not found', 404);
     }
-
+    
     $lines = file($logPath);
     $recentLines = array_slice($lines, -200); // Últimas 200 líneas
-
+    
     return response('<pre>' . implode('', $recentLines) . '</pre>')
         ->header('Content-Type', 'text/html; charset=utf-8');
 })->name('debug.logs.recent');
@@ -163,11 +173,11 @@ Route::get('/debug-logs-recent', function () {
  */
 Route::get('/debug-minio-test', function () {
     $testPath = 'news/images/01KGDM1DKHV2NPK4F2J14W3JK3.jpg';
-
+    
     try {
         $disk = Storage::disk('minio');
         $config = config('filesystems.disks.minio');
-
+        
         $result = [
             'test_path' => $testPath,
             'config' => [
@@ -180,7 +190,7 @@ Route::get('/debug-minio-test', function () {
             'exists' => false,
             'directory_listing' => [],
         ];
-
+        
         // Test exists
         try {
             $result['exists'] = $disk->exists($testPath);
@@ -188,21 +198,21 @@ Route::get('/debug-minio-test', function () {
         } catch (\Exception $e) {
             $result['exists_error'] = $e->getMessage();
         }
-
+        
         // Listar directorio
         try {
             $result['directory_listing'] = $disk->files('news/images');
         } catch (\Exception $e) {
             $result['directory_error'] = $e->getMessage();
         }
-
+        
         // Si existe, obtener info
         if ($result['exists']) {
             try {
                 $result['size'] = $disk->size($testPath);
                 $result['mime'] = $disk->mimeType($testPath);
                 $result['url'] = $disk->url($testPath);
-
+                
                 $contents = $disk->get($testPath);
                 $result['content_length'] = strlen($contents);
                 $result['content_first_100_bytes'] = bin2hex(substr($contents, 0, 100));
@@ -210,7 +220,7 @@ Route::get('/debug-minio-test', function () {
                 $result['content_error'] = $e->getMessage();
             }
         }
-
+        
         return response()->json($result, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     } catch (\Exception $e) {
         return response()->json([

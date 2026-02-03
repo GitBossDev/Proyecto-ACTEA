@@ -32,7 +32,8 @@
     rutas existan L (Leaflet) y L.GPX antes de ejecutar map.js (que usa ambos).
     -->
     <script src="{{ asset('assets/vendor/leaflet/dist/leaflet.js') }}"></script>
-    <script src="{{ asset('assets/vendor/leaflet/gpx.js') }}"></script>
+    <!-- Cargamos gpx.js como módulo (usa import/export). Se registra L.GPX cuando Leaflet está disponible -->
+    <script type="module" src="{{ asset('assets/vendor/leaflet/gpx.js') }}"></script>
 </head>
 
 <!-- 
@@ -75,6 +76,9 @@ Laravel borra este texto y pega el contenido de
 footer.blade.app
 -->
     <x-footer />
+
+    {{-- Scripts específicos de página (ej. @push('scripts')) --}}
+    @stack('scripts')
 </body>
 
 </html>
