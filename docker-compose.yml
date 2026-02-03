@@ -21,7 +21,7 @@ services:
       APP_DEBUG: "${APP_DEBUG:-false}"
       APP_URL: "${APP_URL:-http://localhost:8000}"
       PHP_DISPLAY_ERRORS_DETAILS: "${PHP_DISPLAY_ERRORS_DETAILS:-0}"
-      
+
       # Database (compatibilidad con ambas convenciones)
       DB_CONNECTION: mysql
       DB_HOST: "${DB_HOST:-mysql}"
@@ -29,7 +29,7 @@ services:
       DB_DATABASE: "${DB_DATABASE:-${MYSQL_DATABASE:-actea}}"
       DB_USERNAME: "${DB_USERNAME:-${MYSQL_USER:-actea_user}}"
       DB_PASSWORD: "${DB_PASSWORD:-${MYSQL_PASSWORD:-actea_password}}"
-      
+
       # MinIO (AWS S3 compatible)
       AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-actea_admin}"
       AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!}"
@@ -37,13 +37,13 @@ services:
       AWS_BUCKET: "${AWS_BUCKET:-actea}"
       AWS_ENDPOINT: "${AWS_ENDPOINT:-http://minio:9000}"
       AWS_USE_PATH_STYLE_ENDPOINT: "true"
-      
+
       # LibreTranslate
       LIBRETRANSLATE_URL: "${LIBRETRANSLATE_URL:-http://libretranslate:5000}"
-      
+
       # Migraciones automáticas al iniciar
       AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
-      
+
     depends_on:
       mysql:
         condition: service_started
@@ -52,23 +52,23 @@ services:
       # LibreTranslate es opcional - comentar si causa problemas de recursos
       # libretranslate:
       #   condition: service_healthy
-    
-    # Healthcheck temporalmente deshabilitado para debugging de uploads
-    # healthcheck:
-    #   test: ["CMD-SHELL", "curl -f http://localhost:80/up || exit 1"] 
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 3
-    #   start_period: 90s
-    
+
+      # Healthcheck temporalmente deshabilitado para debugging de uploads
+      # healthcheck:
+      #   test: ["CMD-SHELL", "curl -f http://localhost:80/up || exit 1"] 
+      #   interval: 30s
+      #   timeout: 10s
+      #   retries: 3
+      #   start_period: 90s
+
     networks:
       - actea_network
-    
+
     volumes:
       # NOTA: Código fuente viene del Dockerfile (build), no montar en producción
       # Descomentar solo para desarrollo local con hot-reload:
       # - ./:/var/www/html
-      
+
       # Persistir storage entre reinicios
       - storage_data:/var/www/html/storage/app
       - logs_data:/var/www/html/storage/logs
@@ -86,52 +86,22 @@ services:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-root_password}"
       MYSQL_CHARACTER_SET_SERVER: utf8mb4
       MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
-    
+
     volumes:
       - db_data:/var/lib/mysql
-    
+
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_password}"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_password}" ]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 40s  # Más tiempo inicial para MySQL
-    
-    networks:
-      - actea_network
-  # Servicio de traducción LibreTranslate
-  libretranslate:
-    image: libretranslate/libretranslate:latest
-    container_name: actea_libretranslate
-    restart: unless-stopped
-    # Nota: Puerto interno. Coolify gestiona acceso externo si es necesario
-    # ports:
-    #   - "5000:5000"
-    environment:
-      # Host y puerto del servicio
-      LT_HOST: "0.0.0.0"
-      LT_PORT: "5000"
-      
-      # Solo cargar modelos español-inglés (optimización)
-      LT_LOAD_ONLY: "es,en"
-      
-      # Deshabilitar límite de caracteres
-      LT_CHAR_LIMIT: "10000"
-      
-      # Opcional: Habilitar modo API solamente (sin interfaz web)
-      # LT_API_KEYS: "true"
-      
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1"]
-      interval: 30s
-      timeout: 15s
-      retries: 5
-      start_period: 180s  # 3 minutos para que LibreTranslate inicie completamente
-    
-    networks:
-      - actea_network
+      start_period: 25s # Más tiempo inicial para MySQL
 
-  # Servicio de almacenamiento MinIO (S3-compatible)
+    networks:
+      - actea_network
+    # CAMBIO IMPORTANTE: Usamos la v1.5.2 en lugar de latest
+
+    # Servicio de almacenamiento MinIO (S3-compatible)
   minio:
     image: minio/minio:latest
     container_name: actea_minio
@@ -144,23 +114,23 @@ services:
       # Credenciales de acceso (usar variables o valores por defecto)
       MINIO_ROOT_USER: "${AWS_ACCESS_KEY_ID:-actea_admin}"
       MINIO_ROOT_PASSWORD: "${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!}"
-      
+
       # Configuración regional
       MINIO_REGION: "${AWS_DEFAULT_REGION:-us-east-1}"
-      
+
     command: server /data --console-address ":9001"
-    
+
     volumes:
       # Almacenamiento persistente de archivos
       - minio_data:/data
-    
+
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: [ "CMD", "mc", "ready", "local" ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
-    
+
     networks:
       - actea_network
 
@@ -168,19 +138,43 @@ services:
   minio_setup:
     image: minio/mc:latest
     container_name: actea_minio_setup
-    restart: "no"  # CRÍTICO: Solo ejecutar una vez
+    restart: "no" # CRÍTICO: Solo ejecutar una vez
     depends_on:
-      minio:
-        condition: service_started  # No esperar healthy, solo que inicie
+      - minio # condition: service_started # No esperar healthy, solo que inicie
     entrypoint: >
-      /bin/sh -c "
-      sleep 5;
-      mc alias set myminio http://minio:9000 ${AWS_ACCESS_KEY_ID:-actea_admin} ${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!};
-      mc mb myminio/${AWS_BUCKET:-actea} --ignore-existing;
-      mc anonymous set download myminio/${AWS_BUCKET:-actea};
-      echo 'MinIO setup completado';
-      exit 0;
-      "
+      /bin/sh -c " sleep 5; mc alias set myminio http://minio:9000 actea_admin ActeaSecure2026!; mc mb myminio/actea --ignore-existing; mc anonymous set download myminio/actea; exit 0; "
+    networks:
+      - actea_network
+
+  libretranslate:
+    image: libretranslate/libretranslate:v1.5.2
+    container_name: actea_libretranslate
+    restart: unless-stopped
+    # Nota: Puerto interno. Coolify gestiona acceso externo si es necesario
+    # ports:
+    #   - "5000:5000"
+    environment:
+      # Host y puerto del servicio
+      LT_HOST: "0.0.0.0"
+      LT_PORT: "5000"
+
+      # Solo cargar modelos español-inglés (optimización)
+      LT_LOAD_ONLY: "es,en"
+
+      # Deshabilitar límite de caracteres
+      LT_CHAR_LIMIT: "10000"
+      # Opcional: Habilitar modo API solamente (sin interfaz web)
+      # LT_API_KEYS: "true"
+      volumes:
+        - lt_data:/home/libretranslate/.local
+
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1" ]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 180s # 3 minutos para que LibreTranslate inicie completamente
+
     networks:
       - actea_network
 
@@ -194,6 +188,8 @@ volumes:
   db_data:
     driver: local
   minio_data:
+    driver: local
+  lt_data:
     driver: local
   storage_data:
     driver: local
