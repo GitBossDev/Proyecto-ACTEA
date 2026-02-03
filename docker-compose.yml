@@ -166,15 +166,15 @@ services:
       LT_CHAR_LIMIT: "10000"
       # Opcional: Habilitar modo API solamente (sin interfaz web)
       # LT_API_KEYS: "true"
-      volumes:
-        - lt_data:/home/libretranslate/.local
 
     healthcheck:
       test: [ "CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1" ]
       interval: 30s
       timeout: 15s
       retries: 5
-      start_period: 180s # 3 minutos para que LibreTranslate inicie completamente
+      start_period: 30s # 30 segundos para que LibreTranslate inicie completamente
+    volumes:
+      - lt_data:/home/libretranslate/.local
 
     networks:
       - actea_network
