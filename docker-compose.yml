@@ -44,8 +44,16 @@ services:
       # Migraciones automáticas al iniciar
       AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
 
+      # --- Variables para Apache LDAP ---
+      LDAP_URL: "ldap://openldap:389/dc=actea,dc=local?uid?sub?(objectClass=*)"
+      LDAP_BIND_DN: "cn=admin,dc=actea,dc=local"
+      LDAP_BIND_PASSWORD: "admin_password"
+
     depends_on:
       mysql:
+        condition: service_started
+      openldap:
+        # Esperar a LDAP
         condition: service_started
       minio:
         condition: service_started
@@ -72,6 +80,40 @@ services:
       # Persistir storage entre reinicios
       - storage_data:/var/www/html/storage/app
       - logs_data:/var/www/html/storage/logs
+
+  # --- Servidor LDAP (Imprescindible para guardar usuarios) ---
+  openldap:
+    image: osixia/openldap:latest
+    container_name: actea_ldap
+    restart: unless-stopped
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: "Actea"
+      LDAP_DOMAIN: "actea.local"
+      # Definir en Coolify
+      LDAP_ADMIN_PASSWORD: '${LDAP_ADMIN_PASSWORD}'
+    volumes:
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+    networks:
+      - actea_network
+
+  # --- Panel para crear usuarios (PhpLDAPAdmin) ---
+  phpldapadmin:
+    image: osixia/phpldapadmin:latest
+    container_name: actea_ldap_admin
+    restart: unless-stopped
+    environment:
+      PHPLDAPADMIN_LDAP_HOSTS: openldap
+      PHPLDAPADMIN_HTTPS: "false"
+    # Para acceder a este panel en Coolify, tendrás que añadirle un Dominio 
+    # en la configuración del servicio dentro de Coolify (ej: ldap.tu-dominio.com)
+    ports:
+      - "8081:80"
+    depends_on:
+      - openldap
+    networks:
+      - actea_network
 
   # Base de datos MySQL
   mysql:
@@ -195,4 +237,8 @@ volumes:
   storage_data:
     driver: local
   logs_data:
+    driver: local
+  ldap_data:
+    driver: local
+  ldap_config:
     driver: local

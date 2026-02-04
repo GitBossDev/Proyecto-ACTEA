@@ -53,7 +53,28 @@ COPY . .
 RUN npm run build
 
 # ==========================================
-# Stage 3: Imagen Final de Producción
+# Stage 3: LDAP
+# ==========================================
+
+FROM php:8.2-apache
+
+# 1. Habilitar módulos LDAP necesarios
+RUN a2enmod ldap authnz_ldap
+
+# 2. Instalar dependencias del sistema
+RUN apt-get update && apt-get install -y \
+    libldap2-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# 3. COOLIFY: Copiamos la config de LDAP directamente dentro de la imagen
+# Asumimos que el archivo 'apache-ldap.conf' está en la raíz de tu proyecto (junto al Dockerfile)
+COPY apache-ldap.conf /etc/apache2/conf-available/ldap-auth.conf
+
+# 4. Activamos la configuración
+RUN a2enconf ldap-auth
+
+# ==========================================
+# Stage 4: Imagen Final de Producción
 # ==========================================
 FROM php:8.2-fpm-alpine
 
