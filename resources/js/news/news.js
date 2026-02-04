@@ -7,22 +7,15 @@
  *      - Subtítulo: ubica en Blade -> <p> (texto breve bajo título)
  *  - Tarjeta de noticia (plantilla #news-card-template):
  *      - Imagen: .card-img
- *      - Chip categoría/autoria: .card-category
  *      - Fecha: .card-date span
  *      - Título tarjeta: .card-title
  *      - Subtítulo/extracto: .card-excerpt
  *  - Paginación: contenedor #paginacion-container (botones generados por JS)
- *  - Modal detalle de noticia (#noticia-modal):
- *      - Título: #modal-titulo
- *      - Fecha: #fecha-texto
- *      - Imagen grande: #modal-imagen
- *      - Contenido HTML: #modal-contenido
- *      - Documentos adjuntos (PDF): #modal-pdf-container / #pdf-link-wrapper
  */
 window.newsManager = {
     // Configuración de init / retries para evitar condiciones de carrera al cargar el DOM
     initAttempts: 0,
-    MAX_INIT_ATTEMPTS: 6,
+    MAX_INIT_ATTEMPTS: 5,
     INIT_RETRY_DELAY_MS: 200,
 
     // Si se necesita ver logs en desarrollo, activar `debug` desde la consola: window.newsManager.debug = true
@@ -35,7 +28,7 @@ window.newsManager = {
         } catch (e) { /* no-op */ }
     },
 
-    // Placeholder SVG embebido para imágenes que fallen
+    // Placeholder SVG para imágenes que fallen
     placeholderSvg: (function(){
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="Arial, sans-serif" font-size="24">Sin imagen</text></svg>';
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -53,14 +46,14 @@ window.newsManager = {
         "data": [
             {
                 "id": 3,
-                "title": "Noticia para propuesta desde Diego",
-                "slug": "noticia-para-propuesta-desde-diego-2",
-                "excerpt": "Ahora sin traduccion",
+                "title": "Inicio de nueva temporada 2025-2026 de esquí",
+                "slug": "inicio-de-nueva-temporada-2025-2026-de-esqui",
+                "excerpt": "La Estación de Esquí y Montaña Alto Campoo intensifica durante estas semanas los preparativos de cara al inicio de la temporada 2025-2026 y avanza con los proyectos iniciados este verano e incluidos en el plan de mejora y modernización de la instalación impulsado por la Consejería de Cultura, Turismo y Deporte a través de Cantur, la empresa pública encargada de su gestión. <br><br>Las obras de mejora han centrado sus esfuerzos en la renovación de las infraestructuras esenciales para garantizar una temporada segura y cómoda para todos los visitantes. Entre las actuaciones destacadas se encuentra la modernización del sistema de innivación artificial, que permitirá ampliar el período de disfrute de las pistas incluso en condiciones meteorológicas adversas. <br><br>La renovación de las zonas comunes también ha sido una prioridad este verano. Las cafeterías y restaurantes de la estación han sido remozados, ofreciendo espacios más amplios y confortables donde los esquiadores podrán reponer fuerzas y disfrutar de la gastronomía local. Los vestuarios y taquillas también se han actualizado para ofrecer mayor comodidad a los visitantes. <br><br>El equipo de monitores y el personal de pistas ya se encuentra en fase de formación y actualización de protocolos de seguridad. Se han incorporado nuevos profesionales especializados en rescate en montaña y primeros auxilios, reforzando así la capacidad de respuesta ante cualquier eventualidad. <br><br>La previsión de apertura está fijada para principios de diciembre, aunque dependerá de las condiciones meteorológicas y del manto nivoso. Los abonos de temporada ya están disponibles con importantes descuentos para los que adquieran sus forfaits con antelación.",
                 "image": {
-                    "url": "http://127.0.0.1:8000/minio-proxy/news/images/01KGF0QS0R5M4YC022KYE6MZ6W.jpg",
-                    "preview_url": "http://127.0.0.1:8000/minio-proxy/news/images/01KGF0QS0R5M4YC022KYE6MZ6W_preview.jpg"
+                    "url": "/assets/img/noticia1index.jpg",
+                    "preview_url": "/assets/img/noticia1index.jpg"
                 },
-                "published_at": "2026-02-02T12:35:24+00:00",
+                "published_at": "2025-01-01T12:35:24+00:00",
                 "author": {
                     "id": 2,
                     "name": "Diego Actea"
@@ -68,12 +61,12 @@ window.newsManager = {
             },
             {
                 "id": 4,
-                "title": "Test 4",
-                "slug": "test-4",
-                "excerpt": "test noticia",
+                "title": "Nueva máquina pisapistas en Alto Campoo",
+                "slug": "nueva-maquina-pisapistas-en-alto-campoo",
+                "excerpt": "El Consejero de Turismo visita Alto Campoo con motivo de la incorporación de una nueva máquina pisapistas, dotada con tecnología SNOWsat, que se suma a las cuatro máquinas ya existentes en la estación. <br><br>El consejero de Cultura, Turismo y Deporte, Luis Martínez Abad, ha visitado hoy la Estación de Esquí y Montaña Alto Campoo con motivo de la recepción de la segunda máquina pisapistas adquirida este último año en la instalación.<br><br>Con la llegada de esta segunda máquina, cuyo coste ha ascendido a 654.000 euros, la dotación de la estación cántabra se ve aumentada a cinco pisapistas.<br><br>principal objetivo de la inversión, 1,3 millones por las dos nuevas máquinas, es mejorar la calidad y el ritmo de preparación de pistas y dar mayor seguridad tanto a trabajadores como a los usuarios. La primera pisapistas ya funcionó en la temporada pasada.<br><br>Ambas corresponden al modelo PistenBully de la marca alemana Kassbohrer, que en España se distribuye a través de Casli, y cuentan con tecnología punta al llevar incorporado el sistema SNOWSat.  Este sistema utiliza los datos del GPS para generar una imagen cartográfica de las pistas y transferirla a la cabina para que el conductor conozca en tiempo real la profundidad de la nieve o los puntos y pistas que requieren más nieve o pisado de la misma.<br><br>«Estamos haciendo una apuesta importante por la estación de Alto Campoo, por renovarla, por impulsarla y seguimos en esta línea de trabajo que emprendimos ya hace dos años», ha afirmado el consejero, quien ha estado acompañado de Inés Mier, la directora general de Cantur, empresa pública que gestiona la estación, y de la directora de Alto Campoo, Cristina López.<br><br>La responsable de la estación ha señalado que con la incorporación de las dos últimas máquinas pisapistas Alto Campoo también gana en «autonomía».<br><br>«Vamos a tener muchísima más eficiencia a la hora de desarrollar los trabajos durante el invierno», ha explicado Cristina López, quien ha matizado que  contar con una flota de cinco máquinas «nos permitirá mantener el buen estado de las pistas, en caso de posibles roturas o averías de las máquinas más antiguas».",
                 "image": {
-                    "url": "http://127.0.0.1:8000/minio-proxy/news/images/01KGF561A3KK6T3X1J63G5N0A5.jpg",
-                    "preview_url": "http://127.0.0.1:8000/minio-proxy/news/images/01KGF561A3KK6T3X1J63G5N0A5_preview.jpg"
+                    "url": "/assets/img/noticia2index.jpg",
+                    "preview_url": "/assets/img/noticia2index.jpg"
                 },
                 "published_at": "2026-02-02T12:35:10+00:00",
                 "author": {
@@ -127,8 +120,8 @@ window.newsManager = {
             "slug": "test-4",
             "content": "<p>test noticia</p>",
             "image": {
-                "url": "http://127.0.0.1:8000/minio-proxy/news/images/01KGF561A3KK6T3X1J63G5N0A5.jpg",
-                "preview_url": "http://127.0.0.1:8000/minio-proxy/news/images/01KGF561A3KK6T3X1J63G5N0A5_preview.jpg",
+                "url": "/assets/img/noticia2index.jpg",
+                "preview_url": "/assets/img/noticia2index.jpg",
                 "description": null
             },
             "pdf": {
@@ -159,7 +152,6 @@ window.newsManager = {
             this.container = document.getElementById('noticias-container');
             this.paginationContainer = document.getElementById('paginacion-container');
             this.template = document.getElementById('news-card-template');
-            this.modal = document.getElementById('noticia-modal');
 
             if (!this.container || !this.template) {
                 this.initAttempts = (this.initAttempts || 0) + 1;
@@ -172,9 +164,6 @@ window.newsManager = {
                 this._log('warn', 'newsManager: elementos DOM faltantes', { container: this.container, template: this.template });
                 return;
             }
-
-            // Cerrar modal al hacer click en overlay
-            document.getElementById('modal-overlay')?.addEventListener('click', () => this.closeModal());
 
             this.fetchNews(1);
         };
@@ -239,14 +228,15 @@ window.newsManager = {
             return;
         }
 
-        // Limpieza: removemos children en lugar de innerHTML para mantener integridad del DOM
+        // Usamos remove.child para la limpieza
         while (this.container.firstChild) this.container.removeChild(this.container.firstChild);
 
         this._log('debug', 'newsManager.renderCards: renderizando', newsItems.length, 'items');
 
         try {
-            // Si no hay elementos, mostramos estado vacío
+            // Comprobamos si hay elementos
             if (!Array.isArray(newsItems) || newsItems.length === 0) {
+                // En caso de que no los haya, mostramos una división con mensaje de noticias vacias para el usuario
                 const empty = document.createElement('div');
                 empty.className = 'col-span-full text-center py-12 text-gray-500';
                 empty.textContent = 'No hay noticias disponibles en este momento.';
@@ -279,15 +269,12 @@ window.newsManager = {
                     }, { once: true });
                 }
 
-                // Chip categoría/autoria (corresponde al pequeño badge en la esquina superior)
-                const category = clone.querySelector('.card-category');
-                if (category) category.textContent = item.author?.name || '';
 
-                // Título de la tarjeta (se corresponde con 'Título tarjeta' en la UI)
+                // Título de la tarjeta
                 const title = clone.querySelector('.card-title');
                 if (title) title.textContent = item.title || '';
 
-                // Extracto / subtítulo (texto breve bajo el título)
+                // Extracto (texto breve bajo el título)
                 const excerpt = clone.querySelector('.card-excerpt');
                 if (excerpt) excerpt.textContent = item.excerpt || '';
 
@@ -305,7 +292,7 @@ window.newsManager = {
                 }
                 if (dateSpan) dateSpan.textContent = fecha;
 
-                // Comportamiento al clicar la tarjeta (navegación a detalle por slug)
+                // Comportamiento al clicar la tarjeta (navegación a detalle por enlace amigable)
                 const cardEl = clone.querySelector('.card-element');
                 if (cardEl) cardEl.addEventListener('click', () => {
                     // Navegar a la página de detalle usando el slug
@@ -319,99 +306,9 @@ window.newsManager = {
         }
     },
 
-    async fetchSingleNews(slug) {
-        // Intenta obtener detalle desde API y, si falla, usa el mock (útil para entorno pruebas y modal dinámico)
-        try {
-            const res = await fetch(`/api/news/${encodeURIComponent(slug)}`);
-            if (res.ok) {
-                const json = await res.json();
-                // API devuelve { data: {...} }
-                this.openModal(json.data || json);
-                return;
-            }
 
-            // Intentar obtener cuerpo JSON para log más detallado
-            let body = null;
-            try { body = await res.json(); } catch (e) { body = await res.text().catch(() => null); }
-            this._log('warn', 'newsManager.fetchSingleNews: respuesta no OK', res.status, body);
-        } catch (err) {
-            this._log('warn', 'newsManager.fetchSingleNews: error fetch', err.message);
-        }
 
-        // Fallback a datos mock
-        if (this.mockDetailResponse && this.mockDetailResponse.data) {
-            this.openModal(this.mockDetailResponse.data);
-        }
-    },
 
-    openModal(data) {
-        // Modal — Título del detalle (id: modal-titulo)
-        document.getElementById('modal-titulo').textContent = data.title;
-        // Modal — Imagen destacada (id: modal-imagen)
-        document.getElementById('modal-imagen').src = data.image.url;
-        // Modal — Contenido HTML de la noticia (id: modal-contenido). Se sanitiza con DOMPurify si está disponible
-        const modalContenido = document.getElementById('modal-contenido');
-        if (window.DOMPurify && typeof DOMPurify.sanitize === 'function') {
-            modalContenido.innerHTML = DOMPurify.sanitize(data.content);
-        } else {
-            // Si el backend garantiza contenido HTML seguro, se puede asignar directamente.
-            // Recomendamos añadir DOMPurify en producción para evitar XSS.
-            modalContenido.innerHTML = data.content || '';
-            if (data.content) this._log('warn', 'newsManager: Se está insertando HTML sin sanitizar. Considera usar DOMPurify.');
-        }
-
-        const fecha = new Date(data.published_at).toLocaleDateString('es-ES', {
-            day: '2-digit', month: 'long', year: 'numeric'
-        });
-        document.getElementById('fecha-texto').textContent = fecha;
-
-        const pdfContainer = document.getElementById('modal-pdf-container');
-        const pdfWrapper = document.getElementById('pdf-link-wrapper');
-
-        if (data.pdf && data.pdf.url) {
-            pdfContainer.classList.remove('hidden');
-            // Construimos nodos DOM en vez de usar innerHTML para evitar inyecciones
-            while (pdfWrapper.firstChild) pdfWrapper.removeChild(pdfWrapper.firstChild);
-
-            const link = document.createElement('a');
-            link.href = data.pdf.url;
-            link.target = '_blank';
-            link.className = 'flex items-center p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-verde-bosque transition-all group';
-
-            const iconWrapper = document.createElement('div');
-            iconWrapper.className = 'bg-red-100 p-3 rounded-lg mr-4';
-
-            const textDiv = document.createElement('div');
-            textDiv.className = 'text-left';
-            const filenameP = document.createElement('p');
-            filenameP.className = 'text-sm font-bold text-gray-800';
-            filenameP.textContent = data.pdf.filename || 'Documento';
-            const sizeP = document.createElement('p');
-            sizeP.className = 'text-xs text-gray-400';
-            sizeP.textContent = data.pdf.size || '';
-
-            textDiv.appendChild(filenameP);
-            textDiv.appendChild(sizeP);
-            link.appendChild(iconWrapper);
-            link.appendChild(textDiv);
-            pdfWrapper.appendChild(link);
-        } else if (pdfContainer) {
-            pdfContainer.classList.add('hidden');
-            while (pdfWrapper.firstChild) pdfWrapper.removeChild(pdfWrapper.firstChild);
-        }
-
-        if (this.modal) {
-            this.modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-    },
-
-    closeModal() {
-        if (this.modal) {
-            this.modal.classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }
-    },
 
     renderPagination(meta) {
         // Paginación: genera los botones que se muestran en la parte inferior (ver UI 'paginación')

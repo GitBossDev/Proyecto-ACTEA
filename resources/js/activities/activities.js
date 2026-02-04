@@ -18,36 +18,47 @@ window.activitiesManager = {
         data: [
             {
                 id: 1,
-                title: 'Ruta guiada por el valle del Híjar',
-                slug: 'ruta-valle-hijar',
-                excerpt: 'Paseo guiado por senderos y puntos de interés natural.',
+                title: 'Gastronomía',
+                slug: 'gastronomia',
+                excerpt: 'Prueba la increíble gastronomía local de Cantabria.',
                 image: {
-                    url: '/assets/img/ruta1index.jpg',
-                    preview_url: '/assets/img/ruta1index.jpg'
+                    url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop'
                 },
                 published_at: '2026-01-10T10:00:00+00:00'
             },
             {
                 id: 2,
-                title: 'Observación de aves en la braña',
+                title: 'Cultura',
+                slug: 'cultura',
+                excerpt: 'Experiencia la única e inolvidable cultura de Cantabria.',
+                image: {
+                    url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop'
+                },
+                published_at: '2025-01-15T09:00:00+00:00'
+            },
+            {
+                id: 3,
+                title: 'Observatorio',
                 slug: 'observacion-aves-braña',
                 excerpt: 'Actividad ideal para amantes de la ornitología.',
                 image: {
-                    url: '/assets/img/ruta2index.jpg',
-                    preview_url: '/assets/img/ruta2index.jpg'
+                    url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&h=800&fit=crop'
                 },
                 published_at: '2026-01-15T09:00:00+00:00'
             },
             {
-                id: 3,
-                title: 'Taller de cocina tradicional',
-                slug: 'taller-cocina-tradicional',
-                excerpt: 'Aprende recetas locales con ingredientes de la zona.',
+                id: 4,
+                title: 'Alojamiento',
+                slug: 'alojamiento',
+                excerpt: 'Casas rurales y hoteles para una estancia relajante.',
                 image: {
-                    url: '/assets/img/noticia1index.jpg',
-                    preview_url: '/assets/img/noticia1index.jpg'
+                    url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop'
                 },
-                published_at: '2026-01-20T12:00:00+00:00'
+                published_at: '2024-01-20T12:00:00+00:00'
             }
         ],
         meta: { links: [] }
