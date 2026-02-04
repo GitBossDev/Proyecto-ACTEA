@@ -44,7 +44,7 @@ CÓMO MODIFICAR:
             <!-- SUBSECCIÓN 1: Patrocinadores/Sponsors -->
             <div class="flex flex-col space-y-4">
                 <!-- flex-wrap permite que si no caben, se pongan uno debajo de otro -->
-                <div class="flex flex-wrap items-center gap-6">
+                <div> <!-- class="flex flex-wrap items-center gap-6"> -->
                     <!-- 
                         brightness-0 invert: Hace que los logos de color se vuelvan blancos 
                         para que queden elegantes sobre el fondo oscuro. 

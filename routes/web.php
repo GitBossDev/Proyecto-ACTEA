@@ -3,10 +3,9 @@
 use App\Http\Controllers\RutaController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\HomeController;
 
-Route::get('/', function () {
-    return view('pages.inicio');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/novedades', function () {
     return view('pages.novedades');
