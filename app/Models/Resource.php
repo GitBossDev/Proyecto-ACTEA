@@ -71,7 +71,7 @@ class Resource extends Model
     public function pointsOfInterest(): BelongsToMany
     {
         return $this->belongsToMany(PointOfInterest::class, 'point_of_interest_resource')
-            ->withPivot('order')
+            ->withPivot(['type', 'title', 'order'])
             ->withTimestamps();
     }
 
