@@ -137,7 +137,7 @@ class Route extends Model
      */
     public function resources(): BelongsToMany
     {
-        return $this->belongsToMany(Resource::class, 'resource_route')
+        return $this->belongsToMany(Resource::class, 'route_resource')
             ->withPivot(['type', 'order'])
             ->withTimestamps();
     }
@@ -151,23 +151,12 @@ class Route extends Model
     }
 
     /**
-     * Obtener imágenes de galería
-     */
-    public function galleryImages(): Collection
-    {
-        return $this->resources()
-            ->wherePivot('type', 'gallery')
-            ->where('resources.type', 'image')
-            ->orderByPivot('order')
-            ->get();
-    }
-
-    /**
-     * Obtener archivo PDF
+     * Obtener archivo PDF de la ruta
      */
     public function pdfFile(): ?Resource
     {
         return $this->resources()
+            ->wherePivot('type', 'pdf')
             ->where('resources.type', 'document')
             ->first();
     }
@@ -179,7 +168,7 @@ class Route extends Model
     {
         return $this->resources()
             ->wherePivot('type', 'gpx')
-            ->where('resources.type', 'gpx')
+            ->where('resources.type', 'document')
             ->first();
     }
 

@@ -35,11 +35,11 @@ class ImageService
      * - Crear registro en la tabla resources
      * 
      * @param UploadedFile $file Archivo de imagen subido
-     * @param string $folder Carpeta donde guardar (dentro de MinIO bucket)
+     * @param string $folder Carpeta donde guardar (dentro de MinIO bucket, ej: 'news/images', 'routes/images')
      * @param int|null $userId ID del usuario que sube la imagen
      * @return Resource Registro del recurso creado
      */
-    public function processAndStore(UploadedFile $file, string $folder = 'news/images', ?int $userId = null): Resource
+    public function processAndStore(UploadedFile $file, string $folder, ?int $userId = null): Resource
     {
         try {
             DebugLogger::image('[ImageService] INICIO processAndStore', [
@@ -98,10 +98,10 @@ class ImageService
             
             Log::channel('uploads')->info('🔄 Redimensionando imagen (max 1920x1080)');
             
-            // Imagen optimizada: Redimensionar manteniendo proporción (max 1920x1080)
+            // Imagen optimizada: Redimensionar a 1080px de alto manteniendo proporción
             $optimizedImage = clone $image;
-            $optimizedImage->scale(width: 1920, height: 1080);
-            $encodedOptimized = $optimizedImage->toJpeg(quality: 85);
+            $optimizedImage->scale(width: 1920);
+            $encodedOptimized = $optimizedImage->toJpeg(quality: 100);
             
             Log::channel('uploads')->info('✅ Imagen optimizada', [
                 'width' => $optimizedImage->width(),
@@ -115,7 +115,7 @@ class ImageService
             // Imagen preview: Redimensionar a 500px de ancho manteniendo proporción
             $previewImage = clone $image;
             $previewImage->scale(width: 500);
-            $encodedPreview = $previewImage->toJpeg(quality: 80);
+            $encodedPreview = $previewImage->toJpeg(quality: 100);
             
             Log::channel('uploads')->info('✅ Preview generado', [
                 'width' => $previewImage->width(),

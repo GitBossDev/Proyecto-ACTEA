@@ -163,10 +163,9 @@ class EditRoute extends EditRecord
         ]);
         
         try {
-            // COPIANDO EXACTAMENTE LO QUE HACE NEWS RESOURCE
+            // Buscar archivos temporales recientes en MinIO
             $tempDisk = Storage::disk('minio-temp');
             
-            // Buscar archivos más recientes (últimos 30 minutos)
             $allImages = collect($tempDisk->allFiles('images'))
                 ->map(function ($path) use ($tempDisk) {
                     return [
@@ -186,6 +185,16 @@ class EditRoute extends EditRecord
                     ];
                 })
                 ->sortByDesc('timestamp');
+
+            $allGpxs = collect($tempDisk->allFiles('gpxs'))
+                ->map(function ($path) use ($tempDisk) {
+                    return [
+                        'path' => $path,
+                        'timestamp' => $tempDisk->lastModified($path),
+                        'age_seconds' => time() - $tempDisk->lastModified($path),
+                    ];
+                })
+                ->sortByDesc('timestamp');
             
             // Buscar imagen más reciente
             $recentImage = $allImages->first(function ($file) {
@@ -193,14 +202,8 @@ class EditRoute extends EditRecord
             });
             
             if ($recentImage) {
-                // Eliminar imagen anterior
-                $oldImage = $this->record->resources()->wherePivot('type', 'main')->first();
-                if ($oldImage) {
-                    $this->record->resources()->detach($oldImage->id);
-                }
-                
-                Log::info('[ROUTE EDIT] ✓ Imagen encontrada', ['path' => $recentImage['path']]);
-                $this->processImageLikeNews($recentImage['path']);
+                \Illuminate\Support\Facades\Log::info('[EDIT] ✓ Imagen reciente encontrada', $recentImage);
+                $this->tempImagePaths = [$recentImage['path']];
             }
             
             // Buscar PDF más reciente
@@ -209,17 +212,22 @@ class EditRoute extends EditRecord
             });
             
             if ($recentPdf) {
-                // Eliminar PDF anterior
-                $oldPdf = $this->record->resources()->wherePivot('type', 'pdf')->first();
-                if ($oldPdf) {
-                    $this->record->resources()->detach($oldPdf->id);
-                }
-                
-                Log::info('[ROUTE EDIT] ✓ PDF encontrado', ['path' => $recentPdf['path']]);
-                $this->processPdfLikeNews($recentPdf['path']);
+                \Illuminate\Support\Facades\Log::info('[EDIT] ✓ PDF reciente encontrado', $recentPdf);
+                $this->tempPdfPaths = [$recentPdf['path']];
             }
+
+            // Buscar GPX más reciente
+            $recentGpx = $allGpxs->first(function ($file) {
+                return $file['age_seconds'] < 1800;
+            });
             
-            Log::info('[ROUTE EDIT] PROCESAMIENTO COMPLETADO');
+            if ($recentGpx) {
+                \Illuminate\Support\Facades\Log::info('[EDIT] ✓ GPX reciente encontrado', $recentGpx);
+                $this->tempGpxPaths = [$recentGpx['path']];
+            }
+
+            $this->processUploadedFiles();
+
         } catch (\Exception $e) {
             Log::error('[ROUTE EDIT] ERROR', [
                 'message' => $e->getMessage(),
@@ -229,66 +237,378 @@ class EditRoute extends EditRecord
     }
 
     /**
-     * Procesar imagen exactamente como NewsResource
+     * Procesar archivos subidos temporalmente y moverlos a MinIO
      */
-    protected function processImageLikeNews($imagePath): void
+    protected function processUploadedFiles(): void
     {
-        $tempDisk = Storage::disk('minio-temp');
+        \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] INICIO processUploadedFiles', [
+            'route_id' => $this->record->id,
+            'has_temp_images' => !empty($this->tempImagePaths),
+            'has_temp_pdfs' => !empty($this->tempPdfPaths),
+            'has_temp_gpxs' => !empty($this->tempGpxPaths),
+            'memory' => memory_get_usage(true) / 1024 / 1024 . ' MB',
+        ]);
         
-        // Descargar a temporal local
-        $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($imagePath);
-        file_put_contents($tempLocalPath, $tempDisk->get($imagePath));
-        
-        // Crear UploadedFile
-        $uploadedFile = new \Illuminate\Http\UploadedFile(
-            $tempLocalPath,
-            basename($imagePath),
-            $tempDisk->mimeType($imagePath),
-            null,
-            true
-        );
-        
-        // USAR IMAGESERVICE EXACTAMENTE COMO NEWS
-        $imageService = app(\App\Services\ImageService::class);
-        $resource = $imageService->processAndStore($uploadedFile, 'routes/images', $this->record->user_id);
-        
-        // Vincular con ruta
-        $this->record->resources()->attach($resource->id, ['type' => 'main']);
-        
-        // Limpiar temporales
-        $tempDisk->delete($imagePath);
-        @unlink($tempLocalPath);
-        
-        Log::info('[ROUTE EDIT] ✅ IMAGEN PROCESADA', ['resource_id' => $resource->id]);
+        try {
+            // Procesar imagen principal si se subió una nueva
+            if (!empty($this->tempImagePaths)) {
+                // Livewire puede devolver array o string
+                $imagePath = $this->tempImagePaths;
+                
+                // Si es array, tomar el primer elemento
+                if (is_array($imagePath)) {
+                    $imagePath = $imagePath[0] ?? null;
+                }
+                
+                if (!$imagePath) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->warning('[EDIT] main_image_temp está vacío o es inválido', [
+                        'raw_value' => $this->tempImagePaths,
+                    ]);
+                    return;
+                }
+                
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Procesando nueva imagen principal', [
+                    'temp_path' => $imagePath,
+                    'route_id' => $this->record->id,
+                    'is_array' => is_array($this->tempImagePaths),
+                ]);
+                
+                // Eliminar imagen anterior
+                $oldMainImage = $this->record->mainImage();
+                if ($oldMainImage) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Eliminando imagen anterior', [
+                        'old_resource_id' => $oldMainImage->id,
+                        'old_path' => $oldMainImage->path,
+                    ]);
+                    
+                    $imageService = app(\App\Services\ImageService::class);
+                    $imageService->delete($oldMainImage->path, $oldMainImage);
+                    $this->record->resources()->detach($oldMainImage->id);
+                }
+                
+                // Procesar nueva imagen desde MinIO minio-temp
+                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
+                
+                \Illuminate\Support\Facades\Log::channel('uploads')->debug('[EDIT] Verificando archivo temporal en MinIO', [
+                    'temp_path' => $imagePath,
+                    'exists' => $tempDisk->exists($imagePath),
+                    'size' => $tempDisk->exists($imagePath) ? $tempDisk->size($imagePath) : 0,
+                ]);
+                
+                if ($tempDisk->exists($imagePath)) {
+                    // Descargar archivo temporalmente para procesarlo
+                    $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($imagePath);
+                    file_put_contents($tempLocalPath, $tempDisk->get($imagePath));
+                    
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempLocalPath,
+                        basename($imagePath),
+                        $tempDisk->mimeType($imagePath),
+                        null,
+                        true
+                    );
+                    
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] UploadedFile creado desde MinIO', [
+                        'name' => $uploadedFile->getClientOriginalName(),
+                        'size' => $uploadedFile->getSize(),
+                        'mime' => $uploadedFile->getMimeType(),
+                    ]);
+                    
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Llamando a ImageService');
+                    $imageService = app(\App\Services\ImageService::class);
+                    $resource = $imageService->processAndStore($uploadedFile, 'routes/images', $this->record->user_id);
+                    
+                    $this->record->resources()->attach($resource->id, ['type' => 'hero']);
+                    
+                    // Eliminar archivos temporales
+                    $tempDisk->delete($imagePath);
+                    @unlink($tempLocalPath);
+                    
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Imagen actualizada exitosamente', [
+                        'resource_id' => $resource->id,
+                        'path' => $resource->path,
+                    ]);
+                } else {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->error('[EDIT] Archivo temporal NO EXISTE en MinIO', [
+                        'expected_path' => $imagePath,
+                    ]);
+                }
+            }
+            
+            // Procesar PDF si se subió uno nuevo
+            if (!empty($this->tempPdfPaths)) {
+                // Livewire puede devolver array o string
+                $pdfPath = $this->tempPdfPaths;
+                
+                // Si es array, tomar el primer elemento
+                if (is_array($pdfPath)) {
+                    $pdfPath = $pdfPath[0] ?? null;
+                }
+                
+                if (!$pdfPath) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->warning('[EDIT] pdf_file está vacío o es inválido', [
+                        'raw_value' => $this->tempPdfPaths,
+                    ]);
+                    return;
+                }
+                
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Procesando nuevo PDF', [
+                    'temp_path' => $pdfPath,
+                    'route_id' => $this->record->id,
+                    'is_array' => is_array($this->tempPdfPaths),
+                ]);
+                
+                // Eliminar PDF anterior
+                $oldPdf = $this->record->pdfs()->first();
+                if ($oldPdf) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Eliminando PDF anterior', [
+                        'old_resource_id' => $oldPdf->id,
+                    ]);
+                    
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfService->delete($oldPdf->path);
+                    $this->record->resources()->detach($oldPdf->id);
+                    $oldPdf->delete();
+                }
+                
+                // Procesar nuevo PDF desde MinIO minio-temp
+                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
+                
+                if ($tempDisk->exists($pdfPath)) {
+                    // Descargar archivo temporalmente para procesarlo
+                    $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($pdfPath);
+                    file_put_contents($tempLocalPath, $tempDisk->get($pdfPath));
+                    
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempLocalPath,
+                        basename($pdfPath),
+                        'application/pdf',
+                        null,
+                        true
+                    );
+                    
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfData = $pdfService->store($uploadedFile, 'routes/pdfs');
+                    
+                    $resource = \App\Models\Resource::create([
+                        'type' => 'document',
+                        'path' => $pdfData['path'],
+                        'filename' => $this->data['pdf_filename'] ?? $pdfData['original_name'],
+                        'mime_type' => 'application/pdf',
+                        'size' => $uploadedFile->getSize(),
+                        'user_id' => $this->record->user_id,
+                    ]);
+                    
+                    $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
+                    
+                    // Eliminar archivos temporales
+                    $tempDisk->delete($pdfPath);
+                    @unlink($tempLocalPath);
+                    
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] PDF actualizado exitosamente', [
+                        'resource_id' => $resource->id,
+                    ]);
+                }
+            }
+
+            // Procesar GPX si se subió uno nuevo
+            if (!empty($this->tempGpxPaths)) {
+                // Livewire puede devolver array o string
+                $gpxPath = $this->tempGpxPaths;
+                
+                // Si es array, tomar el primer elemento
+                if (is_array($gpxPath)) {
+                    $gpxPath = $gpxPath[0] ?? null;
+                }
+                
+                if (!$gpxPath) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->warning('[EDIT] gpx_file está vacío o es inválido', [
+                        'raw_value' => $this->tempGpxPaths,
+                    ]);
+                    return;
+                }
+                
+                \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Procesando nuevo GPX', [
+                    'temp_path' => $gpxPath,
+                    'route_id' => $this->record->id,
+                    'is_array' => is_array($this->tempGpxPaths),
+                ]);
+                
+                // Eliminar GPX anterior
+                $oldGpx = $this->record->gpxs()->first();
+                if ($oldGpx) {
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] Eliminando GPX anterior', [
+                        'old_resource_id' => $oldGpx->id,
+                    ]);
+                    
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfService->delete($oldGpx->path);
+                    $this->record->resources()->detach($oldGpx->id);
+                    $oldGpx->delete();
+                }
+                
+                // Procesar nuevo GPX desde MinIO minio-temp
+                $tempDisk = \Illuminate\Support\Facades\Storage::disk('minio-temp');
+                
+                if ($tempDisk->exists($gpxPath)) {
+                    // Descargar archivo temporalmente para procesarlo
+                    $tempLocalPath = sys_get_temp_dir() . '/' . uniqid() . '_' . basename($gpxPath);
+                    file_put_contents($tempLocalPath, $tempDisk->get($gpxPath));
+                    
+                    $uploadedFile = new \Illuminate\Http\UploadedFile(
+                        $tempLocalPath,
+                        basename($gpxPath),
+                        'application/gpx+xml',
+                        null,
+                        true
+                    );
+                    
+                    $pdfService = app(\App\Services\PdfService::class);
+                    $pdfData = $pdfService->store($uploadedFile, 'routes/gpxs');
+                    
+                    $resource = \App\Models\Resource::create([
+                        'type' => 'document',
+                        'path' => $pdfData['path'],
+                        'filename' => $this->data['gpx_filename'] ?? $pdfData['original_name'],
+                        'mime_type' => 'application/gpx+xml',
+                        'size' => $uploadedFile->getSize(),
+                        'user_id' => $this->record->user_id,
+                    ]);
+                    
+                    $this->record->resources()->attach($resource->id, ['type' => 'gpx']);
+                    
+                    // Eliminar archivos temporales
+                    $tempDisk->delete($gpxPath);
+                    @unlink($tempLocalPath);
+                    
+                    \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] GPX actualizado exitosamente', [
+                        'resource_id' => $resource->id,
+                    ]);
+                }
+            }
+            
+            \Illuminate\Support\Facades\Log::channel('uploads')->info('[EDIT] FIN processUploadedFiles - EXITO');
+            
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::channel('uploads')->error('[EDIT] ERROR EN processUploadedFiles', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            Notification::make()
+                ->danger()
+                ->title('Error al procesar archivos')
+                ->body('Los cambios se guardaron pero hubo un error al procesar los archivos: ' . $e->getMessage())
+                ->send();
+        }
     }
 
     /**
-     * Procesar PDF simplemente
+     * Mutar datos antes de guardar para capturar archivos temporales
      */
-    protected function processPdfLikeNews($pdfPath): void
+    protected function mutateFormDataBeforeSave(array $data): array
     {
-        $tempDisk = Storage::disk('minio-temp');
-        
-        // Crear Resource directamente
-        $resource = \App\Models\Resource::create([
-            'path' => 'routes/pdfs/' . basename($pdfPath),
-            'filename' => basename($pdfPath),
-            'size' => $tempDisk->size($pdfPath),
-            'mime_type' => 'application/pdf',
-            'type' => 'pdf',
-            'uploaded_by' => $this->record->user_id,
+        \Illuminate\Support\Facades\Log::info('🔵🔵🔵 MUTATE BEFORE SAVE (EDIT)', [
+            'data_keys' => array_keys($data),
+            'route_id' => $this->record->id,
         ]);
         
-        // Mover archivo al destino final
-        $finalDisk = Storage::disk('public');
-        $finalDisk->put($resource->path, $tempDisk->get($pdfPath));
+        // IMPORTANTE: Capturar archivos temporales AQUÍ antes de que se pierdan
+        try {
+            \Illuminate\Support\Facades\Log::info('[EDIT] INICIANDO CAPTURA DE ARCHIVOS', [
+                'has_form' => isset($this->form),
+                'form_class' => get_class($this->form),
+                'route_id' => $this->record->id,
+            ]);
+            
+            // Buscar componentes recursivamente
+            $this->tempImagePaths = $this->findComponentState($this->form, 'main_image_temp');
+            $this->tempPdfPaths = $this->findComponentState($this->form, 'pdf_file');
+            $this->tempGpxPaths = $this->findComponentState($this->form, 'gpx_file');
+            
+            \Illuminate\Support\Facades\Log::info('[EDIT] Archivos capturados en mutate', [
+                'images' => $this->tempImagePaths,
+                'images_type' => gettype($this->tempImagePaths),
+                'images_is_empty' => empty($this->tempImagePaths),
+                'pdfs' => $this->tempPdfPaths,
+                'pdfs_type' => gettype($this->tempPdfPaths),
+                'pdfs_is_empty' => empty($this->tempPdfPaths),
+                'gpxs' => $this->tempGpxPaths,
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('[EDIT] Error capturando archivos temporales', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+        }
         
-        // Vincular con ruta
-        $this->record->resources()->attach($resource->id, ['type' => 'pdf']);
-        
-        // Limpiar temporal
-        $tempDisk->delete($pdfPath);
-        
-        Log::info('[ROUTE EDIT] ✅ PDF PROCESADO', ['resource_id' => $resource->id]);
+        return $data;
     }
+
+    /**
+     * Buscar el estado de un componente por nombre recursivamente
+     */
+    protected function findComponentState($container, string $componentName, int $level = 0)
+    {
+        $indent = str_repeat('  ', $level);
+        
+        $components = method_exists($container, 'getComponents') 
+            ? $container->getComponents() 
+            : [];
+        
+        \Illuminate\Support\Facades\Log::info("{$indent}[LEVEL {$level}] Buscando '{$componentName}'", [
+            'container_class' => get_class($container),
+            'components_count' => count($components),
+        ]);
+            
+        foreach ($components as $index => $component) {
+            $componentClass = get_class($component);
+            $componentHasName = method_exists($component, 'getName');
+            $currentName = $componentHasName ? $component->getName() : 'NO-NAME';
+            
+            \Illuminate\Support\Facades\Log::info("{$indent}  [COMPONENT {$index}]", [
+                'class' => $componentClass,
+                'name' => $currentName,
+                'has_state_method' => method_exists($component, 'getState'),
+                'has_children' => method_exists($component, 'getChildComponents'),
+            ]);
+            
+            // Si el componente tiene el nombre que buscamos
+            if ($componentHasName && $currentName === $componentName) {
+                $state = method_exists($component, 'getState') ? $component->getState() : null;
+                
+                \Illuminate\Support\Facades\Log::info("{$indent}  [FOUND] '{$componentName}'", [
+                    'state' => $state,
+                    'state_type' => gettype($state),
+                    'is_array' => is_array($state),
+                    'is_string' => is_string($state),
+                ]);
+                
+                return $state;
+            }
+            
+            // Si el componente tiene hijos, buscar recursivamente
+            if (method_exists($component, 'getChildComponents')) {
+                \Illuminate\Support\Facades\Log::info("{$indent}  [ENTER] Entrando en hijos de {$currentName}");
+                $result = $this->findComponentState($component, $componentName, $level + 1);
+                if ($result !== null) {
+                    return $result;
+                }
+            }
+        }
+        
+        \Illuminate\Support\Facades\Log::info("{$indent}[NOT FOUND] Nivel {$level}: '{$componentName}'");
+        return null;
+    }
+
+    /**
+     * Redireccionar después de guardar
+     */
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+
 }

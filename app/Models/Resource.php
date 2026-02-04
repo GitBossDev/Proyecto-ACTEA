@@ -60,7 +60,7 @@ class Resource extends Model
      */
     public function routes(): BelongsToMany
     {
-        return $this->belongsToMany(Route::class, 'resource_route')
+        return $this->belongsToMany(Route::class, 'route_resource')
             ->withPivot(['type', 'order'])
             ->withTimestamps();
     }

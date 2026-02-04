@@ -84,7 +84,7 @@ class RouteResource extends Resource
                     ->schema([
                         // Mostrar imagen actual en edición
                         Forms\Components\Placeholder::make('current_image_preview')
-                            ->label('Imagen Principal Actual')
+                            ->label('Imagen Actual')
                             ->content(function ($record) {
                                 if (!$record) {
                                     return null;
@@ -208,10 +208,10 @@ class RouteResource extends Resource
                             ->live()
                             ->columnSpan(1),
 
-                        Forms\Components\TextInput::make('pdf_description')
-                            ->label('Descripción del PDF')
+                        Forms\Components\TextInput::make('pdf_filename')
+                            ->label('Nombre del PDF')
                             ->maxLength(500)
-                            ->helperText('Descripción del documento PDF')
+                            ->helperText('Descripción del documento PDF (ej: "Ruta Senderismo Sierra")')
                             ->visible(fn (Forms\Get $get): bool => filled($get('pdf_file')))
                             ->columnSpan(1),
 
@@ -238,7 +238,7 @@ class RouteResource extends Resource
                                     '<div class="space-y-2 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
                                         <div class="flex items-center gap-3">
                                             <svg class="w-10 h-10 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                                                <path d="M10 2L3 7v11a2 2 0 002 2h10a2 2 0 002-2V7l-7-5z"/>
+                                                <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/>
                                                 <path d="M8 10h4M8 14h4"/>
                                             </svg>
                                             <div class="flex-1">
@@ -247,11 +247,10 @@ class RouteResource extends Resource
                                             </div>
                                         </div>
                                         <a href="' . $gpxUrl . '" 
-                                           target="_blank" 
+                                           download
                                            class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6M9 16l3-3 3 3"/>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v-1a7 7 0 0114 0v1"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                                             </svg>
                                             Descargar GPX
                                         </a>
@@ -263,17 +262,18 @@ class RouteResource extends Resource
 
                         Forms\Components\FileUpload::make('gpx_file')
                             ->label(fn (string $operation) => $operation === 'edit' ? 'Cambiar Archivo GPX' : 'Archivo GPX')
-                            ->rules([
-                                'nullable',
-                                'file',
-                                'max:2048', // 2MB máximo
+                            ->acceptedFileTypes([
+                                'application/gpx+xml',
+                                'application/xml',
+                                'text/xml',
+                                'application/octet-stream'
                             ])
                             ->maxSize(2048) // 2MB
                             ->disk('minio-temp')
-                            ->directory('gpx')
+                            ->directory('gpxs')
                             ->visibility('public')
                             ->preserveFilenames(false)
-                            ->helperText('Formato: Solo archivos .gpx (GPS Exchange Format). Máximo 2MB.')
+                            ->helperText('Formato: GPX. Máximo 2MB.')
                             ->dehydrated(false)
                             ->live()
                             ->afterStateUpdated(function (Forms\Set $set, $state, Forms\Get $get) {
@@ -288,7 +288,7 @@ class RouteResource extends Resource
                                                 Notification::make()
                                                     ->title('Archivo inválido')
                                                     ->danger()
-                                                    ->body('Solo se permiten archivos .gpx')
+                                                    ->body('Solo se permiten archivos GPX')
                                                     ->send();
                                                 return;
                                             }
@@ -324,7 +324,7 @@ class RouteResource extends Resource
                             })
                             ->columnSpan(1),
 
-                        Forms\Components\TextInput::make('gpx_description')
+                        Forms\Components\TextInput::make('gpx_filename')
                             ->label('Nombre del Archivo GPX')
                             ->maxLength(500)
                             ->helperText('Nombre descriptivo para el archivo GPX')
@@ -405,7 +405,7 @@ class RouteResource extends Resource
 
                 // Sección de traducción automática
                 Forms\Components\Section::make('Traducción al Inglés')
-                    ->description('Traducción automática de la descripción')
+                    ->description('Traducción automática de la descripción (editable)')
                     ->schema([
                         Forms\Components\Actions::make([
                             Forms\Components\Actions\Action::make('translate_content')

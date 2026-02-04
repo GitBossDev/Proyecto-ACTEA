@@ -24,7 +24,7 @@ class PdfService
      * @return array ['path' => ruta_archivo, 'original_name' => nombre_original]
      * @throws \RuntimeException Si hay error al guardar
      */
-    public function store(UploadedFile $file, string $folder = 'news/pdfs'): array
+    public function store(UploadedFile $file, string $folder): array
     {
         try {
             \Illuminate\Support\Facades\Log::channel('uploads')->info('📄 [PdfService] INICIO store', [

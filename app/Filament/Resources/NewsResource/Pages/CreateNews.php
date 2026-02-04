@@ -9,6 +9,7 @@ use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
 use App\Helpers\DebugLogger;
+use Illuminate\Support\Facades\Auth;
 
 class CreateNews extends CreateRecord
 {
@@ -233,6 +234,27 @@ class CreateNews extends CreateRecord
                         ->send();
                 }),
 
+            // Botón: Publicar Ahora
+            Actions\Action::make('publish')
+                ->label('Publicar Ahora')
+                ->icon('heroicon-o-globe-alt')
+                ->color('success')
+                ->visible(fn () => Auth::user()?->role === 'admin')
+                ->requiresConfirmation()
+                ->modalHeading('Publicar noticia ahora')
+                ->modalDescription('Esta noticia será publicada inmediatamente y visible para todos los usuarios.')
+                ->modalSubmitActionLabel('Sí, publicar')
+                ->action(function () {
+                    $this->data['status'] = 'publicado';
+                    $this->data['published_at'] = now();
+                    $this->create();
+                    
+                    Notification::make()
+                        ->success()
+                        ->title('Noticia publicada')
+                        ->body('La noticia fue publicada exitosamente')
+                        ->send();
+                }),
             // Botón: Cancelar
             Actions\Action::make('cancel')
                 ->label('Cancelar')
@@ -290,7 +312,7 @@ class CreateNews extends CreateRecord
                 'pdfs' => $allPdfs->take(3)->toArray(),
             ]);
             
-            // Buscar imagen más reciente (subida en los últimos 30 minutos)
+            // Buscar imagen más reciente 
             $recentImage = $allImages->first(function ($file) {
                 return $file['age_seconds'] < 1800; // 30 minutos
             });
