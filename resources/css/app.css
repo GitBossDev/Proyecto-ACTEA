@@ -2,9 +2,20 @@
 @config "../../tailwind.config.js";
 
 /*
- * Animación para el marcador de ubicación del usuario en el mapa de rutas.
- * Se usa en resources/js/trails/map.js para el punto azul que indica
- * la posición del usuario (geolocalización).
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         HOJA DE ESTILOS GLOBAL (ACTEA)                        ║
+║  Este archivo es el punto de entrada de CSS del front. Incluye:               ║
+║  - Importación de Tailwind y referencia al tailwind.config.js                ║
+║  - Animaciones y utilidades propias que no vienen en Tailwind por defecto    ║
+║  - Estilos para componentes compartidos (mapa Leaflet, carruseles, hero)     ║
+║  Las clases de Tailwind (colores, tipografía, etc.) se definen en el config. ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/*
+ * Animación "pulse" para el marcador de ubicación del usuario en el mapa de rutas.
+ * Se usa en resources/js/trails/map.js: el punto azul que indica la posición
+ * del usuario (geolocalización) tiene la clase .pulse para un efecto de latido.
  */
 @keyframes pulse {
     0%,
@@ -31,4 +42,53 @@
 .user-location-marker {
     background: transparent;
     border: none;
+}
+
+/*
+ * Utilidad .scrollbar-hide: oculta la barra de desplazamiento pero mantiene
+ * la funcionalidad de scroll. Se usa en el carrusel "Rutas Destacadas" de la
+ * página de inicio (id="carousel-track") para que en PC no se vea la barra
+ * horizontal; en móvil el deslizamiento sigue funcionando igual.
+ * Definida en @layer utilities para que Tailwind la incluya en el build.
+ */
+@layer utilities {
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/*
+ * Animaciones del hero de la página de inicio: los textos y botones entran
+ * desde abajo (translateY) con opacidad. .animate-fade-in-up aplica la
+ * animación; .delay-100, .delay-200, .delay-300 escalonan el inicio para
+ * un efecto en cascada (0.15s, 0.3s, 0.45s).
+ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+}
+
+.delay-100 {
+    animation-delay: 0.15s;
+}
+.delay-200 {
+    animation-delay: 0.3s;
+}
+.delay-300 {
+    animation-delay: 0.45s;
 }

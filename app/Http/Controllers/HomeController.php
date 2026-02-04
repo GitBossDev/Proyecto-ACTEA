@@ -2,18 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Ruta; 
-use Illuminate\Http\Request;
+use App\Models\Route;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index()
+    /**
+     * Página de inicio: hero, rutas destacadas (API routes), novedades.
+     */
+    public function index(): View
     {
-        // 1. Obtenemos rutas destacadas (ej: las de dificultad 'media' o aleatorias)
-        // Si tienes un campo 'destacada' en la BBDD úsalo, si no, cogemos 5 random.
-        $rutasDestacadas = Ruta::inRandomOrder()->limit(5)->get();
+        $rutasDestacadas = Route::published()
+            ->with(['resources'])
+            ->inRandomOrder()
+            ->limit(5)
+            ->get();
 
-        // 2. Simulamos noticias (Aquí se conectará con el Modelo de Noticias en el futuro)
         $noticias = [
             [
                 'titulo' => 'Apertura de temporada invernal',

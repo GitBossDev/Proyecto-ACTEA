@@ -8,7 +8,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
-                'resources/js/trails/map.js' // <--- ¡AQUÍ!
+                'resources/js/trails/map.js',
+                'resources/js/trails/route-detail.js',
             ],
             refresh: true,
         }),

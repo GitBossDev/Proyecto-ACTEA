@@ -76,6 +76,12 @@ Laravel borra este texto y pega el contenido de
 footer.blade.app
 -->
      <x-footer/>
+
+    <!--
+    Las páginas pueden inyectar scripts con @push('scripts') (ej. ruta-detalle
+    con route-detail.js, página de rutas con map.js vía @@vite en la propia vista).
+    -->
+    @stack('scripts')
 </body>
 
 </html>

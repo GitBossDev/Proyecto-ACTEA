@@ -142,7 +142,7 @@ Route::get('/minio-proxy/{path}', function (string $path) {
 })->where('path', '.*')->name('minio.proxy');
 
 Route::get('/rutas', [RutaController::class, 'index'])->name('rutas.index');
-Route::get('/api/rutas/datos', [RutaController::class, 'datos'])->name('rutas.datos');
+Route::get('/rutas/{slug}', [RutaController::class, 'show'])->name('rutas.show');
 
 /**
  * Debug: Simular upload completo

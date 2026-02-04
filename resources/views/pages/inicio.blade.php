@@ -1,7 +1,19 @@
+{{--
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         PÁGINA: INICIO (HOME)                                ║
+║  Contenido: hero con imagen y CTA, tiempo actual (clima.js), carrusel       ║
+║  "Rutas Destacadas" (datos desde HomeController + componente cartaRuta),     ║
+║  novedades, newsletter y enlaces a otras secciones.                         ║
+║  Estilos del hero (animate-fade-in-up, delay-*) y del carrusel (scrollbar-  ║
+║  hide) están en resources/css/app.css; el carrusel usa carrousel.js.        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+--}}
+
 @extends('layouts.app')
 
 @section('content')
 
+{{-- Hero: imagen de fondo, título "Alto Campoo Todo el Año", textos con animación fadeInUp y retrasos (clases en app.css). --}}
 <section id="hero" class="relative h-[80vh] w-full overflow-hidden">
     <div class="absolute inset-0">
         <img src="{{ asset('assets/img/herorutas.jpg') }}" alt="Paisaje de Alto Campoo" class="w-full h-full object-cover">
@@ -12,32 +24,33 @@
         <span class="font-bold tracking-[0.2em] text-verde-claro mb-4 uppercase animate-fade-in-up">
             Cantabria Infinita
         </span>
-        
+
         <h1 class="font-titulos text-5xl md:text-7xl lg:text-8xl font-bold mb-6 drop-shadow-md uppercase leading-tight animate-fade-in-up delay-100">
             Alto Campoo <br>
             <span class="text-verde-claro">Todo el Año</span>
         </h1>
-        
+
         <p class="text-lg md:text-xl max-w-2xl mb-10 text-gray-100 font-medium animate-fade-in-up delay-200">
             Descubre la montaña más allá de la nieve. Senderismo, naturaleza, gastronomía y aventura en el corazón de Cantabria.
         </p>
-        
+
         <div class="flex flex-col md:flex-row gap-6 animate-fade-in-up delay-300 w-full md:w-auto">
-            <a href="{{ route('rutas.index') }}" 
-               class="bg-verde-bosque text-white hover:bg-verde-claro hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 shadow-xl flex items-center justify-center gap-2 uppercase tracking-wide border-2 border-verde-bosque hover:border-verde-claro">
+            <a href="{{ route('rutas.index') }}"
+                class="bg-verde-bosque text-white hover:bg-verde-claro hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 shadow-xl flex items-center justify-center gap-2 uppercase tracking-wide border-2 border-verde-bosque hover:border-verde-claro">
                 Explorar Rutas
             </a>
 
-            <a href="#otras-actividades" 
-               class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
+            <a href="#otras-actividades"
+                class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
                 Otras Actividades
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
             </a>
         </div>
     </div>
-    
+
     <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white">
-        <svg class="w-8 h-8 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        <svg class="w-8 h-8 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+        </svg>
     </div>
 </section>
 
@@ -47,7 +60,10 @@
             <div class="text-center md:text-left">
                 <h3 class="text-verde-bosque font-titulos font-bold text-2xl uppercase">Tiempo Actual</h3>
                 <span class="text-gray-500 font-medium flex items-center justify-center md:justify-start gap-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
                     Alto Campoo, 1650m
                 </span>
             </div>
@@ -57,23 +73,25 @@
                     <span id="texto-condicion" class="text-sm text-gray-500">Cargando...</span>
                 </div>
                 <div class="h-12 w-px bg-gray-300"></div>
-                <div class="text-sm text-gray-500 space-y-1">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 2.132-1.414 1.414l-4.828-4.828a2 2 0 01-1.414-1.414V4.5L15.118 3.5a1 1 0 011.664.118l1.664 2.118z"></path></svg>
-                        <span>Viento: -- km/h</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                        <span>Nieve: 0 cm</span>
-                    </div>
-                </div>
+
             </div>
         </div>
     </div>
+    </div>
 </section>
 
+{{--
+═══════════════════════════════════════════════════════════════════════════════
+SECCIÓN: RUTAS DESTACADAS (carrusel horizontal)
+═══════════════════════════════════════════════════════════════════════════════
+Las rutas vienen de HomeController ($rutasDestacadas, modelo Route). Cada carta
+es el componente <x-cartaRuta :ruta="$ruta" />. El scroll horizontal usa
+scrollbar-hide (app.css) para ocultar la barra en PC; en móvil se desliza con
+el dedo. Los botones btn-prev/btn-next son manejados por carrousel.js (solo
+visibles en md+, aparecen al hacer hover en el grupo).
+--}}
 <section id="carrusel-rutas" class="py-20 bg-white relative">
-    
+
     <div class="container mx-auto px-4 text-center mb-12">
         <h2 class="text-4xl md:text-5xl font-titulos font-bold text-verde-bosque uppercase mb-2">
             Rutas Destacadas
@@ -84,9 +102,9 @@
     </div>
 
     <div class="container mx-auto relative max-w-7xl px-0 md:px-16 group">
-        
-        <button id="btn-prev" 
-                class="absolute left-0 top-1/2 -translate-y-1/2 z-20 
+
+        <button id="btn-prev"
+            class="absolute left-0 top-1/2 -translate-y-1/2 z-20 
                        hidden md:flex items-center justify-center
                        w-12 h-[90%] max-h-[420px]
                        bg-white text-verde-bosque shadow-md hover:shadow-xl
@@ -94,23 +112,26 @@
                        transition-all duration-300 ease-out
                        opacity-0 group-hover:opacity-100 disabled:opacity-0
                        hover:bg-verde-bosque hover:text-white
-                       focus:outline-none" 
-                aria-label="Ruta anterior">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                       focus:outline-none"
+            aria-label="Ruta anterior">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
         </button>
 
+        {{-- Contenedor desplazable: scrollbar-hide oculta la barra (definido en app.css); carrousel.js usa este id para scroll por botones. --}}
         <div id="carousel-track" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth py-8 px-4 scrollbar-hide">
-            
+
             @foreach($rutasDestacadas as $ruta)
-                <div class="snap-center shrink-0 w-[300px] md:w-[350px]">
-                    <x-cartaRuta :ruta="$ruta" />
-                </div>
+            <div class="snap-center shrink-0 w-[300px] md:w-[350px]">
+                <x-cartaRuta :ruta="$ruta" />
+            </div>
             @endforeach
 
         </div>
 
-        <button id="btn-next" 
-                class="absolute right-0 top-1/2 -translate-y-1/2 z-20 
+        <button id="btn-next"
+            class="absolute right-0 top-1/2 -translate-y-1/2 z-20 
                        hidden md:flex items-center justify-center
                        w-12 h-[90%] max-h-[420px]
                        bg-white text-verde-bosque shadow-md hover:shadow-xl
@@ -118,9 +139,11 @@
                        transition-all duration-300 ease-out
                        opacity-0 group-hover:opacity-100 disabled:opacity-0
                        hover:bg-verde-bosque hover:text-white
-                       focus:outline-none" 
-                aria-label="Ruta siguiente">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                       focus:outline-none"
+            aria-label="Ruta siguiente">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
         </button>
 
     </div>
@@ -151,7 +174,7 @@
                 @foreach(array_slice($noticias, 1) as $noticia)
                 <article class="flex-1 bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col border border-gray-100 group">
                     <div class="h-32 overflow-hidden relative">
-                         <img src="{{ $noticia['img'] ? asset($noticia['img']) : 'https://placehold.co/400x300/e5e7eb/1f1f1f?text=Noticia' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <img src="{{ $noticia['img'] ? asset($noticia['img']) : 'https://placehold.co/400x300/e5e7eb/1f1f1f?text=Noticia' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     </div>
                     <div class="p-5 flex flex-col justify-between flex-grow">
                         <div>
@@ -167,7 +190,9 @@
 </section>
 
 <section id="newsletter" class="py-20 bg-verde-bosque text-white relative overflow-hidden" aria-labelledby="newsletter-heading">
-    <svg class="absolute top-0 left-0 w-full h-full text-white opacity-5" fill="currentColor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 C 20 0 50 0 100 100 Z"></path></svg>
+    <svg class="absolute top-0 left-0 w-full h-full text-white opacity-5" fill="currentColor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 100 C 20 0 50 0 100 100 Z"></path>
+    </svg>
 
     <div class="container mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center justify-center gap-12 text-center md:text-left">
         <div class="md:w-1/2 max-w-lg">
@@ -182,19 +207,21 @@
                     <label for="newsletter-email" class="text-sm font-medium text-white text-left">
                         Correo electrónico
                     </label>
-                    <input 
-                        type="email" 
+                    <input
+                        type="email"
                         id="newsletter-email"
                         name="email"
-                        placeholder="ejemplo@correo.com" 
+                        placeholder="ejemplo@correo.com"
                         required
                         aria-required="true"
                         aria-describedby="newsletter-privacy"
                         class="w-full px-6 py-4 rounded-lg bg-white text-negro-profundo placeholder-gray-500 border-2 border-white/30 focus:border-verde-claro focus:outline-none focus:ring-4 focus:ring-verde-claro/50 transition">
                 </div>
-                
+
                 <button type="submit" class="w-full bg-verde-bosque text-white hover:bg-verde-claro hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 shadow-xl flex items-center justify-center gap-2 uppercase tracking-wide border-2 border-verde-claro hover:border-verde-claro">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
                     Suscribirme
                 </button>
             </form>
@@ -212,7 +239,7 @@
         </h2>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            
+
             <a href="#" class="group relative rounded-xl overflow-hidden aspect-[4/5] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Descubre la gastronomía de Alto Campoo">
                 <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop" alt="Plato de gastronomía local" class="w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" loading="lazy">
                 <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 to-transparent flex items-end justify-center pb-8">
@@ -245,29 +272,3 @@
 </section>
 
 @endsection
-
-@push('styles')
-<style>
-    /* Ocultar scrollbar pero mantener funcionalidad */
-    .scrollbar-hide {
-        -ms-overflow-style: none;  /* IE and Edge */
-        scrollbar-width: none;  /* Firefox */
-    }
-    .scrollbar-hide::-webkit-scrollbar {
-        display: none;  /* Chrome, Safari, Opera */
-    }
-
-    /* Animaciones personalizadas */
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in-up {
-        animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        opacity: 0;
-    }
-    .delay-100 { animation-delay: 0.15s; }
-    .delay-200 { animation-delay: 0.3s; }
-    .delay-300 { animation-delay: 0.45s; }
-</style>
-@endpush
