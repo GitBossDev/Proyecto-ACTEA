@@ -801,4 +801,551 @@ curl -X GET "http://localhost:8000/api/faqs/categories?lang=en" \
 
 ---
 
-**Última actualización:** 2 de Febrero, 2026
+**Última actualización:** 4 de Febrero, 2026
+
+---
+
+## 🚶 Rutas de Senderismo (Routes)
+
+### 1. Listado de Rutas para Mapa Inicial
+
+Obtiene todas las rutas publicadas con información básica para poblar el mapa con marcadores de inicio de ruta.
+
+**Endpoint:** `GET /api/routes`
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+| `difficulty` | string | No | - | Filtrar por dificultad: `facil`, `moderada`, `dificil` |
+| `max_duration` | integer | No | - | Filtrar rutas con duración <= X minutos |
+
+**Ejemplo de Petición:**
+
+```bash
+# Todas las rutas en español
+GET /api/routes
+
+# Rutas en inglés
+GET /api/routes?lang=en
+
+# Rutas fáciles con máximo 120 minutos
+GET /api/routes?difficulty=facil&max_duration=120
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Ruta Circular Alto Campoo",
+      "slug": "ruta-circular-alto-campoo",
+      "start_latitude": 43.037018,
+      "start_longitude": -4.37415,
+      "difficulty": "moderada",
+      "duration_minutes": 232
+    },
+    {
+      "id": 2,
+      "name": "Ascenso al Pico Tres Mares",
+      "slug": "ascenso-pico-tres-mares",
+      "start_latitude": 43.041203,
+      "start_longitude": -4.368952,
+      "difficulty": "dificil",
+      "duration_minutes": 315
+    }
+  ],
+  "meta": {
+    "total": 2,
+    "locale": "es"
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | integer | ID de la ruta |
+| `name` | string | Nombre de la ruta |
+| `slug` | string | Slug único para la URL |
+| `start_latitude` | float | Latitud del punto inicial (para marcador en mapa) |
+| `start_longitude` | float | Longitud del punto inicial (para marcador en mapa) |
+| `difficulty` | string | Dificultad: `facil`, `moderada`, `dificil` |
+| `duration_minutes` | integer | Duración estimada en minutos |
+
+---
+
+### 2. Detalle de Ruta para Modal (por ID)
+
+Obtiene información de una ruta para mostrar en un modal al hacer click en un marcador del mapa. Incluye la URL del archivo GPX para dibujar la ruta completa y los puntos de interés asociados.
+
+**Endpoint:** `GET /api/routes/{id}/modal`
+
+**Path Parameters:**
+
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `id` | integer | ID de la ruta |
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` o `en` |
+
+**Ejemplo de Petición:**
+
+```bash
+# Modal en español
+GET /api/routes/1/modal
+
+# Modal en inglés
+GET /api/routes/1/modal?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Ruta Circular Alto Campoo",
+    "slug": "ruta-circular-alto-campoo",
+    "image_preview": "http://localhost:8000/minio-proxy/routes/images/01KGMA238ZKD4QAE44VC36WHFR_preview.jpg",
+    "distance_km": 11.25,
+    "duration_minutes": 232,
+    "difficulty": "moderada",
+    "gpx_url": "http://localhost:8000/minio-proxy/routes/gpxs/01KGMA243DE8ZCV3TVP6RD5JPF.gpx",
+    "points_of_interest": [
+      {
+        "id": 1,
+        "name": "Mirador del Valle",
+        "slug": "mirador-del-valle",
+        "image_preview": "http://localhost:8000/minio-proxy/points/images/01KGMFJY68SHMHC43EFENRGFH1_preview.jpg",
+        "latitude": 43.03668176,
+        "longitude": -4.38637964,
+        "order": 1
+      },
+      {
+        "id": 2,
+        "name": "Refugio de Montaña",
+        "slug": "refugio-montana",
+        "image_preview": "http://localhost:8000/minio-proxy/points/images/01KGMS018PH0WKQ7AZZWK7H9EY_preview.jpg",
+        "latitude": 43.03671312,
+        "longitude": -4.36320109,
+        "order": 2
+      }
+    ],
+    "meta": {
+      "locale": "es"
+    }
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | integer | ID de la ruta |
+| `name` | string | Nombre de la ruta |
+| `slug` | string | Slug para acceder a la página de detalle |
+| `image_preview` | string\|null | URL de la imagen preview (500px) |
+| `distance_km` | float | Distancia en kilómetros |
+| `duration_minutes` | integer | Duración en minutos |
+| `difficulty` | string | Dificultad de la ruta |
+| `gpx_url` | string\|null | URL del archivo GPX para dibujar en mapa |
+| `points_of_interest` | array | Puntos de interés relacionados (ordenados) |
+| `points_of_interest[].id` | integer | ID del punto de interés |
+| `points_of_interest[].name` | string | Nombre del punto de interés |
+| `points_of_interest[].slug` | string | Slug del punto de interés |
+| `points_of_interest[].image_preview` | string\|null | URL imagen preview del punto |
+| `points_of_interest[].latitude` | float | Latitud del punto (para marcador) |
+| `points_of_interest[].longitude` | float | Longitud del punto (para marcador) |
+| `points_of_interest[].order` | integer | Orden del punto en la ruta |
+
+---
+
+### 3. Detalle Completo de Ruta (por slug)
+
+Obtiene toda la información de una ruta específica para mostrar en su página individual, incluyendo estadísticas completas, archivos descargables y puntos de interés.
+
+**Endpoint:** `GET /api/routes/{slug}`
+
+**Path Parameters:**
+
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `slug` | string | Slug único de la ruta |
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` o `en` |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español
+GET /api/routes/ruta-circular-alto-campoo
+
+# Inglés
+GET /api/routes/ruta-circular-alto-campoo?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Ruta Circular Alto Campoo",
+    "slug": "ruta-circular-alto-campoo",
+    "description": "<p>Ruta circular que recorre los principales picos de la estación de esquí de Alto Campoo. Ideal para disfrutar de vistas panorámicas del valle.</p><p>El recorrido incluye:</p><ul><li>Ascenso gradual por pista forestal</li><li>Paso por tres miradores naturales</li><li>Descenso técnico por sendero de montaña</li></ul>",
+    "image": {
+      "url": "http://localhost:8000/minio-proxy/routes/images/01KGMA238ZKD4QAE44VC36WHFR.jpg",
+      "preview_url": "http://localhost:8000/minio-proxy/routes/images/01KGMA238ZKD4QAE44VC36WHFR_preview.jpg"
+    },
+    "distance_km": 11.25,
+    "duration_minutes": 232,
+    "difficulty": "moderada",
+    "elevation_positive": 967,
+    "elevation_negative": 962,
+    "max_altitude": 2174,
+    "min_altitude": 1648,
+    "pdf_url": "http://localhost:8000/minio-proxy/routes/pdfs/01KGMA23Z99SZDDFVJ41GV36C3.pdf",
+    "gpx_url": "http://localhost:8000/minio-proxy/routes/gpxs/01KGMA243DE8ZCV3TVP6RD5JPF.gpx",
+    "points_of_interest": [
+      {
+        "id": 1,
+        "name": "Mirador del Valle",
+        "slug": "mirador-del-valle",
+        "image_preview": "http://localhost:8000/minio-proxy/points/images/01KGMFJY68SHMHC43EFENRGFH1_preview.jpg",
+        "latitude": 43.03668176,
+        "longitude": -4.38637964,
+        "order": 1
+      },
+      {
+        "id": 2,
+        "name": "Refugio de Montaña",
+        "slug": "refugio-montana",
+        "image_preview": "http://localhost:8000/minio-proxy/points/images/01KGMS018PH0WKQ7AZZWK7H9EY_preview.jpg",
+        "latitude": 43.03671312,
+        "longitude": -4.36320109,
+        "order": 2
+      }
+    ],
+    "meta": {
+      "locale": "es",
+      "has_english": true,
+      "available_languages": ["es", "en"]
+    }
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | integer | ID de la ruta |
+| `name` | string | Nombre de la ruta |
+| `slug` | string | Slug único |
+| `description` | string | Descripción completa con HTML (según idioma) |
+| `image` | object\|null | Objeto con datos de imagen principal |
+| `image.url` | string | URL imagen completa (1920px) |
+| `image.preview_url` | string | URL imagen preview (500px) |
+| `distance_km` | float | Distancia en kilómetros |
+| `duration_minutes` | integer | Duración estimada en minutos |
+| `difficulty` | string | Dificultad: `facil`, `moderada`, `dificil` |
+| `elevation_positive` | integer\|null | Elevación positiva acumulada (metros) |
+| `elevation_negative` | integer\|null | Elevación negativa acumulada (metros) |
+| `max_altitude` | integer\|null | Altitud máxima (metros sobre el nivel del mar) |
+| `min_altitude` | integer\|null | Altitud mínima (metros sobre el nivel del mar) |
+| `pdf_url` | string\|null | URL del archivo PDF descargable |
+| `gpx_url` | string\|null | URL del archivo GPX descargable |
+| `points_of_interest` | array | Puntos de interés ordenados por su posición en la ruta |
+| `meta.locale` | string | Idioma actual de la respuesta |
+| `meta.has_english` | boolean | Indica si tiene traducción al inglés |
+| `meta.available_languages` | array | Idiomas disponibles |
+
+---
+
+## 📍 Puntos de Interés (Points of Interest)
+
+### 1. Detalle Completo de Punto de Interés
+
+Obtiene toda la información de un punto de interés específico para mostrar en su página individual.
+
+**Endpoint:** `GET /api/points-of-interest/{slug}`
+
+**Path Parameters:**
+
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `slug` | string | Slug único del punto de interés |
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` o `en` |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español
+GET /api/points-of-interest/mirador-del-valle
+
+# Inglés
+GET /api/points-of-interest/mirador-del-valle?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Mirador del Valle",
+    "slug": "mirador-del-valle",
+    "description": "<p>Espectacular mirador natural con vistas panorámicas a 360° del valle de Campoo y los picos circundantes.</p><p>Desde aquí se pueden observar:</p><ul><li>Valle de Campoo en su totalidad</li><li>Embalse del Ebro</li><li>Picos de Europa en días despejados</li><li>Flora y fauna autóctona</li></ul>",
+    "image": {
+      "url": "http://localhost:8000/minio-proxy/points/images/01KGMFJY68SHMHC43EFENRGFH1.jpg",
+      "preview_url": "http://localhost:8000/minio-proxy/points/images/01KGMFJY68SHMHC43EFENRGFH1_preview.jpg"
+    },
+    "latitude": 43.03668176,
+    "longitude": -4.38637964,
+    "youtube_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "audio_url": "http://localhost:8000/minio-proxy/points/audio/01KGMFJY68SHMHC43EFENRGFH1.mp3",
+    "meta": {
+      "locale": "es",
+      "has_english": true,
+      "available_languages": ["es", "en"],
+      "has_youtube": true,
+      "has_audio": true
+    }
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | integer | ID del punto de interés |
+| `name` | string | Nombre del punto de interés |
+| `slug` | string | Slug único |
+| `description` | string | Descripción completa con HTML (según idioma) |
+| `image` | object\|null | Objeto con datos de imagen principal |
+| `image.url` | string | URL imagen completa (1920px) |
+| `image.preview_url` | string | URL imagen preview (500px) |
+| `latitude` | float | Latitud de ubicación |
+| `longitude` | float | Longitud de ubicación |
+| `youtube_url` | string\|null | URL del video de YouTube (si está disponible) |
+| `audio_url` | string\|null | URL del archivo de audio descriptivo (si está disponible) |
+| `meta.locale` | string | Idioma actual de la respuesta |
+| `meta.has_english` | boolean | Indica si tiene traducción al inglés |
+| `meta.available_languages` | array | Idiomas disponibles |
+| `meta.has_youtube` | boolean | Indica si tiene video de YouTube |
+| `meta.has_audio` | boolean | Indica si tiene archivo de audio |
+
+---
+
+## 🔒 Reglas de Negocio - Rutas y Puntos de Interés
+
+### Contenido Visible
+
+Solo se devuelven registros que cumplan **todas** estas condiciones:
+
+1. **Status:** `publicado` (no se muestran borradores ni pendientes)
+2. **Idioma disponible:**
+   - **Español (`lang=es`):** Muestra todos los registros publicados
+   - **Inglés (`lang=en`):** Solo muestra registros que tienen `description_en` completa
+
+### Filtrado por Idioma
+
+#### Rutas
+- **Español (`lang=es`)**: Muestra todas las rutas publicadas
+- **Inglés (`lang=en`)**: Solo muestra rutas con `description_en` no vacía
+
+#### Puntos de Interés
+- **Español (`lang=es`)**: Muestra todos los puntos publicados
+- **Inglés (`lang=en`)**: Solo muestra puntos con `description_en` no vacía
+
+### Archivos Multimedia
+
+#### Rutas
+- **Imagen Hero:** Imagen principal optimizada (1920x1080) con versión preview (500px)
+- **PDF:** Guía descargable de la ruta (si está disponible)
+- **GPX:** Archivo de track GPS para navegación (si está disponible)
+
+#### Puntos de Interés
+- **Imagen:** Imagen principal optimizada con versión preview
+- **Audio:** Archivo de audio descriptivo en formatos MP3, WAV, OGG, AAC, M4A (opcional)
+- **YouTube:** Video explicativo embebido desde YouTube (opcional)
+
+### Ordenamiento
+
+- **Rutas en listado:** Ordenadas alfabéticamente por nombre
+- **Puntos de Interés en rutas:** Ordenados por el campo `order` en la relación (orden lógico del recorrido)
+
+---
+
+## 📝 Ejemplos de Uso Frontend - Rutas
+
+### JavaScript (Fetch API)
+
+```javascript
+// Obtener listado de rutas para mapa
+async function getRoutes(difficulty = null) {
+  try {
+    const url = new URL('/api/routes', window.location.origin);
+    if (difficulty) {
+      url.searchParams.append('difficulty', difficulty);
+    }
+    
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    // Crear marcadores en el mapa
+    data.data.forEach(route => {
+      addMarker(
+        route.start_latitude,
+        route.start_longitude,
+        route.name,
+        route.difficulty // Para colorear el marcador
+      );
+    });
+    
+    return data;
+  } catch (error) {
+    console.error('Error al obtener rutas:', error);
+  }
+}
+
+// Obtener detalle para modal
+async function getRouteModal(routeId) {
+  try {
+    const response = await fetch(`/api/routes/${routeId}/modal`);
+    const data = await response.json();
+    
+    // Dibujar ruta GPX en el mapa
+    if (data.data.gpx_url) {
+      drawGPXRoute(data.data.gpx_url);
+    }
+    
+    // Añadir puntos de interés al mapa
+    data.data.points_of_interest.forEach(poi => {
+      addPOIMarker(poi.latitude, poi.longitude, poi.name);
+    });
+    
+    return data.data;
+  } catch (error) {
+    console.error('Error:', error);
+  }
+}
+
+// Obtener detalle completo
+async function getRouteDetail(slug, lang = 'es') {
+  try {
+    const response = await fetch(`/api/routes/${slug}?lang=${lang}`);
+    const data = await response.json();
+    
+    console.log('Ruta:', data.data.name);
+    console.log('Distancia:', data.data.distance_km, 'km');
+    console.log('Duración:', data.data.duration_minutes, 'min');
+    
+    return data.data;
+  } catch (error) {
+    console.error('Error:', error);
+  }
+}
+```
+
+### React Example
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function RouteMap() {
+  const [routes, setRoutes] = useState([]);
+  const [selectedRoute, setSelectedRoute] = useState(null);
+
+  useEffect(() => {
+    // Cargar rutas para el mapa
+    fetch('/api/routes')
+      .then(res => res.json())
+      .then(data => setRoutes(data.data));
+  }, []);
+
+  const handleMarkerClick = async (routeId) => {
+    // Cargar detalle para modal
+    const response = await fetch(`/api/routes/${routeId}/modal`);
+    const data = await response.json();
+    setSelectedRoute(data.data);
+  };
+
+  return (
+    <div className="relative w-full h-screen">
+      <Map>
+        {routes.map(route => (
+          <Marker
+            key={route.id}
+            lat={route.start_latitude}
+            lng={route.start_longitude}
+            color={getDifficultyColor(route.difficulty)}
+            onClick={() => handleMarkerClick(route.id)}
+          />
+        ))}
+      </Map>
+
+      {selectedRoute && (
+        <Modal>
+          <h2>{selectedRoute.name}</h2>
+          <img src={selectedRoute.image_preview} alt={selectedRoute.name} />
+          <p>Distancia: {selectedRoute.distance_km} km</p>
+          <p>Duración: {selectedRoute.duration_minutes} min</p>
+          <a href={`/rutas/${selectedRoute.slug}`}>Ver más</a>
+        </Modal>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## 🧪 Testing con cURL - Rutas y Puntos de Interés
+
+```bash
+# Listado de rutas
+curl -X GET "http://localhost:8000/api/routes"
+
+# Filtrar rutas fáciles
+curl -X GET "http://localhost:8000/api/routes?difficulty=facil"
+
+# Modal de ruta
+curl -X GET "http://localhost:8000/api/routes/1/modal"
+
+# Detalle completo de ruta (español)
+curl -X GET "http://localhost:8000/api/routes/ruta-circular-alto-campoo"
+
+# Detalle de ruta en inglés
+curl -X GET "http://localhost:8000/api/routes/ruta-circular-alto-campoo?lang=en"
+
+# Detalle de punto de interés
+curl -X GET "http://localhost:8000/api/points-of-interest/mirador-del-valle"
+
+# Con formato bonito (jq)
+curl -X GET "http://localhost:8000/api/routes" | jq
+```
+
+---
+
+**Última actualización:** 4 de Febrero, 2026

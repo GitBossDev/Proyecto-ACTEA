@@ -67,6 +67,7 @@ class NewsResource extends Resource
                             ->toolbarButtons([
                                 'bold',
                                 'italic',
+                                'underline',
                                 'link',
                                 'bulletList',
                                 'orderedList',
@@ -135,7 +136,7 @@ class NewsResource extends Resource
                             ->directory('images')
                             ->visibility('public')
                             ->preserveFilenames(false)
-                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
+                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB.')
                             ->dehydrated(false)
                             ->live()
                             ->columnSpan(1),
@@ -201,14 +202,14 @@ class NewsResource extends Resource
                             ->directory('pdfs')
                             ->visibility('public')
                             ->preserveFilenames(false)
-                            ->helperText('Formato: PDF. Máximo 10MB. Almacenado en MinIO.')
+                            ->helperText('Formato: PDF. Máximo 10MB.')
                             ->dehydrated(false)
                             ->live()
                             ->columnSpan(1),
 
                         Forms\Components\TextInput::make('pdf_filename')
-                            ->label('Nombre del Documento')
-                            ->maxLength(255)
+                            ->label('Nombre del PDF')
+                            ->maxLength(500)
                             ->helperText('Nombre descriptivo para el PDF (ej: "Reglamento 2026")')
                             ->visible(fn (Forms\Get $get): bool => filled($get('pdf_file')))
                             ->columnSpan(1),
@@ -217,7 +218,7 @@ class NewsResource extends Resource
 
                 // Sección de traducción al inglés
                 Forms\Components\Section::make('Traducción al Inglés')
-                    ->description('Traducción automática con LibreTranslate (puede editarse)')
+                    ->description('Traducción automática del contenido (editable)')
                     ->schema([
                         Forms\Components\Placeholder::make('translation_notice')
                             ->label('')
@@ -296,6 +297,7 @@ class NewsResource extends Resource
                             ->toolbarButtons([
                                 'bold',
                                 'italic',
+                                'underline',
                                 'link',
                                 'bulletList',
                                 'orderedList',
