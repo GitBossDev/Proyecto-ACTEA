@@ -75,7 +75,7 @@ solamente es una directiva de laravel Blade.
 Laravel borra este texto y pega el contenido de 
 footer.blade.app
 -->
-     <x-footer />
+     <x-footer/>
 </body>
 
 </html>
