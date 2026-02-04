@@ -165,24 +165,6 @@ class EditPointOfInterest extends EditRecord
         $this->tempImagePaths = $this->findComponentState($this->form, 'image_file');
         $this->tempAudioPaths = $this->findComponentState($this->form, 'audio_file');
 
-        // Traducir descripción si cambió
-        if (!empty($data['description']) && 
-            ($data['description'] !== $this->record->description || empty($data['description_en']))) {
-            try {
-                $translationService = app(TranslationService::class);
-                $data['description_en'] = $translationService->translate($data['description'], 'es', 'en');
-                
-                Log::info('[POI EDIT] Descripción traducida', [
-                    'original' => $data['description'],
-                    'translated' => $data['description_en'],
-                ]);
-            } catch (\Exception $e) {
-                Log::error('[POI EDIT] Error al traducir', [
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
-
         return $data;
     }
 
@@ -312,6 +294,16 @@ class EditPointOfInterest extends EditRecord
                     $content = $tempDisk->get($tempPath);
                     $minioDisk->put($destinationPath, $content);
                     
+                    // Obtener mime type según la extensión
+                    $mimeTypes = [
+                        'mp3' => 'audio/mpeg',
+                        'wav' => 'audio/wav',
+                        'ogg' => 'audio/ogg',
+                        'aac' => 'audio/aac',
+                        'm4a' => 'audio/mp4',
+                    ];
+                    $mimeType = $mimeTypes[strtolower($extension)] ?? 'audio/mpeg';
+                    
                     // Eliminar audio anterior
                     $oldAudio = $this->record->audioFile();
                     if ($oldAudio) {
@@ -324,7 +316,7 @@ class EditPointOfInterest extends EditRecord
                     $resource = ResourceModel::create([
                         'type' => 'document',
                         'path' => $destinationPath,
-                        'filename' => $filename,
+                        'filename' => basename($tempPath),
                         'mime_type' => $mimeType,
                         'size' => $size,
                         'user_id' => $this->record->user_id,

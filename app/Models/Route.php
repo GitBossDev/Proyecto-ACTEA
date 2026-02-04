@@ -143,6 +143,17 @@ class Route extends Model
     }
 
     /**
+     * Puntos de interés asociados a la ruta
+     */
+    public function pointsOfInterest(): BelongsToMany
+    {
+        return $this->belongsToMany(PointOfInterest::class, 'point_of_interest_route')
+            ->withPivot(['order'])
+            ->withTimestamps()
+            ->orderByPivot('order');
+    }
+
+    /**
      * Obtener imagen principal
      */
     public function mainImage(): ?Resource

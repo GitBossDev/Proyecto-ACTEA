@@ -115,7 +115,8 @@ class PointOfInterestResource extends Resource
                                 }
                                 
                                 $image = $record->mainImage();
-                                $imageUrl = \Illuminate\Support\Facades\Storage::disk('minio')->url($image->path);
+                                $imageUrl = $image->url; // Ya incluye /minio-proxy/
+                                $previewUrl = $image->preview_url ?? $imageUrl;
                                 $filename = $image->filename;
                                 $title = $image->pivot->title ?? 'Sin título';
                                 $filesize = round($image->size / 1024, 2) . ' KB';
@@ -123,7 +124,7 @@ class PointOfInterestResource extends Resource
                                 return new \Illuminate\Support\HtmlString(
                                     '<div class="space-y-2">
                                         <div class="relative w-full h-48 rounded-lg overflow-hidden bg-gray-100">
-                                            <img src="' . $imageUrl . '" alt="' . htmlspecialchars($title) . '" class="w-full h-full object-cover">
+                                            <img src="' . $previewUrl . '" alt="' . htmlspecialchars($title) . '" class="w-full h-full object-cover">
                                         </div>
                                         <div class="flex items-center gap-2 text-sm text-gray-600">
                                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -166,7 +167,7 @@ class PointOfInterestResource extends Resource
                                 }
                                 
                                 $audio = $record->audioFile();
-                                $audioUrl = \Illuminate\Support\Facades\Storage::disk('minio')->url($audio->path);
+                                $audioUrl = $audio->url; // Ya incluye /minio-proxy/
                                 $filename = $audio->filename;
                                 $title = $audio->pivot->title ?? 'Sin título';
                                 $filesize = round($audio->size / 1024, 2) . ' KB';
@@ -179,7 +180,7 @@ class PointOfInterestResource extends Resource
                                             </svg>
                                             <div class="flex-1">
                                                 <p class="font-medium text-gray-900">' . htmlspecialchars($title) . '</p>
-                                                <p class="text-xs text-gray-500">' . $filesize . '</p>
+                                                <p class="text-xs text-gray-500">' . htmlspecialchars($filename) . ' (' . $filesize . ')</p>
                                                 <audio controls class="w-full mt-2">
                                                     <source src="' . $audioUrl . '" type="audio/mpeg">
                                                     Tu navegador no soporta el elemento de audio.
@@ -199,7 +200,18 @@ class PointOfInterestResource extends Resource
                         
                         Forms\Components\FileUpload::make('audio_file')
                             ->label(fn (string $operation) => $operation === 'edit' ? 'Cambiar Audio (Opcional)' : 'Archivo de Audio (Opcional)')
-                            ->acceptedFileTypes(['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/aac', 'audio/m4a'])
+                            ->acceptedFileTypes([
+                                'audio/mpeg',
+                                'audio/mp3',
+                                'audio/wav',
+                                'audio/x-wav',
+                                'audio/wave',
+                                'audio/ogg',
+                                'audio/aac',
+                                'audio/m4a',
+                                'audio/x-m4a',
+                                'audio/mp4'
+                            ])
                             ->maxSize(20480)
                             ->disk('minio-temp')
                             ->directory('audios')
@@ -213,10 +225,9 @@ class PointOfInterestResource extends Resource
                         Forms\Components\TextInput::make('youtube_url')
                             ->label('URL de Video de YouTube (Opcional)')
                             ->url()
-                            ->prefix('https://')
-                            ->placeholder('www.youtube.com/watch?v=...')
+                            ->placeholder('https://www.youtube.com/watch?v=...')
                             ->maxLength(255)
-                            ->helperText('Enlace al video de YouTube del punto de interés')
+                            ->helperText('Enlace completo al video de YouTube del punto de interés')
                             ->live()
                             ->afterStateUpdated(function ($state, Forms\Set $set) {
                                 // Validar y normalizar URL de YouTube
@@ -226,28 +237,41 @@ class PointOfInterestResource extends Resource
                                 }
                             }),
                         
-                        Forms\Components\Placeholder::make('youtube_preview')
-                            ->label('Vista Previa del Video')
+                        Forms\Components\Placeholder::make('youtube_info')
+                            ->label('Video de YouTube')
                             ->content(function ($get) {
                                 $url = $get('youtube_url');
                                 if (!$url) {
-                                    return 'No hay video';
+                                    return 'No hay video añadido';
                                 }
                                 
                                 // Extraer ID del video
                                 if (preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/', $url, $matches)) {
                                     $videoId = $matches[1];
-                                    $embedUrl = 'https://www.youtube.com/embed/' . $videoId;
+                                    $thumbnailUrl = 'https://img.youtube.com/vi/' . $videoId . '/mqdefault.jpg';
+                                    
+                                    // Intentar obtener título del video usando oEmbed API (sin API key)
+                                    $videoTitle = 'Video ID: ' . $videoId;
+                                    try {
+                                        $oembedUrl = 'https://www.youtube.com/oembed?url=' . urlencode($url) . '&format=json';
+                                        $response = @file_get_contents($oembedUrl);
+                                        if ($response) {
+                                            $data = json_decode($response, true);
+                                            if (isset($data['title'])) {
+                                                $videoTitle = $data['title'];
+                                            }
+                                        }
+                                    } catch (\Exception $e) {
+                                        // Si falla, usar el ID
+                                    }
                                     
                                     return new \Illuminate\Support\HtmlString(
-                                        '<div class="relative w-full" style="padding-bottom: 56.25%;">
-                                            <iframe 
-                                                src="' . $embedUrl . '" 
-                                                class="absolute top-0 left-0 w-full h-full rounded-lg"
-                                                frameborder="0" 
-                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                                allowfullscreen>
-                                            </iframe>
+                                        '<div class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                            <img src="' . $thumbnailUrl . '" alt="Miniatura" class="w-32 h-24 object-cover rounded">
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">' . htmlspecialchars($videoTitle) . '</p>
+                                                <a href="' . htmlspecialchars($url) . '" target="_blank" class="text-xs text-primary-600 hover:underline">Ver en YouTube →</a>
+                                            </div>
                                         </div>'
                                     );
                                 }
@@ -272,8 +296,7 @@ class PointOfInterestResource extends Resource
                             ->columns(2)
                             ->helperText('Selecciona las rutas en las que aparece este punto de interés'),
                     ])
-                    ->visible(fn () => Route::whereIn('status', ['pendiente', 'publicado'])->exists())
-                    ->collapsed(),
+                    ->visible(fn () => Route::whereIn('status', ['pendiente', 'publicado'])->exists()),
 
                 // Sección de traducción automática
                 Forms\Components\Section::make('Traducción al Inglés')
@@ -367,11 +390,10 @@ class PointOfInterestResource extends Resource
                         if (!$image) {
                             return null;
                         }
-                        // Usar preview_path si existe, sino path normal
-                        return $image->preview_path ?? $image->path;
+                        // Usar preview_url que ya incluye /minio-proxy/
+                        return $image->preview_url ?? $image->url;
                     })
-                    ->disk('minio')
-                    ->square()
+                    ->circular()
                     ->defaultImageUrl(url('/images/placeholder.png')),
                 
                 Tables\Columns\TextColumn::make('name')
@@ -380,11 +402,14 @@ class PointOfInterestResource extends Resource
                     ->sortable()
                     ->description(fn (PointOfInterest $record): string => \Illuminate\Support\Str::limit($record->description, 50)),
                 
-                Tables\Columns\TextColumn::make('routes_count')
+                Tables\Columns\TextColumn::make('routes.name')
                     ->label('Rutas')
-                    ->counts('routes')
+                    ->listWithLineBreaks()
+                    ->limitList(2)
+                    ->expandableLimitedList()
                     ->badge()
-                    ->color('info'),
+                    ->color('info')
+                    ->searchable(),
                 
                 Tables\Columns\BadgeColumn::make('status')
                     ->label('Estado')
@@ -409,7 +434,7 @@ class PointOfInterestResource extends Resource
                     ->sortable()
                     ->toggleable(),
             ])
-            ->defaultSort('order', 'asc')
+            ->defaultSort('created_at', 'desc')
             ->reorderable('order')
             ->filters([
                 Tables\Filters\SelectFilter::make('status')

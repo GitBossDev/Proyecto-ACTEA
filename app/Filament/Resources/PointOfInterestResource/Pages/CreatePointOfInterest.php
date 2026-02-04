@@ -85,23 +85,6 @@ class CreatePointOfInterest extends CreateRecord
         $this->tempImagePaths = $this->findComponentState($this->form, 'image_file');
         $this->tempAudioPaths = $this->findComponentState($this->form, 'audio_file');
 
-        // Traducir descripción si existe
-        if (!empty($data['description']) && empty($data['description_en'])) {
-            try {
-                $translationService = app(TranslationService::class);
-                $data['description_en'] = $translationService->translate($data['description'], 'es', 'en');
-                
-                Log::info('[POI CREATE] Descripción traducida', [
-                    'original' => $data['description'],
-                    'translated' => $data['description_en'],
-                ]);
-            } catch (\Exception $e) {
-                Log::error('[POI CREATE] Error al traducir', [
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
-
         // Asegurar que el usuario está asignado
         $data['user_id'] = $data['user_id'] ?? Auth::id();
 
@@ -343,12 +326,22 @@ class CreatePointOfInterest extends CreateRecord
                         'destination' => $destinationPath,
                     ]);
                     
+                    // Obtener mime type según la extensión
+                    $mimeTypes = [
+                        'mp3' => 'audio/mpeg',
+                        'wav' => 'audio/wav',
+                        'ogg' => 'audio/ogg',
+                        'aac' => 'audio/aac',
+                        'm4a' => 'audio/mp4',
+                    ];
+                    $mimeType = $mimeTypes[strtolower($extension)] ?? 'audio/mpeg';
+                    
                     // Crear recurso para el audio
                     $resource = ResourceModel::create([
                         'type' => 'document',
                         'path' => $destinationPath,
                         'filename' => basename($audioPath),
-                        'mime_type' => mime_content_type($tempDisk->path($audioPath)),
+                        'mime_type' => $mimeType,
                         'size' => $tempDisk->size($audioPath),
                         'user_id' => $this->record->user_id,
                     ]);
