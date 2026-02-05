@@ -126,7 +126,112 @@ CLASES PRINCIPALES:
     </article>
 </template>
 
+<section class="max-w-3xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 md:p-12">
+        
+        <h2 class="text-3xl md:text-4xl font-bold text-verde-bosque mb-8 text-center">
+            Envíanos un mensaje
+        </h2>
+
+        <form action="#" method="post" class="space-y-6">
+            {{-- Token de seguridad de Laravel (recomendado si usas Blade) --}}
+            @csrf
+
+            {{-- Grid para Nombre y Teléfono en pantallas grandes --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {{-- Nombre --}}
+                <div class="flex flex-col gap-2">
+                    <label for="nombre" class="text-sm font-bold text-gray-700 ml-1">
+                        Nombre completo <span class="text-red-500">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="nombre" 
+                        name="nombre" 
+                        required
+                        class="w-full px-5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 focus:outline-none focus:bg-white focus:border-verde-bosque focus:ring-2 focus:ring-verde-bosque/20 transition-all duration-300"
+                        placeholder="Tu nombre aquí"
+                    >
+                </div>
+
+                {{-- Teléfono --}}
+                <div class="flex flex-col gap-2">
+                    <label for="telefono" class="text-sm font-bold text-gray-700 ml-1">
+                        Teléfono <span class="text-red-500">*</span>
+                    </label>
+                    <input 
+                        type="tel" 
+                        id="telefono" 
+                        name="telefono" 
+                        required
+                        class="w-full px-5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 focus:outline-none focus:bg-white focus:border-verde-bosque focus:ring-2 focus:ring-verde-bosque/20 transition-all duration-300"
+                        placeholder="+34 600 000 000"
+                    >
+                </div>
+            </div>
+
+            {{-- Email --}}
+            <div class="flex flex-col gap-2">
+                <label for="email" class="text-sm font-bold text-gray-700 ml-1">
+                    Correo electrónico <span class="text-red-500">*</span>
+                </label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    required
+                    class="w-full px-5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 focus:outline-none focus:bg-white focus:border-verde-bosque focus:ring-2 focus:ring-verde-bosque/20 transition-all duration-300"
+                    placeholder="ejemplo@correo.com"
+                >
+            </div>
+
+            {{-- Mensaje --}}
+            <div class="flex flex-col gap-2">
+                <label for="mensaje" class="text-sm font-bold text-gray-700 ml-1">
+                    Mensaje <span class="text-red-500">*</span>
+                </label>
+                <textarea 
+                    id="mensaje" 
+                    name="mensaje" 
+                    rows="5" 
+                    required
+                    class="w-full px-5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 focus:outline-none focus:bg-white focus:border-verde-bosque focus:ring-2 focus:ring-verde-bosque/20 transition-all duration-300 resize-none"
+                    placeholder="Escribe tu consulta aquí..."
+                ></textarea>
+            </div>
+
+            {{-- Checkbox Política --}}
+            <div class="flex items-start gap-3 mt-4">
+                <div class="flex items-center h-5">
+                    <input 
+                        type="checkbox" 
+                        id="politica" 
+                        name="politica" 
+                        required
+                        class="w-5 h-5 border-gray-300 rounded text-verde-bosque focus:ring-verde-bosque/20 cursor-pointer accent-verde-bosque"
+                    >
+                </div>
+                <label for="politica" class="text-sm text-gray-600 cursor-pointer select-none">
+                    He leído y acepto la <a href="politica-privacidad.html" class="text-verde-bosque font-bold hover:underline">política de privacidad</a> *
+                </label>
+            </div>
+
+            {{-- Botón de Enviar (Estilo Píldora idéntico al anterior) --}}
+            <div class="pt-4">
+                <button onclick="alert('Formulario enviado correctamente');"
+                    type="reset" 
+                    class="w-full md:w-auto bg-verde-bosque text-white hover:bg-white hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all transform hover:scale-[1.02] shadow-lg flex items-center justify-center gap-2 uppercase tracking-wide border-2 border-verde-bosque text-sm md:text-base"
+                >
+                    Enviar Mensaje
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </form>
+    </div>
 </section>
+
 
 @endsection
 
