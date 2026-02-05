@@ -35,6 +35,8 @@ class RouteDetailResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'start_latitude' => $this->start_latitude !== null ? (float) $this->start_latitude : null,
+            'start_longitude' => $this->start_longitude !== null ? (float) $this->start_longitude : null,
             'description' => $locale === 'en' && $this->description_en 
                 ? $this->description_en 
                 : $this->description,

@@ -1,7 +1,8 @@
 {{--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                         PÁGINA: INICIO (HOME)                                ║
-║  Contenido: hero con imagen y CTA, tiempo actual (clima.js), carrusel       ║
+║  Contenido: hero con imagen y CTA, tiempo actual (clima.js, iconos locales  ║
+║  weather-icons-2.0.0), carrusel                                             ║
 ║  "Rutas Destacadas" (datos desde HomeController + componente cartaRuta),     ║
 ║  novedades, newsletter y enlaces a otras secciones.                         ║
 ║  Estilos del hero (animate-fade-in-up, delay-*) y del carrusel (scrollbar-  ║
@@ -53,30 +54,42 @@
         </svg>
     </div>
 </section>
-
-<section id="seccion-tiempo" class="py-12 bg-white border-b border-gray-100">
+<section id="seccion-clima" class="py-12 bg-white border-b border-gray-100" data-iconos-clima="{{ asset('assets/weather-icons-2.0.0/production/fill/darksky') }}">
     <div class="container mx-auto px-4">
-        <div class="max-w-4xl mx-auto bg-gris-claro rounded-2xl p-8 flex flex-col md:flex-row items-center justify-around shadow-inner gap-6">
-            <div class="text-center md:text-left">
-                <h3 class="text-verde-bosque font-titulos font-bold text-2xl uppercase">Tiempo Actual</h3>
-                <span class="text-gray-500 font-medium flex items-center justify-center md:justify-start gap-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div id="tarjeta-clima" class="max-w-4xl mx-auto bg-white rounded-3xl p-8 shadow-xl border border-gray-100 flex flex-col md:flex-row items-center justify-between gap-8 transition-all duration-500 hover:shadow-2xl relative overflow-hidden">
+
+            <div id="fondo-decorativo" class="absolute top-0 right-0 w-64 h-64 bg-gray-50 rounded-full blur-3xl -mr-16 -mt-16 opacity-50 transition-colors duration-500"></div>
+
+            <div class="text-center md:text-left z-10">
+                <h3 class="text-gray-400 font-bold text-sm tracking-widest uppercase mb-1">Tiempo en directo</h3>
+                <h2 class="text-verde-bosque font-titulos font-bold text-3xl md:text-4xl uppercase mb-2">Alto Campoo</h2>
+
+                <span class="inline-flex items-center justify-center md:justify-start gap-2 text-gray-500 font-medium bg-gray-50 px-4 py-2 rounded-full text-sm">
+                    <svg class="w-4 h-4 text-verde-claro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
-                    Alto Campoo, 1650m
+                    Altura 1650m
                 </span>
             </div>
-            <div class="flex items-center gap-6">
-                <div class="flex flex-col items-center">
-                    <span id="dato-temperatura" class="text-5xl font-bold text-negro-profundo">--°C</span>
-                    <span id="texto-condicion" class="text-sm text-gray-500">Cargando...</span>
-                </div>
-                <div class="h-12 w-px bg-gray-300"></div>
 
+            <div class="flex items-center gap-8 z-10">
+
+                <div id="contenedor-icono-clima" class="w-24 h-24 flex items-center justify-center transition-transform duration-500 hover:scale-110">
+                    <img id="icono-clima" src="" alt="Estado del clima" class="w-full h-full object-contain drop-shadow-lg opacity-0 transition-opacity duration-700">
+                </div>
+
+                <div class="h-16 w-px bg-gray-200 hidden sm:block"></div>
+
+                <div class="flex flex-col items-center md:items-start">
+                    <div class="flex items-start">
+                        <span id="clima-temperatura" class="text-6xl font-bold text-negro-profundo tracking-tighter">--</span>
+                        <span class="text-2xl font-bold text-gray-400 mt-2">°C</span>
+                    </div>
+                    <span id="clima-texto" class="text-lg font-medium text-gray-500 capitalize">Cargando...</span>
+                </div>
             </div>
         </div>
-    </div>
     </div>
 </section>
 
