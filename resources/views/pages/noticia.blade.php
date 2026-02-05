@@ -31,7 +31,6 @@
                 <div id="noticia-contenido" class="prose max-w-none text-negro-profundo font-cuerpo leading-relaxed mb-12 text-base md:text-lg lg:text-xl text-justify"></div>
 
                 <div id="noticia-pdf-container" class="hidden border-t pt-8">
-                    <h3 class="font-titulos text-4xl text-verde-bosque uppercase mb-6 tracking-tight text-center">Archivos Adjuntos</h3>
                     <div id="pdf-link-wrapper" class="max-w-3xl mx-auto space-y-4"></div>
                 </div>
             </div>

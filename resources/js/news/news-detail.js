@@ -65,27 +65,25 @@ document.addEventListener('DOMContentLoaded', async () => {
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             link.setAttribute('aria-label', `Descargar PDF: ${pdf.filename || 'Documento'}`);
-            link.className = 'flex items-center p-4 bg-white rounded-lg shadow-md border border-gray-100 hover:border-verde-bosque transition-all group mb-4';
+            link.className = 'inline-flex items-center gap-2 bg-verde-bosque text-white font-bold py-3 px-6 rounded-xl hover:bg-verde-cerceta transition';
 
-            // Badge izquierdo con texto PDF
-            const badge = document.createElement('div');
-            badge.className = 'bg-verde-bosque text-white font-bold w-12 h-12 flex items-center justify-center rounded-md mr-4';
-            badge.textContent = 'PDF';
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('class', 'w-5 h-5');
+            icon.setAttribute('fill', 'none');
+            icon.setAttribute('stroke', 'currentColor');
+            icon.setAttribute('viewBox', '0 0 24 24');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('stroke-linecap', 'round');
+            path.setAttribute('stroke-linejoin', 'round');
+            path.setAttribute('stroke-width', '2');
+            path.setAttribute('d', 'M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z');
+            icon.appendChild(path);
 
-            const textDiv = document.createElement('div');
-            textDiv.className = 'text-left';
-            const filenameP = document.createElement('p');
-            filenameP.className = 'text-sm font-bold text-gray-800';
-            filenameP.textContent = pdf.filename || 'Documento';
-            const sizeP = document.createElement('p');
-            sizeP.className = 'text-xs text-gray-400';
-            sizeP.textContent = pdf.size_formatted || pdf.size || '';
+            const label = document.createElement('span');
+            label.textContent = 'Descargar PDF';
 
-            textDiv.appendChild(filenameP);
-            if (sizeP.textContent) textDiv.appendChild(sizeP);
-
-            link.appendChild(badge);
-            link.appendChild(textDiv);
+            link.appendChild(icon);
+            link.appendChild(label);
             pdfWrapper.appendChild(link);
         } else {
             pdfContainer.classList.add('hidden');
@@ -96,76 +94,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
-        // Intentamos la petición al backend; si falla, manejamos mediante mocks definidos en news.js
-        let res = null;
-        try {
-            res = await fetch(`/api/news/${encodeURIComponent(slug)}`);
-        } catch (fetchErr) {
-            // Error de red / CORS -> lo registramos y seguiremos con mocks
-            window.newsManager && window.newsManager._log && window.newsManager._log('warn', 'news-detail: error fetch (capturado)', fetchErr.message);
-            res = null;
-        }
+        const res = await fetch(`/api/news/${encodeURIComponent(slug)}`);
 
-        if (res && res.ok) {
+        if (res.ok) {
             const json = await res.json();
             // API devuelve { data: { ... } }
             render(json.data || json);
             return;
         }
 
-        // Si es 404 mostramos mensaje y luego intentamos fallback con mocks locales
-        if (res && res.status === 404) {
+        if (res.status === 404) {
             loading.innerHTML = '<p class="text-red-500 font-bold">No se encontró la noticia (404).</p>';
+            return;
         }
 
-        // Intentar usar los mocks que están en window.newsManager (mockDetailResponse o mockListResponse)
-        if (window.newsManager) {
-            const md = window.newsManager;
-
-            // 1) Si mockDetailResponse corresponde al slug solicitado, usarlo
-            if (md.mockDetailResponse && md.mockDetailResponse.data && md.mockDetailResponse.data.slug === slug) {
-                md._log && md._log('info', 'news-detail: usando mockDetailResponse por falta de API', slug);
-                render(md.mockDetailResponse.data);
-                return;
-            }
-
-            // 2) Si no, buscar el slug en mockListResponse y construir un detalle básico
-            const found = md.mockListResponse && Array.isArray(md.mockListResponse.data)
-                ? md.mockListResponse.data.find(it => it.slug === slug)
-                : null;
-
-            if (found) {
-                const detail = {
-                    id: found.id,
-                    title: found.title,
-                    slug: found.slug,
-                    content: found.excerpt ? `<p>${found.excerpt}</p>` : '',
-                    image: found.image || null,
-                    pdf: null,
-                    published_at: found.published_at
-                };
-
-                md._log && md._log('info', 'news-detail: usando mockListResponse para detalle (slug encontrado)', slug);
-                render(detail);
-                return;
-            }
-
-            // 3) Fallback general al mockDetailResponse si existe
-            if (md.mockDetailResponse && md.mockDetailResponse.data) {
-                md._log && md._log('info', 'news-detail: usando mockDetailResponse por fallback', slug);
-                render(md.mockDetailResponse.data);
-                return;
-            }
-        }
-
-        // Si no hemos encontrado nada, mostrar error final
-        if (!res) {
-            loading.innerHTML = '<p class="text-red-500 font-bold">Error al cargar la noticia (conexión fallida).</p>';
-        }
-
-        if (res && res.status !== 404) {
-            window.newsManager && window.newsManager._log && window.newsManager._log('warn', 'news-detail: respuesta API no OK', res.status);
-        }
+        window.newsManager && window.newsManager._log && window.newsManager._log('warn', 'news-detail: respuesta API no OK', res.status);
+        loading.innerHTML = '<p class="text-red-500 font-bold">Error al cargar la noticia.</p>';
     } catch (err) {
         window.newsManager && window.newsManager._log && window.newsManager._log('warn', 'news-detail: error fetch', err.message);
-    }});
+        loading.innerHTML = '<p class="text-red-500 font-bold">Error al cargar la noticia (conexión fallida).</p>';
+    }
+});
