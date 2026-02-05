@@ -45,7 +45,7 @@ services:
       AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
 
       # --- Variables para Apache LDAP ---
-      LDAP_URL: "ldap://openldap:389/dc=actea,dc=local?uid?sub?(objectClass=*)"
+      LDAP_URL: "ldap://openldap:389/dc=actea,dc=local?cn?sub?(objectClass=*)"
       LDAP_BIND_DN: "cn=admin,dc=actea,dc=local"
       LDAP_BIND_PASSWORD: "admin_password"
 

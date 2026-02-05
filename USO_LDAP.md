@@ -41,7 +41,7 @@ Para llegar a la solución final estable en Coolify, se realizaron las siguiente
 
 Este archivo define la orquestación de los contenedores. Se añade el servidor OpenLDAP y la interfaz de gestión, y se pasan las variables necesarias a la aplicación.
 
-  ## 4. Guía de configuración en Coolify 
+## 4. Guía de configuración en Coolify 
 Para que el despliegue funcione, es imperativo configurar las siguientes Environment Variables en el panel de Coolify para el servicio app.
 
 ### 4.1. Valores de las Variables
@@ -49,4 +49,25 @@ Para que el despliegue funcione, es imperativo configurar las siguientes Environ
 LDAP_ADMIN_PASSWORD	TuContraseñaSegura	Contraseña maestra que se creará en OpenLDAP.
 LDAP_BIND_PASSWORD	TuContraseñaSegura	Debe ser idéntica a la anterior. Es la que usa Apache para conectarse.
 LDAP_BIND_DN	cn=admin,dc=actea,dc=local	Usuario administrador. dc=actea,dc=local coincide con LDAP_DOMAIN.
-LDAP_URL	ldap://openldap:389/dc=actea,dc=local?uid?sub?(objectClass=*)	URL interna de Docker. openldap es el nombre del servicio.
+LDAP_URL	ldap://openldap:389/dc=actea,dc=local?cn?sub?(objectClass=*)	URL interna de Docker. openldap es el nombre del servicio.
+
+### 4.2. Pasos de Despliegue
+
+Actualizar el repositorio Git con los archivos docker-compose.yml y Dockerfile arriba indicados.
+
+En Coolify, ir a la configuración del servicio.
+
+Introducir las variables de entorno indicadas en la tabla 4.1.
+
+Pulsar Deploy seleccionando la opción "Force Rebuild" (o "Build without cache") para asegurar que el script de inicio se genera correctamente.
+
+### 5. Verificación de Funcionamiento
+Crear Usuario: Acceder a PhpLDAPAdmin (http://dominio-gestor:8081), loguearse con cn=admin,dc=actea,dc=local y crear un usuario genérico (ej: usuario1).
+
+Prueba de Acceso: Navegar a la URL pública de la aplicación (https://tu-app.com).
+
+Resultado Esperado: El navegador mostrará una ventana emergente pidiendo usuario y contraseña.
+
+Si se introduce usuario1 / contraseña: Se carga la web.
+
+Si se cancela: Error 401 Unauthorized.
