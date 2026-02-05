@@ -1,0 +1,1032 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx creator="Wikiloc - https://www.wikiloc.com" version="1.1" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>Wikiloc - Herradura alto campo</name>
+    <link href="https://www.wikiloc.com/hiking-trails/herradura-alto-campo-38862620">
+      <text>Herradura alto campo - Wikiloc on Wikiloc</text>
+    </link>
+    <time>2026-02-04T22:31:28.844Z</time>
+  </metadata>
+  <trk>
+    <name>Herradura alto campo - Wikiloc</name>
+    <cmt></cmt>
+    <desc></desc>
+    <trkseg>
+      <trkpt lat="43.031554" lon="-4.354462">
+        <ele>1620.413</ele>
+        <time>1999-07-20T08:40:20Z</time>
+      </trkpt>
+      <trkpt lat="43.032256" lon="-4.354856">
+        <ele>1617.443</ele>
+        <time>1999-07-20T08:41:32Z</time>
+      </trkpt>
+      <trkpt lat="43.032997" lon="-4.354901">
+        <ele>1629.007</ele>
+        <time>1999-07-20T08:42:41Z</time>
+      </trkpt>
+      <trkpt lat="43.033348" lon="-4.355058">
+        <ele>1629.608</ele>
+        <time>1999-07-20T08:43:14Z</time>
+      </trkpt>
+      <trkpt lat="43.035254" lon="-4.357667">
+        <ele>1644.494</ele>
+        <time>1999-07-20T08:47:20Z</time>
+      </trkpt>
+      <trkpt lat="43.036155" lon="-4.359409">
+        <ele>1661.019</ele>
+        <time>1999-07-20T08:49:49Z</time>
+      </trkpt>
+      <trkpt lat="43.036408" lon="-4.359627">
+        <ele>1662.619</ele>
+        <time>1999-07-20T08:50:18Z</time>
+      </trkpt>
+      <trkpt lat="43.036953" lon="-4.357368">
+        <ele>1682.257</ele>
+        <time>1999-07-20T08:53:14Z</time>
+      </trkpt>
+      <trkpt lat="43.038272" lon="-4.355149">
+        <ele>1711.823</ele>
+        <time>1999-07-20T08:56:58Z</time>
+      </trkpt>
+      <trkpt lat="43.038876" lon="-4.354398">
+        <ele>1723.227</ele>
+        <time>1999-07-20T08:58:33Z</time>
+      </trkpt>
+      <trkpt lat="43.038979" lon="-4.354414">
+        <ele>1726.853</ele>
+        <time>1999-07-20T08:58:45Z</time>
+      </trkpt>
+      <trkpt lat="43.039128" lon="-4.355103">
+        <ele>1739.621</ele>
+        <time>1999-07-20T08:59:49Z</time>
+      </trkpt>
+      <trkpt lat="43.039321" lon="-4.355401">
+        <ele>1745.037</ele>
+        <time>1999-07-20T09:00:24Z</time>
+      </trkpt>
+      <trkpt lat="43.039484" lon="-4.355324">
+        <ele>1744.849</ele>
+        <time>1999-07-20T09:00:44Z</time>
+      </trkpt>
+      <trkpt lat="43.039936" lon="-4.354642">
+        <ele>1751.413</ele>
+        <time>1999-07-20T09:01:55Z</time>
+      </trkpt>
+      <trkpt lat="43.040333" lon="-4.356629">
+        <ele>1773.608</ele>
+        <time>1999-07-20T09:05:12Z</time>
+      </trkpt>
+      <trkpt lat="43.040454" lon="-4.356514">
+        <ele>1776.016</ele>
+        <time>1999-07-20T09:05:36Z</time>
+      </trkpt>
+      <trkpt lat="43.040811" lon="-4.355018">
+        <ele>1782.861</ele>
+        <time>1999-07-20T09:07:40Z</time>
+      </trkpt>
+      <trkpt lat="43.041397" lon="-4.357115">
+        <ele>1814.241</ele>
+        <time>1999-07-20T09:10:45Z</time>
+      </trkpt>
+      <trkpt lat="43.041550" lon="-4.357007">
+        <ele>1813.479</ele>
+        <time>1999-07-20T09:11:06Z</time>
+      </trkpt>
+      <trkpt lat="43.042194" lon="-4.355419">
+        <ele>1831.015</ele>
+        <time>1999-07-20T09:13:29Z</time>
+      </trkpt>
+      <trkpt lat="43.042414" lon="-4.355333">
+        <ele>1836.849</ele>
+        <time>1999-07-20T09:14:05Z</time>
+      </trkpt>
+      <trkpt lat="43.042639" lon="-4.356817">
+        <ele>1854.025</ele>
+        <time>1999-07-20T09:16:16Z</time>
+      </trkpt>
+      <trkpt lat="43.043045" lon="-4.356065">
+        <ele>1858.853</ele>
+        <time>1999-07-20T09:17:27Z</time>
+      </trkpt>
+      <trkpt lat="43.043149" lon="-4.355950">
+        <ele>1860.451</ele>
+        <time>1999-07-20T09:17:41Z</time>
+      </trkpt>
+      <trkpt lat="43.043290" lon="-4.355994">
+        <ele>1864.801</ele>
+        <time>1999-07-20T09:18:02Z</time>
+      </trkpt>
+      <trkpt lat="43.043225" lon="-4.356697">
+        <ele>1873.011</ele>
+        <time>1999-07-20T09:18:57Z</time>
+      </trkpt>
+      <trkpt lat="43.043371" lon="-4.357544">
+        <ele>1879.608</ele>
+        <time>1999-07-20T09:20:11Z</time>
+      </trkpt>
+      <trkpt lat="43.044003" lon="-4.356959">
+        <ele>1893.418</ele>
+        <time>1999-07-20T09:21:41Z</time>
+      </trkpt>
+      <trkpt lat="43.044250" lon="-4.356951">
+        <ele>1900.433</ele>
+        <time>1999-07-20T09:22:16Z</time>
+      </trkpt>
+      <trkpt lat="43.044324" lon="-4.358099">
+        <ele>1915.443</ele>
+        <time>1999-07-20T09:24:06Z</time>
+      </trkpt>
+      <trkpt lat="43.044463" lon="-4.358462">
+        <ele>1915.261</ele>
+        <time>1999-07-20T09:25:23Z</time>
+      </trkpt>
+      <trkpt lat="43.044785" lon="-4.358152">
+        <ele>1923.277</ele>
+        <time>1999-07-20T09:26:10Z</time>
+      </trkpt>
+      <trkpt lat="43.045314" lon="-4.357204">
+        <ele>1937.691</ele>
+        <time>1999-07-20T09:29:20Z</time>
+      </trkpt>
+      <trkpt lat="43.045342" lon="-4.357932">
+        <ele>1944.217</ele>
+        <time>1999-07-20T09:32:27Z</time>
+      </trkpt>
+      <trkpt lat="43.045527" lon="-4.357593">
+        <ele>1946.415</ele>
+        <time>1999-07-20T09:33:14Z</time>
+      </trkpt>
+      <trkpt lat="43.045696" lon="-4.357627">
+        <ele>1956.651</ele>
+        <time>1999-07-20T09:33:46Z</time>
+      </trkpt>
+      <trkpt lat="43.045890" lon="-4.357442">
+        <ele>1962.201</ele>
+        <time>1999-07-20T09:34:26Z</time>
+      </trkpt>
+      <trkpt lat="43.046087" lon="-4.357762">
+        <ele>1970.211</ele>
+        <time>1999-07-20T09:36:37Z</time>
+      </trkpt>
+      <trkpt lat="43.046305" lon="-4.358908">
+        <ele>1996.208</ele>
+        <time>1999-07-20T09:40:10Z</time>
+      </trkpt>
+      <trkpt lat="43.046384" lon="-4.358938">
+        <ele>1996.488</ele>
+        <time>1999-07-20T09:40:30Z</time>
+      </trkpt>
+      <trkpt lat="43.046548" lon="-4.358156">
+        <ele>1997.273</ele>
+        <time>1999-07-20T09:41:42Z</time>
+      </trkpt>
+      <trkpt lat="43.046725" lon="-4.358315">
+        <ele>2014.063</ele>
+        <time>1999-07-20T09:42:35Z</time>
+      </trkpt>
+      <trkpt lat="43.046904" lon="-4.358271">
+        <ele>2017.661</ele>
+        <time>1999-07-20T09:43:13Z</time>
+      </trkpt>
+      <trkpt lat="43.046956" lon="-4.358566">
+        <ele>2030.227</ele>
+        <time>1999-07-20T09:43:57Z</time>
+      </trkpt>
+      <trkpt lat="43.047143" lon="-4.358760">
+        <ele>2036.831</ele>
+        <time>1999-07-20T09:44:50Z</time>
+      </trkpt>
+      <trkpt lat="43.047147" lon="-4.359075">
+        <ele>2045.097</ele>
+        <time>1999-07-20T09:45:26Z</time>
+      </trkpt>
+      <trkpt lat="43.047809" lon="-4.359740">
+        <ele>2064.615</ele>
+        <time>1999-07-20T09:47:19Z</time>
+      </trkpt>
+      <trkpt lat="43.048201" lon="-4.359018">
+        <ele>2077.694</ele>
+        <time>1999-07-20T09:48:47Z</time>
+      </trkpt>
+      <trkpt lat="43.048483" lon="-4.359177">
+        <ele>2092.057</ele>
+        <time>1999-07-20T09:49:44Z</time>
+      </trkpt>
+      <trkpt lat="43.048551" lon="-4.359103">
+        <ele>2092.622</ele>
+        <time>1999-07-20T09:49:57Z</time>
+      </trkpt>
+      <trkpt lat="43.048925" lon="-4.358030">
+        <ele>2116.808</ele>
+        <time>1999-07-20T09:56:32Z</time>
+      </trkpt>
+      <trkpt lat="43.048775" lon="-4.358214">
+        <ele>2113.252</ele>
+        <time>1999-07-20T10:08:21Z</time>
+      </trkpt>
+      <trkpt lat="43.048807" lon="-4.358440">
+        <ele>2110.887</ele>
+        <time>1999-07-20T10:08:57Z</time>
+      </trkpt>
+      <trkpt lat="43.048585" lon="-4.359059">
+        <ele>2090.037</ele>
+        <time>1999-07-20T10:11:31Z</time>
+      </trkpt>
+      <trkpt lat="43.048402" lon="-4.359146">
+        <ele>2078.645</ele>
+        <time>1999-07-20T10:12:33Z</time>
+      </trkpt>
+      <trkpt lat="43.048297" lon="-4.359380">
+        <ele>2073.651</ele>
+        <time>1999-07-20T10:13:12Z</time>
+      </trkpt>
+      <trkpt lat="43.048616" lon="-4.361188">
+        <ele>2099.095</ele>
+        <time>1999-07-20T10:16:16Z</time>
+      </trkpt>
+      <trkpt lat="43.048385" lon="-4.361814">
+        <ele>2095.821</ele>
+        <time>1999-07-20T10:17:31Z</time>
+      </trkpt>
+      <trkpt lat="43.048422" lon="-4.362602">
+        <ele>2097.299</ele>
+        <time>1999-07-20T10:18:33Z</time>
+      </trkpt>
+      <trkpt lat="43.049320" lon="-4.364314">
+        <ele>2113.288</ele>
+        <time>1999-07-20T10:22:17Z</time>
+      </trkpt>
+      <trkpt lat="43.049523" lon="-4.364990">
+        <ele>2120.624</ele>
+        <time>1999-07-20T10:23:08Z</time>
+      </trkpt>
+      <trkpt lat="43.049437" lon="-4.366819">
+        <ele>2093.026</ele>
+        <time>1999-07-20T10:27:54Z</time>
+      </trkpt>
+      <trkpt lat="43.049818" lon="-4.367808">
+        <ele>2079.608</ele>
+        <time>1999-07-20T10:29:54Z</time>
+      </trkpt>
+      <trkpt lat="43.050026" lon="-4.368987">
+        <ele>2063.431</ele>
+        <time>1999-07-20T10:32:29Z</time>
+      </trkpt>
+      <trkpt lat="43.050257" lon="-4.369439">
+        <ele>2059.676</ele>
+        <time>1999-07-20T10:34:00Z</time>
+      </trkpt>
+      <trkpt lat="43.050191" lon="-4.370549">
+        <ele>2046.246</ele>
+        <time>1999-07-20T10:35:48Z</time>
+      </trkpt>
+      <trkpt lat="43.049923" lon="-4.371539">
+        <ele>2033.234</ele>
+        <time>1999-07-20T10:37:22Z</time>
+      </trkpt>
+      <trkpt lat="43.049478" lon="-4.372287">
+        <ele>2031.430</ele>
+        <time>1999-07-20T10:39:53Z</time>
+      </trkpt>
+      <trkpt lat="43.049122" lon="-4.372606">
+        <ele>2023.664</ele>
+        <time>1999-07-20T10:40:47Z</time>
+      </trkpt>
+      <trkpt lat="43.048573" lon="-4.373649">
+        <ele>2019.830</ele>
+        <time>1999-07-20T10:42:32Z</time>
+      </trkpt>
+      <trkpt lat="43.048351" lon="-4.374163">
+        <ele>2018.648</ele>
+        <time>1999-07-20T10:43:13Z</time>
+      </trkpt>
+      <trkpt lat="43.048373" lon="-4.374785">
+        <ele>2020.622</ele>
+        <time>1999-07-20T10:44:44Z</time>
+      </trkpt>
+      <trkpt lat="43.048045" lon="-4.375768">
+        <ele>2026.262</ele>
+        <time>1999-07-20T10:46:07Z</time>
+      </trkpt>
+      <trkpt lat="43.048032" lon="-4.376170">
+        <ele>2042.208</ele>
+        <time>1999-07-20T10:46:52Z</time>
+      </trkpt>
+      <trkpt lat="43.047552" lon="-4.376781">
+        <ele>2072.008</ele>
+        <time>1999-07-20T10:48:31Z</time>
+      </trkpt>
+      <trkpt lat="43.047407" lon="-4.377194">
+        <ele>2070.095</ele>
+        <time>1999-07-20T10:49:15Z</time>
+      </trkpt>
+      <trkpt lat="43.047423" lon="-4.377339">
+        <ele>2069.630</ele>
+        <time>1999-07-20T10:49:27Z</time>
+      </trkpt>
+      <trkpt lat="43.047817" lon="-4.377690">
+        <ele>2074.470</ele>
+        <time>1999-07-20T10:55:25Z</time>
+      </trkpt>
+      <trkpt lat="43.047579" lon="-4.377997">
+        <ele>2067.858</ele>
+        <time>1999-07-20T10:56:54Z</time>
+      </trkpt>
+      <trkpt lat="43.048272" lon="-4.379504">
+        <ele>2039.444</ele>
+        <time>1999-07-20T10:59:56Z</time>
+      </trkpt>
+      <trkpt lat="43.048538" lon="-4.380404">
+        <ele>2040.688</ele>
+        <time>1999-07-20T11:01:17Z</time>
+      </trkpt>
+      <trkpt lat="43.048595" lon="-4.381740">
+        <ele>2029.474</ele>
+        <time>1999-07-20T11:02:56Z</time>
+      </trkpt>
+      <trkpt lat="43.048474" lon="-4.382745">
+        <ele>2019.622</ele>
+        <time>1999-07-20T11:04:42Z</time>
+      </trkpt>
+      <trkpt lat="43.048376" lon="-4.383262">
+        <ele>2022.222</ele>
+        <time>1999-07-20T11:05:25Z</time>
+      </trkpt>
+      <trkpt lat="43.048035" lon="-4.383931">
+        <ele>2027.062</ele>
+        <time>1999-07-20T11:06:46Z</time>
+      </trkpt>
+      <trkpt lat="43.048275" lon="-4.385388">
+        <ele>2060.608</ele>
+        <time>1999-07-20T11:09:54Z</time>
+      </trkpt>
+      <trkpt lat="43.048012" lon="-4.385738">
+        <ele>2073.808</ele>
+        <time>1999-07-20T11:10:39Z</time>
+      </trkpt>
+      <trkpt lat="43.047855" lon="-4.386226">
+        <ele>2082.075</ele>
+        <time>1999-07-20T11:11:34Z</time>
+      </trkpt>
+      <trkpt lat="43.047911" lon="-4.386614">
+        <ele>2088.830</ele>
+        <time>1999-07-20T11:12:33Z</time>
+      </trkpt>
+      <trkpt lat="43.047675" lon="-4.387204">
+        <ele>2106.070</ele>
+        <time>1999-07-20T11:13:48Z</time>
+      </trkpt>
+      <trkpt lat="43.047732" lon="-4.387958">
+        <ele>2109.878</ele>
+        <time>1999-07-20T11:16:35Z</time>
+      </trkpt>
+      <trkpt lat="43.048042" lon="-4.388002">
+        <ele>2111.424</ele>
+        <time>1999-07-20T11:17:43Z</time>
+      </trkpt>
+      <trkpt lat="43.048366" lon="-4.389238">
+        <ele>2124.238</ele>
+        <time>1999-07-20T11:20:15Z</time>
+      </trkpt>
+      <trkpt lat="43.048504" lon="-4.389400">
+        <ele>2129.294</ele>
+        <time>1999-07-20T11:20:40Z</time>
+      </trkpt>
+      <trkpt lat="43.048652" lon="-4.389244">
+        <ele>2119.612</ele>
+        <time>1999-07-20T11:21:07Z</time>
+      </trkpt>
+      <trkpt lat="43.048556" lon="-4.389257">
+        <ele>2127.242</ele>
+        <time>1999-07-20T11:50:25Z</time>
+      </trkpt>
+      <trkpt lat="43.048674" lon="-4.389596">
+        <ele>2116.222</ele>
+        <time>1999-07-20T11:51:13Z</time>
+      </trkpt>
+      <trkpt lat="43.048557" lon="-4.389810">
+        <ele>2113.814</ele>
+        <time>1999-07-20T11:51:42Z</time>
+      </trkpt>
+      <trkpt lat="43.048140" lon="-4.390086">
+        <ele>2108.608</ele>
+        <time>1999-07-20T11:53:07Z</time>
+      </trkpt>
+      <trkpt lat="43.047583" lon="-4.391131">
+        <ele>2083.897</ele>
+        <time>1999-07-20T11:56:30Z</time>
+      </trkpt>
+      <trkpt lat="43.047766" lon="-4.391077">
+        <ele>2049.842</ele>
+        <time>1999-07-20T11:57:03Z</time>
+      </trkpt>
+      <trkpt lat="43.047348" lon="-4.391283">
+        <ele>2014.622</ele>
+        <time>1999-07-20T11:59:51Z</time>
+      </trkpt>
+      <trkpt lat="43.047239" lon="-4.391467">
+        <ele>2030.660</ele>
+        <time>1999-07-20T12:00:02Z</time>
+      </trkpt>
+      <trkpt lat="43.047114" lon="-4.391837">
+        <ele>2027.266</ele>
+        <time>1999-07-20T12:00:44Z</time>
+      </trkpt>
+      <trkpt lat="43.047315" lon="-4.392059">
+        <ele>2007.220</ele>
+        <time>1999-07-20T12:01:38Z</time>
+      </trkpt>
+      <trkpt lat="43.047074" lon="-4.392398">
+        <ele>1969.656</ele>
+        <time>1999-07-20T12:03:14Z</time>
+      </trkpt>
+      <trkpt lat="43.047009" lon="-4.393077">
+        <ele>1930.824</ele>
+        <time>1999-07-20T12:05:22Z</time>
+      </trkpt>
+      <trkpt lat="43.046000" lon="-4.394136">
+        <ele>1975.042</ele>
+        <time>1999-07-20T12:19:17Z</time>
+      </trkpt>
+      <trkpt lat="43.045604" lon="-4.395207">
+        <ele>1992.422</ele>
+        <time>1999-07-20T12:21:11Z</time>
+      </trkpt>
+      <trkpt lat="43.045221" lon="-4.395372">
+        <ele>2000.414</ele>
+        <time>1999-07-20T12:22:16Z</time>
+      </trkpt>
+      <trkpt lat="43.044964" lon="-4.396609">
+        <ele>2006.008</ele>
+        <time>1999-07-20T12:23:57Z</time>
+      </trkpt>
+      <trkpt lat="43.043152" lon="-4.400691">
+        <ele>2049.227</ele>
+        <time>1999-07-20T12:30:13Z</time>
+      </trkpt>
+      <trkpt lat="43.042964" lon="-4.400751">
+        <ele>2051.612</ele>
+        <time>1999-07-20T12:30:42Z</time>
+      </trkpt>
+      <trkpt lat="43.042757" lon="-4.400494">
+        <ele>2054.892</ele>
+        <time>1999-07-20T12:31:17Z</time>
+      </trkpt>
+      <trkpt lat="43.042529" lon="-4.400452">
+        <ele>2057.660</ele>
+        <time>1999-07-20T12:31:39Z</time>
+      </trkpt>
+      <trkpt lat="43.041996" lon="-4.400736">
+        <ele>2063.076</ele>
+        <time>1999-07-20T12:33:30Z</time>
+      </trkpt>
+      <trkpt lat="43.041318" lon="-4.401393">
+        <ele>2068.890</ele>
+        <time>1999-07-20T12:34:55Z</time>
+      </trkpt>
+      <trkpt lat="43.040695" lon="-4.401450">
+        <ele>2078.226</ele>
+        <time>1999-07-20T12:36:05Z</time>
+      </trkpt>
+      <trkpt lat="43.040266" lon="-4.402021">
+        <ele>2085.844</ele>
+        <time>1999-07-20T12:37:01Z</time>
+      </trkpt>
+      <trkpt lat="43.039597" lon="-4.402555">
+        <ele>2090.494</ele>
+        <time>1999-07-20T12:38:15Z</time>
+      </trkpt>
+      <trkpt lat="43.039555" lon="-4.402896">
+        <ele>2095.657</ele>
+        <time>1999-07-20T12:39:41Z</time>
+      </trkpt>
+      <trkpt lat="43.039133" lon="-4.403524">
+        <ele>2110.422</ele>
+        <time>1999-07-20T12:41:20Z</time>
+      </trkpt>
+      <trkpt lat="43.038397" lon="-4.404240">
+        <ele>2120.208</ele>
+        <time>1999-07-20T12:43:32Z</time>
+      </trkpt>
+      <trkpt lat="43.038216" lon="-4.404993">
+        <ele>2118.632</ele>
+        <time>1999-07-20T12:44:43Z</time>
+      </trkpt>
+      <trkpt lat="43.038024" lon="-4.405275">
+        <ele>2126.857</ele>
+        <time>1999-07-20T12:45:15Z</time>
+      </trkpt>
+      <trkpt lat="43.037878" lon="-4.405254">
+        <ele>2124.287</ele>
+        <time>1999-07-20T12:46:07Z</time>
+      </trkpt>
+      <trkpt lat="43.038245" lon="-4.404511">
+        <ele>2133.425</ele>
+        <time>1999-07-20T12:50:23Z</time>
+      </trkpt>
+      <trkpt lat="43.037887" lon="-4.404665">
+        <ele>2144.681</ele>
+        <time>1999-07-20T12:52:04Z</time>
+      </trkpt>
+      <trkpt lat="43.037932" lon="-4.404748">
+        <ele>2147.485</ele>
+        <time>1999-07-20T12:54:53Z</time>
+      </trkpt>
+      <trkpt lat="43.038343" lon="-4.404513">
+        <ele>2135.841</ele>
+        <time>1999-07-20T13:03:29Z</time>
+      </trkpt>
+      <trkpt lat="43.038654" lon="-4.403918">
+        <ele>2127.049</ele>
+        <time>1999-07-20T13:04:32Z</time>
+      </trkpt>
+      <trkpt lat="43.039510" lon="-4.403030">
+        <ele>2098.232</ele>
+        <time>1999-07-20T13:07:20Z</time>
+      </trkpt>
+      <trkpt lat="43.039617" lon="-4.402684">
+        <ele>2091.892</ele>
+        <time>1999-07-20T13:07:47Z</time>
+      </trkpt>
+      <trkpt lat="43.038240" lon="-4.403945">
+        <ele>2158.611</ele>
+        <time>1999-07-20T13:13:35Z</time>
+      </trkpt>
+      <trkpt lat="43.038026" lon="-4.404086">
+        <ele>2171.408</ele>
+        <time>1999-07-20T13:14:36Z</time>
+      </trkpt>
+      <trkpt lat="43.037949" lon="-4.404024">
+        <ele>2174.296</ele>
+        <time>1999-07-20T13:15:01Z</time>
+      </trkpt>
+      <trkpt lat="43.037934" lon="-4.404191">
+        <ele>2152.621</ele>
+        <time>1999-07-20T13:38:56Z</time>
+      </trkpt>
+      <trkpt lat="43.038079" lon="-4.403767">
+        <ele>2163.631</ele>
+        <time>1999-07-20T13:40:42Z</time>
+      </trkpt>
+      <trkpt lat="43.038210" lon="-4.403829">
+        <ele>2162.449</ele>
+        <time>1999-07-20T13:40:56Z</time>
+      </trkpt>
+      <trkpt lat="43.038161" lon="-4.403649">
+        <ele>2161.045</ele>
+        <time>1999-07-20T13:41:14Z</time>
+      </trkpt>
+      <trkpt lat="43.037692" lon="-4.403094">
+        <ele>2155.879</ele>
+        <time>1999-07-20T13:42:19Z</time>
+      </trkpt>
+      <trkpt lat="43.036681" lon="-4.402411">
+        <ele>2140.265</ele>
+        <time>1999-07-20T13:48:01Z</time>
+      </trkpt>
+      <trkpt lat="43.036835" lon="-4.402342">
+        <ele>2142.843</ele>
+        <time>1999-07-20T13:49:08Z</time>
+      </trkpt>
+      <trkpt lat="43.036815" lon="-4.402140">
+        <ele>2142.822</ele>
+        <time>1999-07-20T13:49:35Z</time>
+      </trkpt>
+      <trkpt lat="43.036574" lon="-4.402078">
+        <ele>2120.262</ele>
+        <time>1999-07-20T13:50:31Z</time>
+      </trkpt>
+      <trkpt lat="43.036660" lon="-4.401814">
+        <ele>2118.608</ele>
+        <time>1999-07-20T13:51:25Z</time>
+      </trkpt>
+      <trkpt lat="43.036486" lon="-4.401692">
+        <ele>2112.408</ele>
+        <time>1999-07-20T13:52:04Z</time>
+      </trkpt>
+      <trkpt lat="43.036477" lon="-4.401414">
+        <ele>2105.635</ele>
+        <time>1999-07-20T13:53:30Z</time>
+      </trkpt>
+      <trkpt lat="43.036124" lon="-4.401292">
+        <ele>2090.080</ele>
+        <time>1999-07-20T13:54:18Z</time>
+      </trkpt>
+      <trkpt lat="43.035689" lon="-4.400809">
+        <ele>2068.640</ele>
+        <time>1999-07-20T13:58:01Z</time>
+      </trkpt>
+      <trkpt lat="43.034956" lon="-4.399259">
+        <ele>2051.678</ele>
+        <time>1999-07-20T14:00:32Z</time>
+      </trkpt>
+      <trkpt lat="43.034677" lon="-4.398202">
+        <ele>2056.824</ele>
+        <time>1999-07-20T14:02:16Z</time>
+      </trkpt>
+      <trkpt lat="43.034222" lon="-4.397759">
+        <ele>2082.638</ele>
+        <time>1999-07-20T14:04:12Z</time>
+      </trkpt>
+      <trkpt lat="43.033817" lon="-4.397008">
+        <ele>2055.074</ele>
+        <time>1999-07-20T14:06:04Z</time>
+      </trkpt>
+      <trkpt lat="43.032889" lon="-4.396513">
+        <ele>2053.212</ele>
+        <time>1999-07-20T14:08:37Z</time>
+      </trkpt>
+      <trkpt lat="43.031767" lon="-4.395395">
+        <ele>2073.469</ele>
+        <time>1999-07-20T14:11:17Z</time>
+      </trkpt>
+      <trkpt lat="43.030298" lon="-4.394420">
+        <ele>2087.804</ele>
+        <time>1999-07-20T14:14:21Z</time>
+      </trkpt>
+      <trkpt lat="43.029935" lon="-4.393933">
+        <ele>2097.024</ele>
+        <time>1999-07-20T14:15:45Z</time>
+      </trkpt>
+      <trkpt lat="43.029374" lon="-4.393657">
+        <ele>2103.608</ele>
+        <time>1999-07-20T14:17:04Z</time>
+      </trkpt>
+      <trkpt lat="43.028805" lon="-4.393675">
+        <ele>2121.649</ele>
+        <time>1999-07-20T14:18:18Z</time>
+      </trkpt>
+      <trkpt lat="43.027933" lon="-4.393325">
+        <ele>2129.694</ele>
+        <time>1999-07-20T14:20:28Z</time>
+      </trkpt>
+      <trkpt lat="43.027475" lon="-4.392958">
+        <ele>2135.014</ele>
+        <time>1999-07-20T14:22:28Z</time>
+      </trkpt>
+      <trkpt lat="43.027448" lon="-4.392675">
+        <ele>2139.052</ele>
+        <time>1999-07-20T14:23:19Z</time>
+      </trkpt>
+      <trkpt lat="43.026783" lon="-4.391473">
+        <ele>2153.088</ele>
+        <time>1999-07-20T14:25:32Z</time>
+      </trkpt>
+      <trkpt lat="43.026635" lon="-4.390844">
+        <ele>2169.862</ele>
+        <time>1999-07-20T14:28:14Z</time>
+      </trkpt>
+      <trkpt lat="43.026337" lon="-4.390621">
+        <ele>2169.468</ele>
+        <time>1999-07-20T14:31:09Z</time>
+      </trkpt>
+      <trkpt lat="43.026320" lon="-4.390350">
+        <ele>2165.266</ele>
+        <time>1999-07-20T14:31:50Z</time>
+      </trkpt>
+      <trkpt lat="43.025556" lon="-4.389488">
+        <ele>2160.864</ele>
+        <time>1999-07-20T14:34:10Z</time>
+      </trkpt>
+      <trkpt lat="43.025520" lon="-4.389614">
+        <ele>2174.606</ele>
+        <time>1999-07-20T15:03:34Z</time>
+      </trkpt>
+      <trkpt lat="43.025644" lon="-4.389650">
+        <ele>2165.016</ele>
+        <time>1999-07-20T15:03:35Z</time>
+      </trkpt>
+      <trkpt lat="43.025584" lon="-4.389487">
+        <ele>2156.808</ele>
+        <time>1999-07-20T15:03:52Z</time>
+      </trkpt>
+      <trkpt lat="43.025327" lon="-4.389802">
+        <ele>2152.099</ele>
+        <time>1999-07-20T15:05:24Z</time>
+      </trkpt>
+      <trkpt lat="43.024878" lon="-4.389761">
+        <ele>2130.884</ele>
+        <time>1999-07-20T15:07:12Z</time>
+      </trkpt>
+      <trkpt lat="43.024586" lon="-4.389895">
+        <ele>2119.644</ele>
+        <time>1999-07-20T15:08:07Z</time>
+      </trkpt>
+      <trkpt lat="43.024168" lon="-4.389455">
+        <ele>2093.292</ele>
+        <time>1999-07-20T15:09:26Z</time>
+      </trkpt>
+      <trkpt lat="43.023008" lon="-4.389241">
+        <ele>2060.038</ele>
+        <time>1999-07-20T15:11:28Z</time>
+      </trkpt>
+      <trkpt lat="43.022416" lon="-4.388947">
+        <ele>2069.462</ele>
+        <time>1999-07-20T15:12:46Z</time>
+      </trkpt>
+      <trkpt lat="43.021259" lon="-4.387885">
+        <ele>2087.298</ele>
+        <time>1999-07-20T15:16:05Z</time>
+      </trkpt>
+      <trkpt lat="43.019670" lon="-4.386991">
+        <ele>2079.696</ele>
+        <time>1999-07-20T15:18:30Z</time>
+      </trkpt>
+      <trkpt lat="43.019154" lon="-4.386576">
+        <ele>2076.628</ele>
+        <time>1999-07-20T15:19:19Z</time>
+      </trkpt>
+      <trkpt lat="43.018852" lon="-4.386507">
+        <ele>2071.689</ele>
+        <time>1999-07-20T15:19:46Z</time>
+      </trkpt>
+      <trkpt lat="43.018291" lon="-4.386049">
+        <ele>2057.817</ele>
+        <time>1999-07-20T15:22:24Z</time>
+      </trkpt>
+      <trkpt lat="43.018386" lon="-4.385771">
+        <ele>2047.208</ele>
+        <time>1999-07-20T15:23:11Z</time>
+      </trkpt>
+      <trkpt lat="43.018170" lon="-4.385509">
+        <ele>2034.445</ele>
+        <time>1999-07-20T15:24:30Z</time>
+      </trkpt>
+      <trkpt lat="43.018340" lon="-4.385221">
+        <ele>2021.080</ele>
+        <time>1999-07-20T15:25:24Z</time>
+      </trkpt>
+      <trkpt lat="43.018195" lon="-4.384681">
+        <ele>2003.870</ele>
+        <time>1999-07-20T15:26:29Z</time>
+      </trkpt>
+      <trkpt lat="43.018407" lon="-4.384105">
+        <ele>1982.498</ele>
+        <time>1999-07-20T15:27:43Z</time>
+      </trkpt>
+      <trkpt lat="43.018417" lon="-4.383684">
+        <ele>1971.874</ele>
+        <time>1999-07-20T15:28:30Z</time>
+      </trkpt>
+      <trkpt lat="43.018280" lon="-4.383422">
+        <ele>1964.238</ele>
+        <time>1999-07-20T15:29:01Z</time>
+      </trkpt>
+      <trkpt lat="43.018423" lon="-4.383108">
+        <ele>1953.824</ele>
+        <time>1999-07-20T15:29:33Z</time>
+      </trkpt>
+      <trkpt lat="43.017828" lon="-4.381808">
+        <ele>1928.292</ele>
+        <time>1999-07-20T15:31:43Z</time>
+      </trkpt>
+      <trkpt lat="43.017851" lon="-4.380275">
+        <ele>1895.825</ele>
+        <time>1999-07-20T15:34:45Z</time>
+      </trkpt>
+      <trkpt lat="43.018046" lon="-4.379824">
+        <ele>1880.826</ele>
+        <time>1999-07-20T15:35:43Z</time>
+      </trkpt>
+      <trkpt lat="43.017940" lon="-4.379103">
+        <ele>1863.208</ele>
+        <time>1999-07-20T15:36:47Z</time>
+      </trkpt>
+      <trkpt lat="43.018048" lon="-4.378688">
+        <ele>1850.608</ele>
+        <time>1999-07-20T15:37:35Z</time>
+      </trkpt>
+      <trkpt lat="43.017883" lon="-4.378322">
+        <ele>1835.435</ele>
+        <time>1999-07-20T15:38:51Z</time>
+      </trkpt>
+      <trkpt lat="43.018056" lon="-4.378096">
+        <ele>1815.470</ele>
+        <time>1999-07-20T15:40:28Z</time>
+      </trkpt>
+      <trkpt lat="43.017979" lon="-4.377772">
+        <ele>1804.030</ele>
+        <time>1999-07-20T15:41:54Z</time>
+      </trkpt>
+      <trkpt lat="43.018238" lon="-4.377434">
+        <ele>1789.278</ele>
+        <time>1999-07-20T15:43:44Z</time>
+      </trkpt>
+      <trkpt lat="43.018172" lon="-4.376660">
+        <ele>1770.694</ele>
+        <time>1999-07-20T15:44:59Z</time>
+      </trkpt>
+      <trkpt lat="43.018412" lon="-4.375568">
+        <ele>1760.828</ele>
+        <time>1999-07-20T15:47:30Z</time>
+      </trkpt>
+      <trkpt lat="43.018561" lon="-4.375261">
+        <ele>1754.034</ele>
+        <time>1999-07-20T15:48:05Z</time>
+      </trkpt>
+      <trkpt lat="43.018952" lon="-4.375006">
+        <ele>1740.452</ele>
+        <time>1999-07-20T15:49:15Z</time>
+      </trkpt>
+      <trkpt lat="43.019183" lon="-4.374117">
+        <ele>1714.665</ele>
+        <time>1999-07-20T15:51:11Z</time>
+      </trkpt>
+      <trkpt lat="43.019521" lon="-4.373546">
+        <ele>1702.068</ele>
+        <time>1999-07-20T15:52:15Z</time>
+      </trkpt>
+      <trkpt lat="43.019576" lon="-4.373039">
+        <ele>1696.614</ele>
+        <time>1999-07-20T15:53:16Z</time>
+      </trkpt>
+      <trkpt lat="43.020038" lon="-4.372172">
+        <ele>1686.408</ele>
+        <time>1999-07-20T15:54:56Z</time>
+      </trkpt>
+      <trkpt lat="43.019866" lon="-4.371890">
+        <ele>1684.249</ele>
+        <time>1999-07-20T15:59:06Z</time>
+      </trkpt>
+      <trkpt lat="43.019864" lon="-4.370987">
+        <ele>1674.294</ele>
+        <time>1999-07-20T16:00:25Z</time>
+      </trkpt>
+      <trkpt lat="43.019594" lon="-4.369749">
+        <ele>1646.834</ele>
+        <time>1999-07-20T16:02:19Z</time>
+      </trkpt>
+      <trkpt lat="43.019681" lon="-4.369598">
+        <ele>1642.832</ele>
+        <time>1999-07-20T16:02:35Z</time>
+      </trkpt>
+      <trkpt lat="43.019561" lon="-4.369045">
+        <ele>1634.258</ele>
+        <time>1999-07-20T16:03:19Z</time>
+      </trkpt>
+      <trkpt lat="43.019646" lon="-4.368305">
+        <ele>1625.212</ele>
+        <time>1999-07-20T16:04:45Z</time>
+      </trkpt>
+      <trkpt lat="43.020435" lon="-4.367621">
+        <ele>1609.448</ele>
+        <time>1999-07-20T16:06:52Z</time>
+      </trkpt>
+      <trkpt lat="43.021097" lon="-4.366670">
+        <ele>1589.026</ele>
+        <time>1999-07-20T16:08:29Z</time>
+      </trkpt>
+      <trkpt lat="43.021907" lon="-4.366001">
+        <ele>1573.693</ele>
+        <time>1999-07-20T16:10:13Z</time>
+      </trkpt>
+      <trkpt lat="43.022644" lon="-4.365785">
+        <ele>1569.665</ele>
+        <time>1999-07-20T16:11:58Z</time>
+      </trkpt>
+      <trkpt lat="43.022951" lon="-4.365571">
+        <ele>1563.821</ele>
+        <time>1999-07-20T16:12:42Z</time>
+      </trkpt>
+      <trkpt lat="43.023213" lon="-4.365662">
+        <ele>1567.408</ele>
+        <time>1999-07-20T16:13:15Z</time>
+      </trkpt>
+      <trkpt lat="43.023497" lon="-4.365068">
+        <ele>1568.232</ele>
+        <time>1999-07-20T16:14:16Z</time>
+      </trkpt>
+      <trkpt lat="43.023583" lon="-4.365129">
+        <ele>1567.877</ele>
+        <time>1999-07-20T16:14:30Z</time>
+      </trkpt>
+      <trkpt lat="43.023831" lon="-4.364797">
+        <ele>1563.447</ele>
+        <time>1999-07-20T16:15:03Z</time>
+      </trkpt>
+      <trkpt lat="43.024573" lon="-4.364289">
+        <ele>1550.635</ele>
+        <time>1999-07-20T16:16:45Z</time>
+      </trkpt>
+      <trkpt lat="43.024903" lon="-4.364204">
+        <ele>1547.421</ele>
+        <time>1999-07-20T16:17:31Z</time>
+      </trkpt>
+      <trkpt lat="43.025121" lon="-4.363688">
+        <ele>1545.425</ele>
+        <time>1999-07-20T16:18:23Z</time>
+      </trkpt>
+      <trkpt lat="43.025050" lon="-4.362906">
+        <ele>1531.811</ele>
+        <time>1999-07-20T16:21:03Z</time>
+      </trkpt>
+      <trkpt lat="43.025522" lon="-4.361819">
+        <ele>1514.889</ele>
+        <time>1999-07-20T16:22:50Z</time>
+      </trkpt>
+      <trkpt lat="43.025613" lon="-4.360864">
+        <ele>1500.672</ele>
+        <time>1999-07-20T16:24:34Z</time>
+      </trkpt>
+      <trkpt lat="43.026375" lon="-4.359121">
+        <ele>1476.213</ele>
+        <time>1999-07-20T16:27:48Z</time>
+      </trkpt>
+      <trkpt lat="43.026710" lon="-4.358918">
+        <ele>1476.014</ele>
+        <time>1999-07-20T16:28:26Z</time>
+      </trkpt>
+      <trkpt lat="43.027403" lon="-4.358974">
+        <ele>1496.208</ele>
+        <time>1999-07-20T16:30:47Z</time>
+      </trkpt>
+      <trkpt lat="43.027624" lon="-4.359107">
+        <ele>1500.630</ele>
+        <time>1999-07-20T16:31:24Z</time>
+      </trkpt>
+      <trkpt lat="43.027629" lon="-4.359335">
+        <ele>1502.445</ele>
+        <time>1999-07-20T16:31:46Z</time>
+      </trkpt>
+      <trkpt lat="43.027791" lon="-4.359508">
+        <ele>1508.275</ele>
+        <time>1999-07-20T16:32:12Z</time>
+      </trkpt>
+      <trkpt lat="43.028269" lon="-4.359520">
+        <ele>1516.063</ele>
+        <time>1999-07-20T16:33:14Z</time>
+      </trkpt>
+      <trkpt lat="43.028557" lon="-4.359251">
+        <ele>1513.689</ele>
+        <time>1999-07-20T16:33:46Z</time>
+      </trkpt>
+      <trkpt lat="43.028521" lon="-4.358836">
+        <ele>1493.633</ele>
+        <time>1999-07-20T16:34:50Z</time>
+      </trkpt>
+      <trkpt lat="43.028594" lon="-4.358943">
+        <ele>1493.649</ele>
+        <time>1999-07-20T16:35:35Z</time>
+      </trkpt>
+      <trkpt lat="43.028640" lon="-4.358830">
+        <ele>1491.677</ele>
+        <time>1999-07-20T16:36:05Z</time>
+      </trkpt>
+      <trkpt lat="43.028824" lon="-4.358909">
+        <ele>1493.448</ele>
+        <time>1999-07-20T16:38:00Z</time>
+      </trkpt>
+      <trkpt lat="43.028794" lon="-4.358728">
+        <ele>1493.461</ele>
+        <time>1999-07-20T16:38:44Z</time>
+      </trkpt>
+      <trkpt lat="43.029054" lon="-4.358605">
+        <ele>1509.617</ele>
+        <time>1999-07-20T16:40:31Z</time>
+      </trkpt>
+      <trkpt lat="43.029125" lon="-4.358373">
+        <ele>1520.208</ele>
+        <time>1999-07-20T16:41:16Z</time>
+      </trkpt>
+      <trkpt lat="43.029251" lon="-4.358554">
+        <ele>1521.417</ele>
+        <time>1999-07-20T16:41:46Z</time>
+      </trkpt>
+      <trkpt lat="43.029521" lon="-4.358643">
+        <ele>1524.072</ele>
+        <time>1999-07-20T16:42:26Z</time>
+      </trkpt>
+      <trkpt lat="43.029766" lon="-4.358340">
+        <ele>1537.282</ele>
+        <time>1999-07-20T16:43:33Z</time>
+      </trkpt>
+      <trkpt lat="43.030040" lon="-4.358298">
+        <ele>1543.860</ele>
+        <time>1999-07-20T16:44:31Z</time>
+      </trkpt>
+      <trkpt lat="43.030311" lon="-4.357865">
+        <ele>1556.856</ele>
+        <time>1999-07-20T16:45:44Z</time>
+      </trkpt>
+      <trkpt lat="43.030923" lon="-4.357775">
+        <ele>1573.260</ele>
+        <time>1999-07-20T16:47:16Z</time>
+      </trkpt>
+      <trkpt lat="43.031321" lon="-4.357366">
+        <ele>1590.876</ele>
+        <time>1999-07-20T16:48:57Z</time>
+      </trkpt>
+      <trkpt lat="43.030722" lon="-4.356274">
+        <ele>1607.244</ele>
+        <time>1999-07-20T16:53:17Z</time>
+      </trkpt>
+      <trkpt lat="43.030644" lon="-4.355500">
+        <ele>1617.052</ele>
+        <time>1999-07-20T16:54:25Z</time>
+      </trkpt>
+      <trkpt lat="43.030763" lon="-4.355174">
+        <ele>1618.453</ele>
+        <time>1999-07-20T16:55:02Z</time>
+      </trkpt>
+    </trkseg>
+  </trk></gpx>

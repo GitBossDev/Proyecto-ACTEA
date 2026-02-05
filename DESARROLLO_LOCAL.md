@@ -15,7 +15,8 @@ Esta guía proporciona instrucciones para configurar y ejecutar el proyecto ACTE
 ## ⚙️ Requisitos Previos
 
 - **Laragon Full 6.0+**: https://laragon.org/download/
-- **Docker Desktop for Windows 4.25+**: https://www.docker.com/products/docker-desktop/
+- **Docker Desktop for Windows 4.25+**: https://www.docker.com/products/docker-desktop/  
+  Necesario para **MinIO** (subida de imágenes, PDFs, GPX de rutas) y **LibreTranslate** (traducción en el panel). Sin Docker no podrás crear rutas con archivos desde el admin.
 - **Git for Windows**: https://git-scm.com/download/win
 
 ---
@@ -156,6 +157,12 @@ npm run dev
 - **MinIO Console**: http://localhost:9001
   - Usuario: `actea_admin`
   - Password: `ActeaSecure2026!`
+
+### Mapa de rutas y APP_URL
+
+La página **Mapa de Rutas** (`/rutas`) usa el módulo `resources/js/trails/map.js`: carga marcadores desde `GET /api/routes` y al hacer click en uno obtiene el detalle y la URL del GPX desde `GET /api/routes/{id}/modal`. Para que esas URLs (y las de imágenes) funcionen correctamente (y no fallen por CORS o dominio incorrecto), **`APP_URL` en `.env` debe coincidir con la URL desde la que abres la aplicación** (por ejemplo `http://localhost:8000` si usas `php artisan serve`, o `http://actea.test` si usas un virtual host). Si cambias de uno a otro, actualiza `APP_URL` y reinicia el servidor.
+
+El layout carga **Leaflet** y el plugin **L.GPX** antes del script del mapa; la página de rutas incluye `map.js` vía Vite. No cambies el orden de carga de esos scripts en el layout.
 
 ---
 

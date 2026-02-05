@@ -1,10 +1,33 @@
 <?php
 
+use App\Http\Controllers\RutaController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\HomeController;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/novedades', function () {
+    return view('pages.novedades');
+});
+
+// Página de detalle de noticia por slug
+Route::get('/novedades/{slug}', function (string $slug) {
+    return view('pages.noticia', ['slug' => $slug]);
+})->name('novedades.show');
+
+// Página listado de actividades
+Route::get('/actividades', function () {
+    return view('pages.actividades');
+});
+
+// Página detalle de actividad por slug
+Route::get('/actividades/{slug}', function (string $slug) {
+    return view('pages.actividad', ['slug' => $slug]);
+})->name('actividades.show');
+
+Route::get('/informacion', function () {
+    return view('pages.informacion');
 });
 
 /**
@@ -122,11 +145,8 @@ Route::get('/minio-proxy/{path}', function (string $path) {
     }
 })->where('path', '.*')->name('minio.proxy');
 
-/**
- * Debug: Upload Flow - Página completa de debug del flujo de uploads
- */
-Route::get('/debug-upload-flow', [App\Http\Controllers\DebugUploadController::class, 'debugFlow'])
-    ->name('debug.upload.flow');
+Route::get('/rutas', [RutaController::class, 'index'])->name('rutas.index');
+Route::get('/rutas/{slug}', [RutaController::class, 'show'])->name('rutas.show');
 
 /**
  * Debug: Simular upload completo
