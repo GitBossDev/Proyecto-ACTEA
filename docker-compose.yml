@@ -187,7 +187,7 @@ volumes:
     driver: local
   minio_data:
     driver: local
-      lt_data:
+  lt_data:
     driver: local
   storage_data:
     driver: local
