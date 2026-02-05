@@ -7,19 +7,29 @@
  * la página, lee el slug del data-slug del contenedor #ruta-page y hace una
  * petición GET /api/routes/{slug}. Con la respuesta rellena el artículo
  * #ruta-detail (título, imagen, estadísticas, descripción, enlaces PDF/GPX,
+<<<<<<< HEAD
  * puntos de interés), muestra el mapa de detalle si hay gpx_url e inicializa
  * el mapa (mapaDetalleRuta.js), y oculta el spinner #ruta-loading.
  *
  * IDs del DOM esperados (en ruta-detalle.blade.php):
  *   #ruta-page (data-slug), #ruta-loading, #ruta-detail,
  *   #ruta-detail-map-wrap, #ruta-detail-map,
+=======
+ * puntos de interés) y oculta el spinner #ruta-loading.
+ *
+ * IDs del DOM esperados (en ruta-detalle.blade.php):
+ *   #ruta-page (data-slug), #ruta-loading, #ruta-detail,
+>>>>>>> 42fe186395af32faf9ca41af73df87becc805d42
  *   #ruta-titulo, #ruta-imagen, #ruta-distancia, #ruta-duracion, #ruta-dificultad,
  *   #ruta-elevacion-wrap, #ruta-elevacion, #ruta-descripcion, #ruta-descargas,
  *   #ruta-pdf-link, #ruta-gpx-link, #ruta-pois, #ruta-pois-list.
  */
 
+<<<<<<< HEAD
 import { iniciarMapaDetalleRuta } from './mapaDetalleRuta.js';
 
+=======
+>>>>>>> 42fe186395af32faf9ca41af73df87becc805d42
 document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('ruta-page');
     if (!container) return;
@@ -53,8 +63,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     /**
      * Rellena todos los elementos del detalle con los datos de la API.
      * Muestra/oculta bloques según haya elevación, PDF, GPX o puntos de interés.
+<<<<<<< HEAD
      * Primero oculta #ruta-loading y muestra #ruta-detail (para que el contenedor del mapa tenga tamaño);
      * luego, si hay gpx_url, muestra el wrap del mapa e inicializa el mapa de detalle.
+=======
+     * Al final oculta #ruta-loading y muestra #ruta-detail.
+>>>>>>> 42fe186395af32faf9ca41af73df87becc805d42
      */
     function render(data) {
         if (!data) {
@@ -118,6 +132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         loading.classList.add('hidden');
         detail.classList.remove('hidden');
+<<<<<<< HEAD
 
         const mapWrap = document.getElementById('ruta-detail-map-wrap');
         if (data.gpx_url && mapWrap) {
@@ -128,6 +143,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 data.start_longitude
             );
         }
+=======
+>>>>>>> 42fe186395af32faf9ca41af73df87becc805d42
     }
 
     /* Petición a la API; en éxito se pasa json.data (o json) a render; en error se muestra mensaje en #ruta-loading. */

@@ -1,8 +1,12 @@
 {{--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                         PÁGINA: INICIO (HOME)                                ║
+<<<<<<< HEAD
 ║  Contenido: hero con imagen y CTA, tiempo actual (clima.js, iconos locales  ║
 ║  weather-icons-2.0.0), carrusel                                             ║
+=======
+║  Contenido: hero con imagen y CTA, tiempo actual (clima.js), carrusel       ║
+>>>>>>> 42fe186395af32faf9ca41af73df87becc805d42
 ║  "Rutas Destacadas" (datos desde HomeController + componente cartaRuta),     ║
 ║  novedades, newsletter y enlaces a otras secciones.                         ║
 ║  Estilos del hero (animate-fade-in-up, delay-*) y del carrusel (scrollbar-  ║
@@ -54,6 +58,7 @@
         </svg>
     </div>
 </section>
+<<<<<<< HEAD
 <section id="seccion-clima" class="py-12 bg-white border-b border-gray-100" data-iconos-clima="{{ asset('assets/weather-icons-2.0.0/production/fill/darksky') }}">
     <div class="container mx-auto px-4">
         <div id="tarjeta-clima" class="max-w-4xl mx-auto bg-white rounded-3xl p-8 shadow-xl border border-gray-100 flex flex-col md:flex-row items-center justify-between gap-8 transition-all duration-500 hover:shadow-2xl relative overflow-hidden">
@@ -91,6 +96,33 @@
             </div>
         </div>
     </div>
+=======
+
+<section id="seccion-tiempo" class="py-12 bg-white border-b border-gray-100">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto bg-gris-claro rounded-2xl p-8 flex flex-col md:flex-row items-center justify-around shadow-inner gap-6">
+            <div class="text-center md:text-left">
+                <h3 class="text-verde-bosque font-titulos font-bold text-2xl uppercase">Tiempo Actual</h3>
+                <span class="text-gray-500 font-medium flex items-center justify-center md:justify-start gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Alto Campoo, 1650m
+                </span>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="flex flex-col items-center">
+                    <span id="dato-temperatura" class="text-5xl font-bold text-negro-profundo">--°C</span>
+                    <span id="texto-condicion" class="text-sm text-gray-500">Cargando...</span>
+                </div>
+                <div class="h-12 w-px bg-gray-300"></div>
+
+            </div>
+        </div>
+    </div>
+    </div>
+>>>>>>> 42fe186395af32faf9ca41af73df87becc805d42
 </section>
 
 {{--
