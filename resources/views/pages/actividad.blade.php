@@ -39,7 +39,4 @@
 </section>
 
 @endsection
-
-@push('scripts')
-    @vite(['resources/js/activities/activities.js'])
-@endpush
+@vite(['resources/js/activities/activities.js'])

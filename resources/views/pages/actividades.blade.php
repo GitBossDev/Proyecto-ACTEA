@@ -104,9 +104,7 @@ CLASES PRINCIPALES:
 
 @endsection
 
-@push('scripts')
 {{--
 Carga del módulo de actividades.
 --}}
 @vite(['resources/js/activities/activities.js'])
-@endpush

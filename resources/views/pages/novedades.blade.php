@@ -128,9 +128,7 @@ CLASES PRINCIPALES:
 
 @endsection
 
-@push('scripts')
 {{--
 Carga del módulo de noticias.
 --}}
 @vite(['resources/js/news/news.js'])
-@endpush
