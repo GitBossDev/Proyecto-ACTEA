@@ -25,7 +25,7 @@ CÓMO MODIFICAR:
 -->
 <footer class="bg-verde-bosque text-blanco-nieve pt-12 pb-6 mt-auto border-t border-white/5">
     <div class="container mx-auto px-4 md:px-6 lg:px-8 xl:px-12">
-        
+
         <!-- 
         ═══════════════════════════════════════════════════════════════════════
         SECCIÓN 2: GRID DE CONTENIDO (4 COLUMNAS)
@@ -40,7 +40,7 @@ CÓMO MODIFICAR:
             - gap-12: Espacio amplio entre los bloques.
         -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-            
+
             <!-- SUBSECCIÓN 1: Patrocinadores/Sponsors -->
             <div class="flex flex-col space-y-4">
                 <!-- flex-wrap permite que si no caben, se pongan uno debajo de otro -->
@@ -49,9 +49,9 @@ CÓMO MODIFICAR:
                         brightness-0 invert: Hace que los logos de color se vuelvan blancos 
                         para que queden elegantes sobre el fondo oscuro. 
                     -->
-                    <img src="{{ asset('assets/icons/sponsor1.webp') }}" alt="Gobierno de Cantabria" class="h-14 lg:h-12 w-auto object-contain brightness-0 invert transition-opacity" aria-label="Gobierno de Cantabria">
-                    <img src="{{ asset('assets/icons/sponsor2.png') }}" alt="Cantur" class="h-12 lg:h-12   w-auto object-contain brightness-0 invert transition-opacity" aria-label="Cantur">
-                    <img src="{{ asset('assets/icons/sponsor3.png') }}" alt="Cantabria Infinita" class="h-16 lg:h-12 w-auto object-contain brightness-0 invert transition-opacity" aria-label="Cantabria Infinita">
+                    <img src="{{ asset('assets/icons/sponsor1.webp') }}" alt="Gobierno de Cantabria" class="h-16 w-auto object-contain brightness-0 invert transition-opacity mb-2">
+                    <img src="{{ asset('assets/icons/sponsor2.png') }}" alt="Cantur" class="h-16 w-auto object-contain brightness-0 invert transition-opacity mb-2">
+                    <img src="{{ asset('assets/icons/sponsor3.png') }}" alt="Cantabria Infinita" class="h-16 w-auto object-contain brightness-0 invert transition-opacity">
                 </div>
             </div>
 
@@ -74,7 +74,9 @@ CÓMO MODIFICAR:
                     <p class="flex items-center space-x-3">
                         <span class="text-verde-claro">
                             <!-- SVG Mail -->
-                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true">
+                                <path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z" />
+                            </svg>
                         </span>
                         <a href="mailto:info@altocampoo.es" class="hover:underline">info@altocampoo.es</a>
                     </p>
@@ -82,7 +84,9 @@ CÓMO MODIFICAR:
                     <p class="flex items-center space-x-3">
                         <span class="text-verde-claro">
                             <!-- SVG Phone -->
-                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true"><path d="M162-120q-18 0-30-12t-12-30v-162q0-13 9-23.5t23-14.5l138-28q14-2 28.5 2.5T342-374l94 94q38-22 72-48.5t65-57.5q33-32 60.5-66.5T681-524l-97-98q-8-8-11-19t-1-27l26-140q2-13 13-22.5t25-9.5h162q18 0 30 12t12 30q0 125-54.5 247T631-329Q531-229 409-174.5T162-120Zm556-480q17-39 26-79t14-81h-88l-18 94 66 66ZM360-244l-66-66-94 20v88q41-3 81-14t79-28Zm358-356ZM360-244Z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true">
+                                <path d="M162-120q-18 0-30-12t-12-30v-162q0-13 9-23.5t23-14.5l138-28q14-2 28.5 2.5T342-374l94 94q38-22 72-48.5t65-57.5q33-32 60.5-66.5T681-524l-97-98q-8-8-11-19t-1-27l26-140q2-13 13-22.5t25-9.5h162q18 0 30 12t12 30q0 125-54.5 247T631-329Q531-229 409-174.5T162-120Zm556-480q17-39 26-79t14-81h-88l-18 94 66 66ZM360-244l-66-66-94 20v88q41-3 81-14t79-28Zm358-356ZM360-244Z" />
+                            </svg>
                         </span>
                         <a href="tel:+34942779000" class="hover:underline">+34 942 779 000</a>
                     </p>
@@ -90,7 +94,9 @@ CÓMO MODIFICAR:
                     <p class="flex items-center space-x-3 leading-relaxed">
                         <span class="text-verde-claro">
                             <!-- SVG Location -->
-                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor">
+                                <path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z" />
+                            </svg>
                         </span>
                         <a href="https://maps.app.goo.gl/bA8SmMNN1vd9C5vq9" class="hover:underline">Alto Campoo, Cantabria</a>
                     </p>
@@ -116,7 +122,7 @@ CÓMO MODIFICAR:
         Descripción: Franja final con iconos de redes sociales y créditos del proyecto.
         -->
         <div class="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
-            
+
             <!-- Redes Sociales: Bolas circulares con efecto hover -->
             <div class="flex items-center space-x-6">
                 <!-- Icono Facebook -->
