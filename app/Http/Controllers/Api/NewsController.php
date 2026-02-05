@@ -27,7 +27,7 @@ class NewsController extends Controller
      * 
      * Query params:
      * - lang: es|en (default: es)
-     * - per_page: int (default: 10, max: 50)
+    * - per_page: int (default: 6, max: 50)
      * - page: int (default: 1)
      * 
      * @param Request $request
@@ -42,7 +42,8 @@ class NewsController extends Controller
             'page' => 'sometimes|integer|min:1',
         ]);
 
-        $perPage = $validated['per_page'] ?? 10;
+        // Cambio: forzar 6 noticias por pagina.
+        $perPage = 6;
         $lang = $validated['lang'] ?? 'es';
 
         try {

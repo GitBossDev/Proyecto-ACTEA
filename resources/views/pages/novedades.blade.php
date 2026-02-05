@@ -55,7 +55,7 @@
         - grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10: Grid responsive para las tarjetas.
     --}}
     {{-- CONTENEDOR DINÁMICO (Donde el JS inyectará las tarjetas) --}}
-    <div id="noticias-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+    <div id="noticias-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 mt-6 md:mt-8 px-4 md:px-10">
         <div class="col-span-full text-center py-20">
             <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-verde-bosque"></div>
         </div>
@@ -108,8 +108,8 @@ CLASES PRINCIPALES:
         </div>
 
         <div class="p-8 flex flex-col flex-grow">
-            <!-- card-title => Título tarjeta -->
-            <h3 class="card-title font-titulos text-4xl font-bold text-verde-bosque mb-4"></h3>
+            <!-- card-title => Titulo tarjeta (line-clamp-3 para cortar en 3 lineas) -->
+            <h3 class="card-title font-titulos text-4xl font-bold text-verde-bosque mb-4 line-clamp-2"></h3>
             <!-- card-date span => Fecha -->
             <div class="card-date flex items-center text-gray-400 text-xm mb-4 italic">
                 <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

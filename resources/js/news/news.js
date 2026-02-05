@@ -1,229 +1,262 @@
 /**
- * Gestor de Noticias - Entorno de Pruebas con JSON estático
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * 📰 Gestor de Noticias - Conexión Dinámica con Backend Laravel
+ * ═══════════════════════════════════════════════════════════════════════════════
  *
- * Mapeo visual (según imagen suministrada):
- * - Header / Hero:
- * - Título principal: ubica en Blade -> <h1> (Últimas Novedades)
- * - Subtítulo: ubica en Blade -> <p> (texto breve bajo título)
- * - Tarjeta de noticia (plantilla #news-card-template):
- * - Imagen: .card-img
- * - Fecha: .card-date span
- * - Título tarjeta: .card-title
- * - Subtítulo/extracto: .card-excerpt
- * - Paginación: contenedor #paginacion-container (botones generados por JS)
+ * Funcionalidades:
+ * - Carga dinámica de noticias desde /api/news (MySQL)
+ * - Paginación automática con botones navegables
+ * - Renderización de tarjetas con lazy loading de imágenes
+ * - Manejo robusto de errores con reintentos
+ * - Debugging habilitado desde consola: window.newsManager.debug = true
+ *
+ * Elementos HTML requeridos:
+ * - #noticias-container: Grid donde se inyectan las tarjetas
+ * - #paginacion-container: Contenedor de botones de paginación
+ * - #news-card-template: Template HTML de tarjeta (plantilla)
  */
-// No sobrescribimos `window.newsManager` si ya existe (permite activar `debug` desde consola
-// antes de que el script se cargue). Mezclamos las propiedades nuevas sobre el objeto
-// existente para no perder configuraciones previas.
+
+// No sobrescribimos window.newsManager si ya existe
 window.newsManager = window.newsManager || {};
 Object.assign(window.newsManager, {
-    // Configuración de init / retries para evitar condiciones de carrera al cargar el DOM
+    // Configuración de inicialización
     initAttempts: 0,
     MAX_INIT_ATTEMPTS: 5,
     INIT_RETRY_DELAY_MS: 200,
 
-    // Si se necesita ver logs en desarrollo, activar `debug` desde la consola: window.newsManager.debug = true
+    // Configuración de API
+    API_TIMEOUT: 10000,      // 10 segundos timeout
+    API_RETRY_COUNT: 2,       // Reintentar hasta 2 veces
+    API_RETRY_DELAY: 1000,    // 1 segundo entre reintentos
+    CACHE_TTL: 5 * 60 * 1000, // Cache de 5 minutos
+
+    // Estado interno
     debug: window.newsManager.debug ?? false,
+    currentPage: 1,
+    cache: {},
+    isLoading: false,
+
+    // Logger condicionado al flag de debug
     _log(type, ...args) {
         try {
             if (this.debug && window.console && typeof window.console[type] === 'function') {
-                window.console[type](...args);
+                window.console[type]('[newsManager]', ...args);
             }
         } catch (e) { /* no-op */ }
     },
 
     // Placeholder SVG para imágenes que fallen
+    // SVG inline para reemplazar imágenes que fallen
     placeholderSvg: (function(){
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="Arial, sans-serif" font-size="24">Sin imagen</text></svg>';
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     })(),
 
-    // Elementos DOM serán obtenidos en init() para evitar referencias nulas si el script se ejecuta
+    // Elementos DOM (obtenidos en init)
     container: null,
     paginationContainer: null,
     template: null,
 
-    // JSON de Listado (Inyectado directamente para pruebas)
-    // Estructura actualizada: paginación 'meta' + 'links' top-level (first/last/next/prev)
-    mockListResponse: {
-        "data": [
-            {
-                "id": 3,
-                "title": "Inicio de nueva temporada 2025-2026 de esquí",
-                "slug": "inicio-de-nueva-temporada-2025-2026-de-esqui",
-                "excerpt": "La Estación de Esquí y Montaña Alto Campoo intensifica durante estas semanas los preparativos de cara al inicio de la temporada 2025-2026 y avanza con los proyectos iniciados este verano e incluidos en el plan de mejora y modernización de la instalación impulsado por la Consejería de Cultura, Turismo y Deporte a través de Cantur, la empresa pública encargada de su gestión. <br><br>Las obras de mejora han centrado sus esfuerzos en la renovación de las infraestructuras esenciales para garantizar una temporada segura y cómoda para todos los visitantes. Entre las actuaciones destacadas se encuentra la modernización del sistema de innivación artificial, que permitirá ampliar el período de disfrute de las pistas incluso en condiciones meteorológicas adversas. <br><br>La renovación de las zonas comunes también ha sido una prioridad este verano. Las cafeterías y restaurantes de la estación han sido remozados, ofreciendo espacios más amplios y confortables donde los esquiadores podrán reponer fuerzas y disfrutar de la gastronomía local. Los vestuarios y taquillas también se han actualizado para ofrecer mayor comodidad a los visitantes. <br><br>El equipo de monitores y el personal de pistas ya se encuentra en fase de formación y actualización de protocolos de seguridad. Se han incorporado nuevos profesionales especializados en rescate en montaña y primeros auxilios, reforzando así la capacidad de respuesta ante cualquier eventualidad. <br><br>La previsión de apertura está fijada para principios de diciembre, aunque dependerá de las condiciones meteorológicas y del manto nivoso. Los abonos de temporada ya están disponibles con importantes descuentos para los que adquieran sus forfaits con antelación.",
-                "image": {
-                    "url": "/assets/img/noticia1index.jpg",
-                    "preview_url": "/assets/img/noticia1index.jpg"
-                },
-                "published_at": "2025-01-01T12:35:24+00:00",
-                "author": {
-                    "id": 2,
-                    "name": "Diego Actea"
-                }
-            },
-            {
-                "id": 4,
-                "title": "Nueva máquina pisapistas en Alto Campoo",
-                "slug": "nueva-maquina-pisapistas-en-alto-campoo",
-                "excerpt": "El Consejero de Turismo visita Alto Campoo con motivo de la incorporación de una nueva máquina pisapistas, dotada con tecnología SNOWsat, que se suma a las cuatro máquinas ya existentes en la estación. <br><br>El consejero de Cultura, Turismo y Deporte, Luis Martínez Abad, ha visitado hoy la Estación de Esquí y Montaña Alto Campoo con motivo de la recepción de la segunda máquina pisapistas adquirida este último año en la instalación.<br><br>Con la llegada de esta segunda máquina, cuyo coste ha ascendido a 654.000 euros, la dotación de la estación cántabra se ve aumentada a cinco pisapistas.<br><br>principal objetivo de la inversión, 1,3 millones por las dos nuevas máquinas, es mejorar la calidad y el ritmo de preparación de pistas y dar mayor seguridad tanto a trabajadores como a los usuarios. La primera pisapistas ya funcionó en la temporada pasada.<br><br>Ambas corresponden al modelo PistenBully de la marca alemana Kassbohrer, que en España se distribuye a través de Casli, y cuentan con tecnología punta al llevar incorporado el sistema SNOWSat.  Este sistema utiliza los datos del GPS para generar una imagen cartográfica de las pistas y transferirla a la cabina para que el conductor conozca en tiempo real la profundidad de la nieve o los puntos y pistas que requieren más nieve o pisado de la misma.<br><br>«Estamos haciendo una apuesta importante por la estación de Alto Campoo, por renovarla, por impulsarla y seguimos en esta línea de trabajo que emprendimos ya hace dos años», ha afirmado el consejero, quien ha estado acompañado de Inés Mier, la directora general de Cantur, empresa pública que gestiona la estación, y de la directora de Alto Campoo, Cristina López.<br><br>La responsable de la estación ha señalado que con la incorporación de las dos últimas máquinas pisapistas Alto Campoo también gana en «autonomía».<br><br>«Vamos a tener muchísima más eficiencia a la hora de desarrollar los trabajos durante el invierno», ha explicar Cristina López, quien ha matizado que  contar con una flota de cinco máquinas «nos permitirá mantener el buen estado de las pistas, en caso de posibles roturas o averías de las máquinas más antiguas».",
-                "image": {
-                    "url": "/assets/img/noticia2index.jpg",
-                    "preview_url": "/assets/img/noticia2index.jpg"
-                },
-                "published_at": "2024-02-02T12:35:10+00:00",
-                "author": {
-                    "id": 1,
-                    "name": "Admin ACTEA"
-                }
-            }
-        ],
-        "links": {
-            "first": "http://127.0.0.1:8000/api/news?page=1",
-            "last": "http://127.0.0.1:8000/api/news?page=1",
-            "prev": null,
-            "next": null
-        },
-        "meta": {
-            "current_page": 1,
-            "from": 1,
-            "last_page": 1,
-            "links": [
-                {
-                    "url": null,
-                    "label": "&laquo; Previous",
-                    "page": null,
-                    "active": false
-                },
-                {
-                    "url": "http://127.0.0.1:8000/api/news?page=1",
-                    "label": "1",
-                    "page": 1,
-                    "active": true
-                },
-                {
-                    "url": null,
-                    "label": "Next &raquo;",
-                    "page": null,
-                    "active": false
-                }
-            ],
-            "path": "http://127.0.0.1:8000/api/news",
-            "per_page": 10,
-            "to": 2,
-            "total": 2
-        }
-    },
 
-    // JSON de Detalle (Inyectado directamente para pruebas)
-    mockDetailResponse: {
-        "data": {
-            "id": 4,
-            "title": "Test 4",
-            "slug": "test-4",
-            "content": "<p>test noticia</p>",
-            "image": {
-                "url": "/assets/img/noticia2index.jpg",
-                "preview_url": "/assets/img/noticia2index.jpg",
-                "description": null
-            },
-            "pdf": {
-                "url": "http://127.0.0.1:8000/minio-proxy/news/pdfs/01KGF561ZGEEBRQE4HWR73HA7B.pdf",
-                "filename": "Manual de LAMP",
-                "size": "270.89 KB"
-            },
-            "published_at": "2026-02-02T12:35:10+00:00",
-            "author": {
-                "id": 1,
-                "name": "Admin ACTEA"
-            },
-            "meta": {
-                "created_at": "2026-02-02T12:28:03+00:00",
-                "updated_at": "2026-02-02T12:35:10+00:00",
-                "available_languages": [
-                    "es"
-                ]
-            }
-        }
-    },
-
+    // Inicializa referencias DOM y arranca la carga inicial
     init() {
-        this._log('log', "Iniciando newsManager en modo pruebas...");
+        this._log('log', 'Inicializando gestión dinámica de noticias...');
 
-        // Intentamos obtener referencias al DOM; si no existen todavía reintentamos unas veces
+        // Reintenta la inicialización hasta encontrar los elementos requeridos
         const tryInit = () => {
             this.container = document.getElementById('noticias-container');
             this.paginationContainer = document.getElementById('paginacion-container');
             this.template = document.getElementById('news-card-template');
 
             if (!this.container || !this.template) {
-                this.initAttempts = (this.initAttempts || 0) + 1;
+                this.initAttempts++;
                 if (this.initAttempts < this.MAX_INIT_ATTEMPTS) {
-                    this._log('warn', 'newsManager: elementos DOM faltantes, reintentando init', this.initAttempts);
+                    this._log('warn', `Reintentando init (${this.initAttempts}/${this.MAX_INIT_ATTEMPTS})`);
                     setTimeout(tryInit, this.INIT_RETRY_DELAY_MS);
                     return;
                 }
-
-                this._log('warn', 'newsManager: elementos DOM faltantes', { container: this.container, template: this.template });
+                this._log('error', 'No se encontraron elementos necesarios después de los reintentos');
                 return;
             }
 
+            this._log('log', 'Elementos encontrados, cargando noticias...');
             this.fetchNews(1);
         };
 
         tryInit();
     },
 
-    async fetchNews(page = 1) {
-        const url = `/api/news?page=${encodeURIComponent(page)}`;
-        try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            this._log('debug', 'newsManager.fetchNews: respuesta API', data);
+    /**
+     * Limpia el caché (útil para forzar recarga)
+     */
+    // Limpia caché local de peticiones
+    clearCache() {
+        this.cache = {};
+        this._log('log', 'Caché limpiado');
+    },
 
-            // Detectamos varias formas en que la API puede devolver la lista
-            let list = [];
-            let meta = { links: [] };
+    /**
+     * Recarga manualmente las noticias de la página actual
+     */
+    // Fuerza recarga de la pagina actual
+    reload() {
+        this._log('log', 'Recargando noticias...');
+        this.clearCache();
+        this.fetchNews(this.currentPage);
+    },
 
-            if (Array.isArray(data)) {
-                // Respuesta directa: [ ... ]
-                list = data;
-            } else if (Array.isArray(data.data)) {
-                // Forma común: { data: [ ... ], meta: { ... } }
-                list = data.data;
-                meta = data.meta || {};
-            } else if (Array.isArray(data.data?.data)) {
-                // Caso anidado: { data: { data: [ ... ], meta: {...} } }
-                list = data.data.data;
-                meta = data.data.meta || data.meta || {};
-            } else {
-                // No hay lista reconocible
-                list = [];
-                meta = data.meta || data.data?.meta || { links: [] };
+    /**
+     * Obtiene la URL base de la API
+     * Permite detección automática de desarrollo vs producción
+     */
+    // Determina el host base de la API segun entorno
+    getApiBaseURL() {
+        if (window.apiConfig) {
+            return window.apiConfig.getBaseURL();
+        }
+        // Fallback si apiConfig no está cargado
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            return 'http://localhost:8000/api';
+        }
+        return 'https://proyectoactea.com/api';
+    },
+
+    /**
+     * Realiza una petición a la API con reintentos
+     */
+    // Peticion GET con reintentos, timeout y cache
+    async fetchFromAPI(endpoint, params = {}) {
+        // Construir URL con query params
+        const url = new URL(endpoint, this.getApiBaseURL());
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null) {
+                url.searchParams.append(key, value);
             }
+        });
+
+        const cacheKey = url.toString();
+        
+        // Verificar cache
+        if (this.cache[cacheKey] && Date.now() - this.cache[cacheKey].timestamp < this.CACHE_TTL) {
+            this._log('debug', 'Usando datos en caché para:', cacheKey);
+            return { ok: true, data: this.cache[cacheKey].data };
+        }
+
+        let lastError = null;
+
+        // Reintentos con backoff exponencial
+        for (let attempt = 0; attempt <= this.API_RETRY_COUNT; attempt++) {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), this.API_TIMEOUT);
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // Guardar en caché
+                this.cache[cacheKey] = {
+                    data: data,
+                    timestamp: Date.now()
+                };
+
+                this._log('debug', 'Respuesta API exitosa:', data);
+                return { ok: true, data: data };
+
+            } catch (err) {
+                lastError = err;
+                this._log('warn', `Intento ${attempt + 1}/${this.API_RETRY_COUNT + 1} fallido:`, err.message);
+
+                if (attempt < this.API_RETRY_COUNT) {
+                    const delay = this.API_RETRY_DELAY * Math.pow(2, attempt);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        this._log('error', 'Todos los intentos fallaron:', lastError);
+        return { ok: false, error: lastError };
+    },
+
+    /**
+     * Normaliza la respuesta de listado para soportar variantes de API
+     */
+    // Normaliza distintos formatos de respuesta del backend
+    normalizeListResponse(data) {
+        if (!data) {
+            return { list: [], meta: { links: [] } };
+        }
+
+        if (Array.isArray(data)) {
+            return { list: data, meta: { links: [] } };
+        }
+
+        if (Array.isArray(data.data)) {
+            return { list: data.data, meta: data.meta || { links: [] } };
+        }
+
+        if (Array.isArray(data.data?.data)) {
+            return { list: data.data.data, meta: data.data.meta || data.meta || { links: [] } };
+        }
+
+        return { list: [], meta: data.meta || { links: [] } };
+    },
+
+    // Carga pagina de noticias y actualiza UI
+    async fetchNews(page = 1) {
+        // Evita peticiones concurrentes
+        if (this.isLoading) return;
+        this.isLoading = true;
+
+        try {
+            const response = await this.fetchFromAPI('/api/news', { page });
+            
+            if (!response.ok) {
+                throw response.error;
+            }
+
+            const { list, meta } = this.normalizeListResponse(response.data);
 
             this.renderCards(list);
             this.renderPagination(meta || { links: [] });
 
-            // Si la API devuelve 0 elementos en entorno local, hacer fallback a mock para pruebas
-            if (list.length === 0 && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
-                this._log('info', 'newsManager.fetchNews: API devolvió 0 elementos en entorno local, usando mock para pruebas.');
-                setTimeout(() => {
-                    this.renderCards(this.mockListResponse.data);
-                    this.renderPagination(this.mockListResponse.meta);
-                }, 0);
-            }
+            // Si no hay datos, renderCards mostrará el estado vacío
         } catch (err) {
-            this._log('warn', 'newsManager.fetchNews failed, usando datos de prueba:', err);
-            // Fallback a mock para entorno de pruebas. Mantenemos pequeño retardo por UX.
-            setTimeout(() => {
-                this.renderCards(this.mockListResponse.data);
-                this.renderPagination(this.mockListResponse.meta);
-            }, 400);
+            this._log('error', 'Error en fetchNews:', err);
+            this.showError('Error al cargar noticias. Intentalo de nuevo mas tarde.');
+        } finally {
+            this.isLoading = false;
         }
     },
 
+    /**
+     * Muestra un mensaje de error en la interfaz
+     */
+    // Inserta un mensaje de error en el grid de noticias
+    showError(message) {
+        if (this.container) {
+            const error = document.createElement('div');
+            error.className = 'col-span-full text-center py-8 text-red-500 bg-red-50 rounded-lg border border-red-200';
+            error.innerHTML = `<p class="font-bold">${message}</p>`;
+            this.container.appendChild(error);
+        }
+    },
+
+    // Ordena noticias por fecha descendente
     ordenarPorFecha(newsItems) {
         /**
          * Ordena las noticias de más reciente a más antigua basándose en la fecha de publicación.
@@ -249,21 +282,25 @@ Object.assign(window.newsManager, {
         });
     },
 
+    // Renderiza tarjetas en el contenedor principal
     renderCards(newsItems) {
+        /**
+         * Renderiza las tarjetas de noticias con imágenes lazy-loaded
+         */
         if (!this.container || !this.template) {
-            this._log('warn', 'newsManager.renderCards: elemento container/template no disponible');
+            this._log('warn', 'Container o template no disponible');
             return;
         }
 
-        // Usamos remove.child para la limpieza
-        while (this.container.firstChild) this.container.removeChild(this.container.firstChild);
+        // Limpiar contenedor
+        while (this.container.firstChild) {
+            this.container.removeChild(this.container.firstChild);
+        }
 
-        this._log('debug', 'newsManager.renderCards: renderizando', newsItems.length, 'items');
+        this._log('debug', 'Renderizando', newsItems.length, 'tarjetas');
 
         try {
-            // Comprobamos si hay elementos
             if (!Array.isArray(newsItems) || newsItems.length === 0) {
-                // En caso de que no los haya, mostramos una división con mensaje de noticias vacias para el usuario
                 const empty = document.createElement('div');
                 empty.className = 'col-span-full text-center py-12 text-gray-500';
                 empty.textContent = 'No hay noticias disponibles en este momento.';
@@ -271,109 +308,201 @@ Object.assign(window.newsManager, {
                 return;
             }
 
-            // Ordenar noticias por fecha (más reciente a más antigua)
+            // Ordenar por fecha (más reciente primero)
             const sortedNews = this.ordenarPorFecha(newsItems);
 
-            sortedNews.forEach(item => {
+            sortedNews.forEach((item, index) => {
                 const clone = this.template.content.cloneNode(true);
 
-                // Imagen de la tarjeta
-                // NOTA: en el listado se utiliza `image.preview_url` (thumbnail). Si no existe, cae a `image.url`.
+                // Imagen con lazy loading
                 const img = clone.querySelector('.card-img');
                 if (img) {
-                    const thumb = item.image?.preview_url || item.image?.url || '';
-                    // Para depuración, guardamos la URL en data- y establecemos loading lazy
-                    img.dataset.src = thumb;
+                    const imageUrl = item.image_preview || item.image?.preview_url || item.image?.url || '';
+                    
+                    // Usar loading="lazy" nativo del navegador
                     img.loading = 'lazy';
                     img.alt = item.title || 'Noticia';
-                    img.src = thumb;
-
-                    // Manejador de error para detectar 404/500 y proporcionar fallback visual
-                    img.addEventListener('error', (e) => {
-                        this._log('warn', 'newsManager: Error cargando imagen de tarjeta', { itemId: item.id, url: thumb, event: e });
-                        try {
-                            img.src = this.placeholderSvg;
-                        } catch (_) {
-                            // En caso de que algo falle, no hacemos nada más
-                        }
+                    img.src = imageUrl;
+                    
+                    // Fallback si la imagen no carga
+                    img.addEventListener('error', () => {
+                        this._log('warn', 'Error cargando imagen:', imageUrl);
+                        img.src = this.placeholderSvg;
                     }, { once: true });
                 }
 
-
-                // Título de la tarjeta
+                // Titulo
                 const title = clone.querySelector('.card-title');
                 if (title) title.textContent = item.title || '';
 
-                // Extracto (texto breve bajo el título)
+                // Extracto
                 const excerpt = clone.querySelector('.card-excerpt');
                 if (excerpt) excerpt.textContent = item.excerpt || '';
 
-                // Fecha de publicación (pequeño texto con icono)
+                // Fecha
                 const dateSpan = clone.querySelector('.card-date span');
-                let fecha = '';
-                if (item.published_at) {
-                    try {
-                        fecha = new Date(item.published_at).toLocaleDateString('es-ES', {
-                            day: '2-digit', month: 'long', year: 'numeric'
-                        });
-                    } catch (e) {
-                        this._log('warn', 'newsManager.renderCards: fecha inválida en item', item.id, item.published_at);
+                if (dateSpan) {
+                    if (item.published_at_formatted) {
+                        dateSpan.textContent = item.published_at_formatted;
+                    } else if (item.published_at) {
+                        try {
+                            const fecha = new Date(item.published_at).toLocaleDateString('es-ES', {
+                                day: '2-digit',
+                                month: 'long',
+                                year: 'numeric'
+                            });
+                            dateSpan.textContent = fecha;
+                        } catch (e) {
+                            this._log('warn', 'Fecha inválida:', item.published_at);
+                        }
                     }
                 }
-                if (dateSpan) dateSpan.textContent = fecha;
 
-                // Comportamiento al clicar la tarjeta (navegación a detalle por enlace amigable)
+                // Navegacion al click
                 const cardEl = clone.querySelector('.card-element');
-                if (cardEl) {
+                if (cardEl && item.slug) {
                     cardEl.style.cursor = 'pointer';
                     cardEl.addEventListener('click', () => {
-                        // Navegar directamente a la página de detalle
-                        if (item.slug) {
-                            window.location.href = `/novedades/${item.slug}`;
-                        }
+                        window.location.href = `/novedades/${encodeURIComponent(item.slug)}`;
                     });
                 }
 
                 this.container.appendChild(clone);
             });
+
+            // Inicializar Intersection Observer para imagenes si es soportado
+            this.initLazyLoadingObserver();
+
         } catch (err) {
-            console.error('newsManager.renderCards error:', err);
+            this._log('error', 'Error renderizando tarjetas:', err);
         }
     },
 
+    // Observa imagenes con data-src para cargar con "lazy loading"
+    initLazyLoadingObserver() {
+        if (!('IntersectionObserver' in window)) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    if (img.dataset.src && !img.src) {
+                        img.src = img.dataset.src;
+                    }
+                    observer.unobserve(img);
+                }
+            });
+        }, {
+            rootMargin: '50px' // Cargar 50px antes de entrar en vista
+        });
+
+        // Observar todas las imagenes lazy
+        this.container?.querySelectorAll('img[data-src]').forEach(img => {
+            observer.observe(img);
+        });
+    },
+
+    // Renderiza botones de paginacion en base a meta.links
     renderPagination(meta) {
-        // Paginación: genera los botones que se muestran en la parte inferior (ver UI 'paginación')
+        /**
+         * Renderiza los botones de paginación
+         */
         if (!this.paginationContainer) return;
-        // Limpiamos contenedor
+        
+        // Limpia el contenedor
         this.paginationContainer.textContent = '';
 
+        const totalPages = Number(meta?.last_page || 1);
+        if (Number.isFinite(totalPages) && totalPages <= 1) {
+            this.paginationContainer.classList.add('hidden');
+            return;
+        }
+
+        this.paginationContainer.classList.remove('hidden');
+
+        if (!meta.links || meta.links.length === 0) {
+            this._log('debug', 'Sin links de paginación');
+            return;
+        }
+
+        // Decodifica entidades HTML en labels del backend
         const decodeHtml = (html) => {
             const txt = document.createElement('textarea');
-            txt.innerHTML = html; // usamos un elemento para decodificar entidades HTML de forma segura
+            txt.innerHTML = html;
             return txt.value;
         };
+
+        const isFirstPage = Number(meta.current_page) === 1;
+        const isLastPage = Number(meta.current_page) === Number(meta.last_page);
 
         meta.links.forEach(link => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.textContent = decodeHtml(link.label);
-            btn.className = `px-4 py-2 rounded-lg font-bold ${link.active ? 'bg-verde-bosque text-white' : 'bg-white text-gray-400 border hover:bg-gray-50'}`;
+            let labelText = decodeHtml(link.label || '');
 
-            if (link.page) {
-                btn.addEventListener('click', () => this.fetchNews(link.page));
+            // Cambio: forzar textos de paginacion en castellano (Anterior/Siguiente).
+            const normalizedLabel = labelText.toLowerCase().trim();
+            if (normalizedLabel === 'pagination.previous' || /previous|«/i.test(labelText)) {
+                labelText = 'Anterior';
+            } else if (normalizedLabel === 'pagination.next' || /next|»/i.test(labelText)) {
+                labelText = 'Siguiente';
+            }
+
+            btn.textContent = labelText;
+
+            // Oculta el boton de pagina previa en la primera pagina.
+            if ((isFirstPage || (!link.url && !link.page)) && /previous|anterior|«/i.test(labelText)) {
+                return;
+            }
+
+            // Oculta el boton de pagina siguiente en la ultima pagina.
+            if ((isLastPage || (!link.url && !link.page)) && /next|siguiente|»/i.test(labelText)) {
+                return;
+            }
+            
+            const isActive = link.active;
+            const isDisabled = !link.url && !link.page;
+
+            btn.className = `px-4 py-2 rounded-lg font-bold transition-all ${
+                isActive 
+                    ? 'bg-verde-bosque text-white' 
+                    : isDisabled
+                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                    : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50 active:scale-95'
+            }`;
+
+            if (isDisabled) {
+                btn.disabled = true;
+            } else if (link.page) {
+                // Cuando API da el numero de pagina directamente
+                btn.addEventListener('click', () => {
+                    this._log('debug', 'Navegando a página:', link.page);
+                    this.currentPage = link.page;
+                    this.fetchNews(link.page);
+                    // Scroll al top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
             } else if (link.url) {
+                // Cuando API da la URL completa con ?page=
                 try {
                     const url = new URL(link.url, window.location.origin);
                     const pageParam = url.searchParams.get('page');
-                    if (pageParam) btn.addEventListener('click', () => this.fetchNews(pageParam));
+                    if (pageParam) {
+                        btn.addEventListener('click', () => {
+                            this._log('debug', 'Navegando a página (desde URL):', pageParam);
+                            this.currentPage = pageParam;
+                            this.fetchNews(pageParam);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                    }
                 } catch (e) {
-                    // URL inválida -> no hacemos nada
+                    this._log('warn', 'URL inválida en paginación:', link.url);
                 }
             }
 
             this.paginationContainer.appendChild(btn);
         });
-    }
+    },
 });
 
 if (document.readyState === 'loading') {
