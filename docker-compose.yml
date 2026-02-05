@@ -101,7 +101,8 @@ services:
       - actea_network
   # Servicio de traducción LibreTranslate
   libretranslate:
-    image: libretranslate/libretranslate:latest
+    # CAMBIO IMPORTANTE: Usamos la v1.5.2 en lugar de latest
+    image: libretranslate/libretranslate:v1.5.2
     container_name: actea_libretranslate
     restart: unless-stopped
     # Nota: Puerto interno. Coolify gestiona acceso externo si es necesario
@@ -126,8 +127,9 @@ services:
       interval: 30s
       timeout: 15s
       retries: 5
-      start_period: 180s  # 3 minutos para que LibreTranslate inicie completamente
-    
+      start_period: 20s  # 3 minutos para que LibreTranslate inicie completamente
+    volumes:
+      - lt_data:/home/libretranslate/.local
     networks:
       - actea_network
 
@@ -142,12 +144,9 @@ services:
     #   - "${MINIO_CONSOLE_PORT:-9001}:9001"  # Console Web UI
     environment:
       # Credenciales de acceso (usar variables o valores por defecto)
-      MINIO_ROOT_USER: "${AWS_ACCESS_KEY_ID:-actea_admin}"
-      MINIO_ROOT_PASSWORD: "${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!}"
-      
-      # Configuración regional
-      MINIO_REGION: "${AWS_DEFAULT_REGION:-us-east-1}"
-      
+      MINIO_ROOT_USER: actea_admin
+      MINIO_ROOT_PASSWORD: ActeaSecure2026!
+      MINIO_REGION: us-east-1
     command: server /data --console-address ":9001"
     
     volumes:
@@ -173,14 +172,7 @@ services:
       minio:
         condition: service_started  # No esperar healthy, solo que inicie
     entrypoint: >
-      /bin/sh -c "
-      sleep 5;
-      mc alias set myminio http://minio:9000 ${AWS_ACCESS_KEY_ID:-actea_admin} ${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!};
-      mc mb myminio/${AWS_BUCKET:-actea} --ignore-existing;
-      mc anonymous set download myminio/${AWS_BUCKET:-actea};
-      echo 'MinIO setup completado';
-      exit 0;
-      "
+      /bin/sh -c " sleep 5; mc alias set myminio http://minio:9000 actea_admin ActeaSecure2026!; mc mb myminio/actea --ignore-existing; mc anonymous set download myminio/actea; exit 0; "
     networks:
       - actea_network
 
@@ -194,6 +186,8 @@ volumes:
   db_data:
     driver: local
   minio_data:
+    driver: local
+      lt_data:
     driver: local
   storage_data:
     driver: local
