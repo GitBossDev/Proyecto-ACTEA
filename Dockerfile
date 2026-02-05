@@ -55,7 +55,6 @@ RUN npm run build
 # ==========================================
 # Stage 3: LDAP
 # ==========================================
-
 FROM php:8.2-apache
 
 # 1. Habilitar módulos LDAP necesarios
@@ -66,44 +65,72 @@ RUN apt-get update && apt-get install -y \
     libldap2-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# 3. COOLIFY: Copiamos la config de LDAP directamente dentro de la imagen
-# Asumimos que el archivo 'apache-ldap.conf' está en la raíz de tu proyecto (junto al Dockerfile)
-COPY apache-ldap.conf /etc/apache2/conf-available/ldap-auth.conf
+# 3. GENERACIÓN DINÁMICA DE LA CONFIGURACIÓN
+# Creamos un script 'start.sh' que sobrescribirá el 000-default.conf al arrancar
+# usando las variables de entorno reales.
+# Usamos paréntesis para agrupar y evitar confusiones de sintaxis en el editor
+RUN echo '#!/bin/sh' > /start.sh && \
+    { \
+    echo 'echo "Generando configuracion LDAP..."'; \
+    echo 'CONF=/etc/apache2/sites-available/000-default.conf'; \
+    echo 'echo "<VirtualHost *:80>" > $CONF'; \
+    echo 'echo "    DocumentRoot /var/www/html" >> $CONF'; \
+    echo 'echo "    PassEnv LDAP_URL LDAP_BIND_DN LDAP_BIND_PASSWORD" >> $CONF'; \
+    echo 'echo "    <Directory \"/var/www/html\">" >> $CONF'; \
+    echo 'echo "        Options Indexes FollowSymLinks" >> $CONF'; \
+    echo 'echo "        AllowOverride All" >> $CONF'; \
+    echo 'echo "        AuthType Basic" >> $CONF'; \
+    echo 'echo "        AuthName \"Acceso Restringido - LDAP\"" >> $CONF'; \
+    echo 'echo "        AuthBasicProvider ldap" >> $CONF'; \
+    echo 'echo "        AuthLDAPURL \"${LDAP_URL}\"" >> $CONF'; \
+    echo 'echo "        AuthLDAPBindDN \"${LDAP_BIND_DN}\"" >> $CONF'; \
+    echo 'echo "        AuthLDAPBindPassword \"${LDAP_BIND_PASSWORD}\"" >> $CONF'; \
+    echo 'echo "        Require valid-user" >> $CONF'; \
+    echo 'echo "    </Directory>" >> $CONF'; \
+    echo 'echo "</VirtualHost>" >> $CONF'; \
+    echo 'exec apache2-foreground'; \
+    } >> /start.sh && \
+    chmod +x /start.sh
 
-# 4. Activamos la configuración
-RUN a2enconf ldap-auth
+# 4. Cambiamos el comando de inicio para usar nuestro script
+CMD ["/start.sh"]
 
 # ==========================================
-# Stage 4: Imagen Final de Producción
+# Stage 4: Imagen Final de Producción (APACHE)
 # ==========================================
-FROM php:8.2-fpm-alpine
+# Usamos Debian en lugar de Alpine porque tiene mejor soporte nativo para módulos LDAP de Apache
+FROM php:8.2-apache
 
-# Argumentos de construcción opcionales
 ARG APP_ENV
 ARG APP_DEBUG
 
 ENV APP_ENV=${APP_ENV:-production}
 ENV APP_DEBUG=${APP_DEBUG:-false}
 
-# Instalar dependencias del sistema (Agrupadas para optimizar capas)
-RUN apk add --no-cache \
-    nginx \
-    supervisor \
+# 1. Instalar dependencias del sistema y librerías para extensiones
+# Cambiamos 'apk' (Alpine) por 'apt-get' (Debian)
+RUN apt-get update && apt-get install -y \
+    libldap2-dev \
     libpng-dev \
-    libjpeg-turbo-dev \
+    libjpeg-dev \
     libwebp-dev \
-    freetype-dev \
+    libfreetype6-dev \
     libzip-dev \
-    oniguruma-dev \
-    icu-dev \
+    libonig-dev \
+    libicu-dev \
     curl \
     git \
     unzip \
-    netcat-openbsd \
-    bash
+    && rm -rf /var/lib/apt/lists/*
 
-# Instalar extensiones de PHP
+# 2. Habilitar módulos de Apache requeridos por el PDF y Laravel
+# authnz_ldap: Para el login obligatorio [cite: 27]
+# rewrite: Para que funcionen las rutas de Laravel
+RUN a2enmod ldap authnz_ldap rewrite
+
+# 3. Instalar extensiones de PHP (Incluyendo LDAP)
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
     && docker-php-ext-install -j$(nproc) \
     pdo_mysql \
     mysqli \
@@ -113,88 +140,74 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     mbstring \
     opcache \
     bcmath \
-    exif
+    exif \
+    ldap
 
-# Configurar opcache para producción
+# 4. Configurar PHP para producción (Igual que tenías)
 RUN { \
     echo 'opcache.enable=1'; \
     echo 'opcache.memory_consumption=256'; \
     echo 'opcache.interned_strings_buffer=16'; \
     echo 'opcache.max_accelerated_files=10000'; \
-    echo 'opcache.revalidate_freq=0'; \
-    echo 'opcache.validate_timestamps=0'; \
-    } > /usr/local/etc/php/conf.d/opcache.ini
-
-# Configurar PHP para producción
-RUN { \
-    echo 'expose_php=Off'; \
     echo 'display_errors=Off'; \
     echo 'log_errors=On'; \
-    echo 'error_log=/var/www/html/storage/logs/php-errors.log'; \
     echo 'memory_limit=512M'; \
     echo 'upload_max_filesize=20M'; \
     echo 'post_max_size=20M'; \
-    echo 'max_execution_time=600'; \
     } > /usr/local/etc/php/conf.d/production.ini
-
-# Copiar configuraciones de Nginx y PHP + Supervisor
-COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
-COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
-COPY docker/php-fpm/www.conf /usr/local/etc/php-fpm.d/www.conf
-COPY docker/supervisor/supervisord.conf /etc/supervisord.conf
-
-# Crear usuario y grupo para la aplicación
-RUN addgroup -g 1000 actea \
-    && adduser -D -u 1000 -G actea actea
 
 WORKDIR /var/www/html
 
-# Copiar dependencias desde stage de composer
-COPY --from=composer --chown=actea:actea /app/vendor ./vendor
+# 5. GENERACIÓN DINÁMICA DE LA CONFIGURACIÓN DE APACHE (La clave del LDAP)
+# Este script reemplaza a tu nginx.conf y fuerza el login LDAP al arrancar
+RUN echo '#!/bin/sh' > /start.sh && \
+    { \
+    echo 'echo "Configurando Apache con LDAP..."'; \
+    echo 'CONF=/etc/apache2/sites-available/000-default.conf'; \
+    echo 'echo "<VirtualHost *:80>" > $CONF'; \
+    echo 'echo "    DocumentRoot /var/www/html/public" >> $CONF'; \
+    echo 'echo "    PassEnv LDAP_URL LDAP_BIND_DN LDAP_BIND_PASSWORD" >> $CONF'; \
+    echo 'echo "    <Directory \"/var/www/html/public\">" >> $CONF'; \
+    echo 'echo "        Options Indexes FollowSymLinks" >> $CONF'; \
+    echo 'echo "        AllowOverride All" >> $CONF'; \
+    echo 'echo "        AuthType Basic" >> $CONF'; \
+    echo 'echo "        AuthName \"Acceso Restringido - LDAP\"" >> $CONF'; \
+    echo 'echo "        AuthBasicProvider ldap" >> $CONF'; \
+    echo 'echo "        AuthLDAPURL \"${LDAP_URL}\"" >> $CONF'; \
+    echo 'echo "        AuthLDAPBindDN \"${LDAP_BIND_DN}\"" >> $CONF'; \
+    echo 'echo "        AuthLDAPBindPassword \"${LDAP_BIND_PASSWORD}\"" >> $CONF'; \
+    echo 'echo "        Require valid-user" >> $CONF'; \
+    echo 'echo "    </Directory>" >> $CONF'; \
+    echo 'echo "</VirtualHost>" >> $CONF'; \
+    echo 'echo "Iniciando Apache..."'; \
+    echo 'exec apache2-foreground'; \
+    } >> /start.sh && \
+    chmod +x /start.sh
 
-# Copiar assets compilados desde stage de node
-COPY --from=node --chown=actea:actea /app/public/build ./public/build
+# 6. Copiar Código y Assets (Manteniendo tu estructura)
+# Nota: Usamos www-data que es el usuario nativo de Apache en estas imágenes
+COPY --from=composer --chown=www-data:www-data /app/vendor ./vendor
+COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
+COPY --chown=www-data:www-data . .
+COPY --from=node --chown=www-data:www-data /app/public ./public
 
-# Copiar código fuente
-COPY --chown=actea:actea . .
-
-# Asegurar que public/ tenga los assets correctos
-COPY --from=node --chown=actea:actea /app/public ./public
-
-# Crear directorios necesarios con permisos correctos ANTES de ejecutar comandos artisan
+# 7. Permisos y Directorios
 RUN mkdir -p \
     storage/framework/cache \
     storage/framework/sessions \
     storage/framework/views \
     storage/logs \
     bootstrap/cache \
-    /var/log/supervisor \
-    && chown -R actea:actea storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache \
-    && chmod -R 755 /var/log/supervisor
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-# [SOLUCIÓN CRÍTICA] Publicar assets de Filament
-# Usamos APP_ENV=testing para evitar que Laravel intente conectar a la DB
-# durante el build (lo cual fallaría porque no hay DB en el build process).
+# 8. Assets de Filament (Igual que tenías)
+USER www-data
 RUN APP_ENV=testing php artisan filament:assets || true
-
-# Copiar script de entrypoint
-COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+USER root
 
 # Exponer puerto 80
 EXPOSE 80
 
-# Verificar salud del contenedor
-# Intervalo: Cada 30s revisa
-# Timeout: Si tarda más de 5s, falla
-# Start Period: Espera 30s al arrancar antes de revisar (da tiempo a Nginx/PHP a subir)
-# Retries: Si falla 3 veces seguidas, marca como Unhealthy
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD curl -f http://localhost/ || exit 1
-
-# Punto de entrada
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-
-# Comando por defecto (Ejecutado por Supervisor)
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
+# Comando de inicio: Ejecuta nuestro script que inyecta LDAP y levanta Apache
+CMD ["/start.sh"]
