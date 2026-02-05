@@ -162,6 +162,15 @@ visibles en md+, aparecen al hacer hover en el grupo).
     </div>
 </section>
 
+{{--
+═══════════════════════════════════════════════════════════════════════════════
+SECCION: NOVEDADES
+═══════════════════════════════════════════════════════════════════════════════
+Datos desde HomeController: $noticiasRecientes (coleccion News).
+- Muestra las tres noticias más recientes
+- La primera noticia se muestra como destacada (col-span-2).
+- Las otras dos se muestran en tarjetas compactas.
+--}}
 <section id="novedades" class="py-20 bg-gris-claro">
     <div class="container mx-auto px-4">
         <div class="text-center mb-12">
@@ -171,28 +180,31 @@ visibles en md+, aparecen al hacer hover en el grupo).
             </h2>
         </div>
 
+        {{-- Noticia 1 --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @if(isset($noticias[0]))
+            @if($noticiasRecientes->isNotEmpty())
+            @php($noticiaPrincipal = $noticiasRecientes->first())
             <article class="md:col-span-2 group relative h-[450px] rounded-2xl overflow-hidden shadow-lg cursor-pointer">
-                <img src="{{ $noticias[0]['img'] ? asset($noticias[0]['img']) : 'https://placehold.co/800x600/004441/FFF?text=Actea+News' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                <img src="{{ $noticiaPrincipal->main_image_url ? $noticiaPrincipal->main_image_url : 'https://placehold.co/800x600/004441/FFF?text=Actea+News' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="{{ $noticiaPrincipal->title }}">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-8 flex flex-col justify-end">
-                    <span class="bg-verde-claro text-verde-bosque text-xs font-bold px-3 py-1 rounded w-fit mb-3">{{ $noticias[0]['fecha'] }}</span>
-                    <h3 class="text-white text-3xl font-bold mb-3 group-hover:text-verde-claro transition">{{ $noticias[0]['titulo'] }}</h3>
-                    <p class="text-gray-300 line-clamp-2">{{ $noticias[0]['extracto'] }}</p>
+                    <span class="bg-verde-claro text-verde-bosque text-xs font-bold px-3 py-1 rounded w-fit mb-3">{{ $noticiaPrincipal->published_at?->format('d M Y') }}</span>
+                    <h3 class="text-white text-3xl font-bold mb-3 group-hover:text-verde-claro transition">{{ $noticiaPrincipal->title }}</h3>
+                    <p class="text-gray-300 line-clamp-2">{{ \Illuminate\Support\Str::limit(strip_tags($noticiaPrincipal->content), 140) }}</p>
                 </div>
             </article>
             @endif
 
+            {{-- Noticias 2 y 3 --}}
             <div class="flex flex-col gap-6">
-                @foreach(array_slice($noticias, 1) as $noticia)
+                @foreach($noticiasRecientes->slice(1) as $noticia)
                 <article class="flex-1 bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col border border-gray-100 group">
                     <div class="h-32 overflow-hidden relative">
-                        <img src="{{ $noticia['img'] ? asset($noticia['img']) : 'https://placehold.co/400x300/e5e7eb/1f1f1f?text=Noticia' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <img src="{{ $noticia->main_image_preview_url ?? $noticia->main_image_url ?? 'https://placehold.co/400x300/e5e7eb/1f1f1f?text=Noticia' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="{{ $noticia->title }}">
                     </div>
                     <div class="p-5 flex flex-col justify-between flex-grow">
                         <div>
-                            <span class="text-xs font-bold text-gray-400 uppercase">{{ $noticia['fecha'] }}</span>
-                            <h4 class="text-lg font-bold text-verde-bosque mt-1 leading-tight group-hover:text-verde-claro transition">{{ $noticia['titulo'] }}</h4>
+                            <span class="text-xs font-bold text-gray-400 uppercase">{{ $noticia->published_at?->format('d M Y') }}</span>
+                            <h4 class="text-lg font-bold text-verde-bosque mt-1 leading-tight group-hover:text-verde-claro transition">{{ $noticia->title }}</h4>
                         </div>
                     </div>
                 </article>

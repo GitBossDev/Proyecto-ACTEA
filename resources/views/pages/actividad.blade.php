@@ -21,7 +21,6 @@
             <div class="p-6 md:p-10">
                 <div class="flex items-center justify-between mb-6">
                     <div class="text-gray-500 text-sm italic" id="actividad-fecha-wrapper"><span id="actividad-fecha-texto"></span></div>
-                    <div id="actividad-tags" class="flex gap-3"></div>
                 </div>
 
                 <div id="actividad-images" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>

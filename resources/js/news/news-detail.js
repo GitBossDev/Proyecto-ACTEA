@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             try { imgEl.src = (window.newsManager && window.newsManager.placeholderSvg) || ''; } catch (e) { /* no-op */ }
         }, { once: true });
 
-        // Contenido HTML (sanitizado si DOMPurify está disponible)
+        // Contenido HTML
         if (window.DOMPurify && typeof DOMPurify.sanitize === 'function') {
             contentEl.innerHTML = DOMPurify.sanitize(data.content || '');
         } else {
@@ -46,18 +46,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         fechaEl.textContent = fecha;
 
-        // Tags: no se usan en este despliegue — ocultamos contenedor si existe
         if (tagsContainer) {
             tagsContainer.classList.add('hidden');
         }
 
-        // Soportamos tanto objeto PDF como array de PDFs; solo mostramos máximo 1 (el primero)
         let pdf = data.pdf;
         if (Array.isArray(pdf)) pdf = pdf[0] || null;
 
         if (pdf && pdf.url) {
             pdfContainer.classList.remove('hidden');
-            // Construimos DOM en lugar de usar innerHTML para evitar inyecciones
             while (pdfWrapper.firstChild) pdfWrapper.removeChild(pdfWrapper.firstChild);
 
             const link = document.createElement('a');
@@ -98,7 +95,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (res.ok) {
             const json = await res.json();
-            // API devuelve { data: { ... } }
             render(json.data || json);
             return;
         }

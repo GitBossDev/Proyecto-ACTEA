@@ -1,5 +1,5 @@
 /**
- * Gestor de FAQ (Preguntas Frecuentes) - Entorno de Pruebas con JSON estático
+ * Gestor de FAQ (Preguntas Frecuentes) - Conexion dinamica con backend
  *
  * Mapeo visual (según imagen suministrada):
  *  - Header / Hero:
@@ -38,93 +38,16 @@ Object.assign(window.faqManager, {
     categoryTemplate: null,
     itemTemplate: null,
 
-    // JSON de FAQ (Inyectado directamente para pruebas)
-    // Estructura: array de categorías, cada una con título y lista de FAQs
-    mockFaqResponse: {
-        "data": [
-            {
-                "id": 1,
-                "category": "Información General",
-                "items": [
-                    {
-                        "id": 1,
-                        "question": "¿Cuál es el mejor momento para visitar Alto Campoo?",
-                        "answer": "Alto Campoo es un destino atractivo durante todo el año. En primavera y verano podrás disfrutar de temperaturas agradables ideales para senderismo. En otoño los bosques se tiñen de colores espectaculares. El invierno es perfecto para actividades de nieve y esquí."
-                    },
-                    {
-                        "id": 2,
-                        "question": "¿Necesito reservar con antelación?",
-                        "answer": "Para las rutas de libre acceso no es necesario reservar. Sin embargo, si deseas participar en actividades guiadas, talleres o experiencias especiales, te recomendamos reservar con al menos una semana de antelación, especialmente en temporada alta."
-                    },
-                    {
-                        "id": 3,
-                        "question": "¿Hay aparcamiento disponible?",
-                        "answer": "Sí, contamos con varios aparcamientos gratuitos en los principales puntos de acceso a las rutas. Durante los fines de semana y festivos en temporada alta, estos pueden llenarse, por lo que recomendamos llegar temprano."
-                    },
-                    {
-                        "id": 4,
-                        "question": "¿Es apto para familias con niños pequeños?",
-                        "answer": "Absolutamente. Tenemos rutas de diferentes niveles de dificultad. Las rutas marcadas como 'Baja' son perfectas para familias con niños pequeños. Además, ofrecemos actividades especiales diseñadas específicamente para los más pequeños."
-                    }
-                ]
-            },
-            {
-                "id": 2,
-                "category": "Rutas y Seguridad",
-                "items": [
-                    {
-                        "id": 5,
-                        "question": "¿Qué debo llevar para hacer una ruta?",
-                        "answer": "Te recomendamos llevar: calzado apropiado para montaña, ropa por capas, protección solar, agua suficiente, algo de comida, un pequeño botiquín, móvil cargado, y opcionalmente bastones de senderismo y un mapa de la zona."
-                    },
-                    {
-                        "id": 6,
-                        "question": "¿Hay cobertura de móvil en las rutas?",
-                        "answer": "La cobertura móvil varía según la zona y el operador. En las áreas más cercanas a los pueblos suele haber buena cobertura, pero en zonas de montaña puede ser limitada o inexistente. Siempre informa a alguien de tu plan de ruta antes de salir."
-                    },
-                    {
-                        "id": 7,
-                        "question": "¿Las rutas están señalizadas?",
-                        "answer": "Sí, todas nuestras rutas oficiales están debidamente señalizadas con postes indicadores y marcas de pintura. También proporcionamos mapas descargables en formato PDF y archivos KML para GPS."
-                    },
-                    {
-                        "id": 8,
-                        "question": "¿Qué hago en caso de emergencia?",
-                        "answer": "En caso de emergencia, llama al 112. Intenta proporcionar tu ubicación exacta. Si llevas la ruta descargada en el móvil, podrás indicar tus coordenadas. En nuestro centro de visitantes hay personal entrenado en primeros auxilios."
-                    }
-                ]
-            },
-            {
-                "id": 3,
-                "category": "Servicios e Instalaciones",
-                "items": [
-                    {
-                        "id": 9,
-                        "question": "¿Hay restaurantes o lugares donde comer?",
-                        "answer": "En Alto Campoo encontrarás varios restaurantes y bares. También hay áreas de picnic habilitadas en diferentes puntos. Te recomendamos llevar tu propia comida si planeas hacer rutas largas alejadas de los núcleos principales."
-                    },
-                    {
-                        "id": 10,
-                        "question": "¿Se admiten mascotas?",
-                        "answer": "Sí, las mascotas son bienvenidas en la mayoría de las rutas, siempre que vayan atadas y sus dueños recojan los excrementos. En algunas zonas protegidas puede haber restricciones específicas que estarán debidamente señalizadas."
-                    },
-                    {
-                        "id": 11,
-                        "question": "¿Hay alojamiento en la zona?",
-                        "answer": "Sí, en la zona de Alto Campoo y pueblos cercanos encontrarás una amplia variedad de opciones: hoteles, casas rurales, apartamentos y campings. Te recomendamos reservar con antelación, especialmente en temporada alta."
-                    },
-                    {
-                        "id": 12,
-                        "question": "¿Puedo alquilar equipo de senderismo?",
-                        "answer": "Sí, en nuestro centro de visitantes ofrecemos alquiler de bastones, mochilas, GPS y otros equipos básicos. Para actividades especializadas como esquí o escalada, contamos con tiendas especializadas en la zona."
-                    }
-                ]
-            }
-        ]
-    },
+    // Configuracion API
+    API_TIMEOUT: 10000,
+    API_RETRY_COUNT: 2,
+    API_RETRY_DELAY: 1000,
+
+    // Estado interno
+    isLoading: false,
 
     init() {
-        this._log('log', "Iniciando faqManager en modo pruebas...");
+        this._log('log', 'Inicializando gestion dinamica de FAQ...');
 
         // Intentamos obtener referencias al DOM; si no existen todavía reintentamos unas veces
         const tryInit = () => {
@@ -150,48 +73,108 @@ Object.assign(window.faqManager, {
         tryInit();
     },
 
+    // Obtiene las FAQ desde la API, con manejo de errores y reintentos, y luego las renderiza
     async fetchFaq() {
-        // Usamos el endpoint /api/faq para obtener las preguntas frecuentes
-        const url = '/api/faq';
+        if (this.isLoading) return;
+        this.isLoading = true;
+
         try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            this._log('debug', 'faqManager.fetchFaq: respuesta API', data);
+            const lang = document.documentElement.lang?.startsWith('en') ? 'en' : 'es';
+            const response = await this.fetchFromAPI('/api/faqs', { lang });
+            if (!response.ok) throw response.error;
 
-            // Detectamos varias formas en que la API puede devolver el FAQ
-            let categories = [];
-
-            if (Array.isArray(data)) {
-                // Respuesta directa: [ ... ]
-                categories = data;
-            } else if (Array.isArray(data.data)) {
-                // Forma común: { data: [ ... ] }
-                categories = data.data;
-            } else if (Array.isArray(data.data?.data)) {
-                // Caso anidado: { data: { data: [ ... ] } }
-                categories = data.data.data;
-            } else {
-                // No hay lista reconocible
-                categories = [];
-            }
-
+            const categories = this.normalizeFaqResponse(response.data);
             this.renderCategories(categories);
-
-            // Si la API devuelve 0 elementos en entorno local, hacer fallback a mock para pruebas
-            if (categories.length === 0 && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
-                this._log('info', 'faqManager.fetchFaq: API devolvió 0 elementos en entorno local, usando mock para pruebas.');
-                setTimeout(() => {
-                    this.renderCategories(this.mockFaqResponse.data);
-                }, 0);
-            }
         } catch (err) {
-            this._log('warn', 'faqManager.fetchFaq failed, usando datos de prueba:', err);
-            // Fallback a mock para entorno de pruebas
-            setTimeout(() => {
-                this.renderCategories(this.mockFaqResponse.data);
-            }, 400);
+            this._log('warn', 'faqManager.fetchFaq failed:', err);
+            this.renderCategories([]);
+        } finally {
+            this.isLoading = false;
         }
+    },
+
+    // Obtiene la URL base de la API, con lógica para desarrollo y producción
+    getApiBaseURL() {
+        if (window.apiConfig && typeof window.apiConfig.getBaseURL === 'function') {
+            return window.apiConfig.getBaseURL();
+        }
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            return 'http://localhost:8000/api';
+        }
+        return 'https://proyectoactea.com/api';
+    },
+
+    // Realiza una petición GET a la API con manejo de errores y reintentos
+    async fetchFromAPI(endpoint, params = {}) {
+        // Construir URL con parámetros de consulta
+        const url = new URL(endpoint, this.getApiBaseURL());
+        // Agregar parámetros de consulta a la URL
+        Object.entries(params).forEach(([key, value]) => {
+            // Solo agregar el parámetro si su valor no es undefined o null
+            if (value !== undefined && value !== null) {
+                // Agregar el parámetro a la URL
+                url.searchParams.append(key, value);
+            }
+        });
+
+        // Variable para almacenar el último error ocurrido en los intentos
+        let lastError = null;
+
+        // Intentar la petición con reintentos
+        for (let attempt = 0; attempt <= this.API_RETRY_COUNT; attempt++) {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), this.API_TIMEOUT);
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                return { ok: true, data };
+            } catch (err) {
+                lastError = err;
+                this._log('warn', `Intento ${attempt + 1}/${this.API_RETRY_COUNT + 1} fallido:`, err.message);
+
+                if (attempt < this.API_RETRY_COUNT) {
+                    const delay = this.API_RETRY_DELAY * Math.pow(2, attempt);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        return { ok: false, error: lastError };
+    },
+
+    normalizeFaqResponse(data) {
+        let categories = [];
+
+        if (Array.isArray(data)) {
+            categories = data;
+        } else if (Array.isArray(data?.data)) {
+            categories = data.data;
+        } else if (Array.isArray(data?.data?.data)) {
+            categories = data.data.data;
+        }
+
+        return categories.map((category) => ({
+            category: category.category || category.name || '',
+            items: Array.isArray(category.items)
+                ? category.items
+                : (Array.isArray(category.questions) ? category.questions : [])
+        }));
     },
 
     renderCategories(categories) {
@@ -230,13 +213,14 @@ Object.assign(window.faqManager, {
                     category.items.forEach(item => {
                         const itemClone = this.itemTemplate.content.cloneNode(true);
 
-                        // Establecer pregunta
+                        // Introducción de datos por HTML para permitir formato básico
+                        // Establecer pregunta (permitir HTML basico)
                         const questionText = itemClone.querySelector('.faq-question-text');
-                        if (questionText) questionText.textContent = item.question || '';
+                        if (questionText) questionText.innerHTML = this.sanitizeHtml(item.question || '');
 
-                        // Establecer respuesta
+                        // Establecer respuesta (permitir HTML basico)
                         const answerText = itemClone.querySelector('.faq-answer-text');
-                        if (answerText) answerText.textContent = item.answer || '';
+                        if (answerText) answerText.innerHTML = this.sanitizeHtml(item.answer || '');
 
                         // Obtener botón pregunta y div respuesta
                         const questionBtn = itemClone.querySelector('.faq-question');
@@ -273,6 +257,43 @@ Object.assign(window.faqManager, {
         } catch (err) {
             this._log('error', 'faqManager.renderCategories error:', err);
         }
+    }
+,
+    // Sanitiza HTML basico para evitar scripts/eventos peligrosos
+    sanitizeHtml(html) {
+        const template = document.createElement('template');
+        template.innerHTML = html;
+
+        const blockedTags = new Set(['script', 'style', 'iframe', 'object', 'embed']);
+        const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_ELEMENT, null);
+
+        const nodesToRemove = [];
+        while (walker.nextNode()) {
+            const el = walker.currentNode;
+            const tagName = el.tagName.toLowerCase();
+            if (blockedTags.has(tagName)) {
+                nodesToRemove.push(el);
+                continue;
+            }
+
+            // Eliminar atributos on* y javascript: en href/src
+            [...el.attributes].forEach((attr) => {
+                const name = attr.name.toLowerCase();
+                const value = attr.value || '';
+
+                if (name.startsWith('on')) {
+                    el.removeAttribute(attr.name);
+                    return;
+                }
+
+                if ((name === 'href' || name === 'src') && value.trim().toLowerCase().startsWith('javascript:')) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        }
+
+        nodesToRemove.forEach((node) => node.remove());
+        return template.innerHTML;
     }
 });
 
