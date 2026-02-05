@@ -124,14 +124,18 @@ RUN addgroup -g 1000 actea \
 
 WORKDIR /var/www/html
 
-# Copiar dependencias desde stage de composer
+# 1. Copiar código fuente PRIMERO
+COPY --chown=actea:actea . .
+
+# 2. Copiar dependencias de Composer
 COPY --from=composer --chown=actea:actea /app/vendor ./vendor
 
-# Copiar assets compilados desde stage de node
+# 3. Copiar assets compilados de Node AL FINAL (para sobrescribir cualquier cosa local)
 COPY --from=node --chown=actea:actea /app/public/build ./public/build
 
-# Copiar código fuente
-COPY --chown=actea:actea . .
+# Asegurar permisos y directorios
+RUN mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache \
+    && chown -R actea:actea storage bootstrap/cache
 
 # Asegurar que public/ tenga los assets correctos
 COPY --from=node --chown=actea:actea /app/public ./public
