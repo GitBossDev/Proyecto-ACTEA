@@ -22,13 +22,13 @@ El texto está centrado y superpuesto sobre la imagen con sombra para legibilida
 
 CLASES PRINCIPALES:
     - container mx-auto px-4 md:px-8 py-8: Contenedor centrado con padding responsive.
-    - relative w-full h-64: Bloque de altura fija para el hero.
+    - relative w-full h-96: Bloque de altura fija para el hero.
     - absolute inset-0 flex ... justify-center items-center: Centra el texto sobre la imagen.
     - brightness-75: Oscurece ligeramente la imagen para que el texto blanco destaque.
 --}}
 <section class="container mx-auto px-4 md:px-8 py-8">
 
-    <div class="relative w-full h-64 rounded-xl overflow-hidden mb-8 shadow-lg">
+    <div class="relative w-full h-96 rounded-xl overflow-hidden mb-8 shadow-lg">
         <img src="{{ asset('assets/img/herorutas.jpg') }}" alt="Imagen de fondo de rutas" class="w-full h-full object-cover brightness-75">
         <div class="absolute inset-0 flex flex-col justify-center items-center text-white">
             <h1 class="font-titulos text-4xl md:text-5xl font-bold uppercase tracking-wider drop-shadow-md">

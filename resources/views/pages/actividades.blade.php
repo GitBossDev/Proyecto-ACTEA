@@ -14,16 +14,16 @@
 
     CLASES PRINCIPALES:
         - container mx-auto px-4 md:px-8 py-8: Contenedor centrado con padding responsive.
-        - relative w-full h-64: Bloque de altura fija para el hero.
+        - relative w-full h-96: Bloque de altura fija para el hero.
         - absolute inset-0 flex ... justify-center items-center: Centra el texto sobre la imagen.
         - brightness-75: Oscurece ligeramente la imagen para que el texto blanco destaque.
     --}}
-    <div class="relative w-full h-64 rounded-xl overflow-hidden mb-8 shadow-lg">
+    <div class="relative w-full h-96 rounded-xl overflow-hidden mb-8 shadow-lg">
         <!-- Hero — Imagen principal de la página -->
         <img src="{{ asset('assets/img/heroactividades.jpg') }}" alt="Actividades Alto Campoo" class="w-full h-full object-cover brightness-75">
         <div class="absolute inset-0 flex flex-col justify-center items-center text-white">
             <!-- Hero — Título principal de la página -->
-            <h1 class="font-titulos text-4xl md:text-5xl font-bold uppercase tracking-wider drop-shadow-md">
+            <h1 class="font-titulos text-4xl md:text-5xl font-bold uppercase tracking-wider drop-shadow-md text-center max-w-xl">
                 Actividades de Turismo Rural
             </h1>
             <!-- Hero — Subtítulo / descripción breve -->
@@ -91,7 +91,7 @@ CLASES PRINCIPALES:
 --}}
 <template id="actividad-card-template">
     <article class="actividad-card group relative rounded-xl overflow-hidden cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro">
-        <div class="relative aspect-[4/5] overflow-hidden">
+        <div class="relative aspect-[3/2] overflow-hidden">
             <!-- actividad-img => Imagen de la tarjeta -->
             <img class="actividad-img w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" src="" alt="">
             <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 to-transparent flex items-end justify-center pb-8">

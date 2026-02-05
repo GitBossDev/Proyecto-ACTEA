@@ -157,13 +157,12 @@ CLASES PRINCIPALES:
                 {{-- Teléfono --}}
                 <div class="flex flex-col gap-2">
                     <label for="telefono" class="text-sm font-bold text-gray-700 ml-1">
-                        Teléfono <span class="text-red-500">*</span>
+                        Teléfono <span class="text-red-500"></span>
                     </label>
                     <input 
                         type="tel" 
                         id="telefono" 
-                        name="telefono" 
-                        required
+                        name="telefono"
                         class="w-full px-5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 focus:outline-none focus:bg-white focus:border-verde-bosque focus:ring-2 focus:ring-verde-bosque/20 transition-all duration-300"
                         placeholder="+34 600 000 000"
                     >
