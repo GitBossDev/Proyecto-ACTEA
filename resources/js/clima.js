@@ -9,6 +9,17 @@
  *
  * IDs del DOM: #seccion-clima, #clima-temperatura, #clima-texto,
  * #icono-clima, #fondo-decorativo.
+ * usamos el api de open-meteo para obtener los datos meteorologicos
+ * https://api.open-meteo.com/v1/forecast?latitude=43.03&longitude=-4.37&current_weather=true
+ * la respuesta es un json con los siguientes campos:
+ * - temperature: temperatura en grados Celsius
+ * - weathercode: código meteorológico
+ * - windspeed: velocidad del viento en km/h
+ * - winddirection: dirección del viento en grados
+ * - weathercode: código meteorológico
+ * - weathercode: código meteorológico
+ * Tambien la libreria weather-icons-2.0.0 para los iconos meteorologicos
+ * https://github.com/erikflowers/weather-icons
  */
 
 document.addEventListener('DOMContentLoaded', () => {
