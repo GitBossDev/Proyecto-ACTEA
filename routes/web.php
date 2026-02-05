@@ -26,6 +26,10 @@ Route::get('/actividades/{slug}', function (string $slug) {
     return view('pages.actividad', ['slug' => $slug]);
 })->name('actividades.show');
 
+Route::get('/informacion', function () {
+    return view('pages.informacion');
+});
+
 /**
  * Proxy para servir archivos de MinIO
  * Permite acceder a archivos de MinIO a través de la aplicación Laravel

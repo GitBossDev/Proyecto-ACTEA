@@ -2,24 +2,28 @@
  * Gestor de Noticias - Entorno de Pruebas con JSON estático
  *
  * Mapeo visual (según imagen suministrada):
- *  - Header / Hero:
- *      - Título principal: ubica en Blade -> <h1> (Últimas Novedades)
- *      - Subtítulo: ubica en Blade -> <p> (texto breve bajo título)
- *  - Tarjeta de noticia (plantilla #news-card-template):
- *      - Imagen: .card-img
- *      - Fecha: .card-date span
- *      - Título tarjeta: .card-title
- *      - Subtítulo/extracto: .card-excerpt
- *  - Paginación: contenedor #paginacion-container (botones generados por JS)
+ * - Header / Hero:
+ * - Título principal: ubica en Blade -> <h1> (Últimas Novedades)
+ * - Subtítulo: ubica en Blade -> <p> (texto breve bajo título)
+ * - Tarjeta de noticia (plantilla #news-card-template):
+ * - Imagen: .card-img
+ * - Fecha: .card-date span
+ * - Título tarjeta: .card-title
+ * - Subtítulo/extracto: .card-excerpt
+ * - Paginación: contenedor #paginacion-container (botones generados por JS)
  */
-window.newsManager = {
+// No sobrescribimos `window.newsManager` si ya existe (permite activar `debug` desde consola
+// antes de que el script se cargue). Mezclamos las propiedades nuevas sobre el objeto
+// existente para no perder configuraciones previas.
+window.newsManager = window.newsManager || {};
+Object.assign(window.newsManager, {
     // Configuración de init / retries para evitar condiciones de carrera al cargar el DOM
     initAttempts: 0,
     MAX_INIT_ATTEMPTS: 5,
     INIT_RETRY_DELAY_MS: 200,
 
     // Si se necesita ver logs en desarrollo, activar `debug` desde la consola: window.newsManager.debug = true
-    debug: false,
+    debug: window.newsManager.debug ?? false,
     _log(type, ...args) {
         try {
             if (this.debug && window.console && typeof window.console[type] === 'function') {
@@ -38,7 +42,6 @@ window.newsManager = {
     container: null,
     paginationContainer: null,
     template: null,
-    modal: null,
 
     // JSON de Listado (Inyectado directamente para pruebas)
     // Estructura actualizada: paginación 'meta' + 'links' top-level (first/last/next/prev)
@@ -63,12 +66,12 @@ window.newsManager = {
                 "id": 4,
                 "title": "Nueva máquina pisapistas en Alto Campoo",
                 "slug": "nueva-maquina-pisapistas-en-alto-campoo",
-                "excerpt": "El Consejero de Turismo visita Alto Campoo con motivo de la incorporación de una nueva máquina pisapistas, dotada con tecnología SNOWsat, que se suma a las cuatro máquinas ya existentes en la estación. <br><br>El consejero de Cultura, Turismo y Deporte, Luis Martínez Abad, ha visitado hoy la Estación de Esquí y Montaña Alto Campoo con motivo de la recepción de la segunda máquina pisapistas adquirida este último año en la instalación.<br><br>Con la llegada de esta segunda máquina, cuyo coste ha ascendido a 654.000 euros, la dotación de la estación cántabra se ve aumentada a cinco pisapistas.<br><br>principal objetivo de la inversión, 1,3 millones por las dos nuevas máquinas, es mejorar la calidad y el ritmo de preparación de pistas y dar mayor seguridad tanto a trabajadores como a los usuarios. La primera pisapistas ya funcionó en la temporada pasada.<br><br>Ambas corresponden al modelo PistenBully de la marca alemana Kassbohrer, que en España se distribuye a través de Casli, y cuentan con tecnología punta al llevar incorporado el sistema SNOWSat.  Este sistema utiliza los datos del GPS para generar una imagen cartográfica de las pistas y transferirla a la cabina para que el conductor conozca en tiempo real la profundidad de la nieve o los puntos y pistas que requieren más nieve o pisado de la misma.<br><br>«Estamos haciendo una apuesta importante por la estación de Alto Campoo, por renovarla, por impulsarla y seguimos en esta línea de trabajo que emprendimos ya hace dos años», ha afirmado el consejero, quien ha estado acompañado de Inés Mier, la directora general de Cantur, empresa pública que gestiona la estación, y de la directora de Alto Campoo, Cristina López.<br><br>La responsable de la estación ha señalado que con la incorporación de las dos últimas máquinas pisapistas Alto Campoo también gana en «autonomía».<br><br>«Vamos a tener muchísima más eficiencia a la hora de desarrollar los trabajos durante el invierno», ha explicado Cristina López, quien ha matizado que  contar con una flota de cinco máquinas «nos permitirá mantener el buen estado de las pistas, en caso de posibles roturas o averías de las máquinas más antiguas».",
+                "excerpt": "El Consejero de Turismo visita Alto Campoo con motivo de la incorporación de una nueva máquina pisapistas, dotada con tecnología SNOWsat, que se suma a las cuatro máquinas ya existentes en la estación. <br><br>El consejero de Cultura, Turismo y Deporte, Luis Martínez Abad, ha visitado hoy la Estación de Esquí y Montaña Alto Campoo con motivo de la recepción de la segunda máquina pisapistas adquirida este último año en la instalación.<br><br>Con la llegada de esta segunda máquina, cuyo coste ha ascendido a 654.000 euros, la dotación de la estación cántabra se ve aumentada a cinco pisapistas.<br><br>principal objetivo de la inversión, 1,3 millones por las dos nuevas máquinas, es mejorar la calidad y el ritmo de preparación de pistas y dar mayor seguridad tanto a trabajadores como a los usuarios. La primera pisapistas ya funcionó en la temporada pasada.<br><br>Ambas corresponden al modelo PistenBully de la marca alemana Kassbohrer, que en España se distribuye a través de Casli, y cuentan con tecnología punta al llevar incorporado el sistema SNOWSat.  Este sistema utiliza los datos del GPS para generar una imagen cartográfica de las pistas y transferirla a la cabina para que el conductor conozca en tiempo real la profundidad de la nieve o los puntos y pistas que requieren más nieve o pisado de la misma.<br><br>«Estamos haciendo una apuesta importante por la estación de Alto Campoo, por renovarla, por impulsarla y seguimos en esta línea de trabajo que emprendimos ya hace dos años», ha afirmado el consejero, quien ha estado acompañado de Inés Mier, la directora general de Cantur, empresa pública que gestiona la estación, y de la directora de Alto Campoo, Cristina López.<br><br>La responsable de la estación ha señalado que con la incorporación de las dos últimas máquinas pisapistas Alto Campoo también gana en «autonomía».<br><br>«Vamos a tener muchísima más eficiencia a la hora de desarrollar los trabajos durante el invierno», ha explicar Cristina López, quien ha matizado que  contar con una flota de cinco máquinas «nos permitirá mantener el buen estado de las pistas, en caso de posibles roturas o averías de las máquinas más antiguas».",
                 "image": {
                     "url": "/assets/img/noticia2index.jpg",
                     "preview_url": "/assets/img/noticia2index.jpg"
                 },
-                "published_at": "2026-02-02T12:35:10+00:00",
+                "published_at": "2024-02-02T12:35:10+00:00",
                 "author": {
                     "id": 1,
                     "name": "Admin ACTEA"
@@ -172,7 +175,6 @@ window.newsManager = {
     },
 
     async fetchNews(page = 1) {
-        // Usamos el endpoint /api/news para mantener consistencia con otros módulos
         const url = `/api/news?page=${encodeURIComponent(page)}`;
         try {
             const response = await fetch(url);
@@ -222,6 +224,31 @@ window.newsManager = {
         }
     },
 
+    ordenarPorFecha(newsItems) {
+        /**
+         * Ordena las noticias de más reciente a más antigua basándose en la fecha de publicación.
+         * Este ordenamiento se aplica automáticamente sin necesidad de interacción del usuario.
+         *
+         * @param {Array} newsItems - Array de noticias a ordenar
+         * @returns {Array} Array de noticias ordenadas por fecha (descendente)
+         */
+        if (!Array.isArray(newsItems)) return [];
+
+        return [...newsItems].sort((a, b) => {
+            try {
+                // Obtenemos las fechas de publicación
+                const dateA = a.published_at ? new Date(a.published_at).getTime() : 0;
+                const dateB = b.published_at ? new Date(b.published_at).getTime() : 0;
+                
+                // Ordenamos de más reciente a más antigua (descendente)
+                return dateB - dateA;
+            } catch (e) {
+                this._log('warn', 'newsManager.ordenarPorFecha: error ordenando fechas', e);
+                return 0;
+            }
+        });
+    },
+
     renderCards(newsItems) {
         if (!this.container || !this.template) {
             this._log('warn', 'newsManager.renderCards: elemento container/template no disponible');
@@ -244,7 +271,10 @@ window.newsManager = {
                 return;
             }
 
-            newsItems.forEach(item => {
+            // Ordenar noticias por fecha (más reciente a más antigua)
+            const sortedNews = this.ordenarPorFecha(newsItems);
+
+            sortedNews.forEach(item => {
                 const clone = this.template.content.cloneNode(true);
 
                 // Imagen de la tarjeta
@@ -294,10 +324,15 @@ window.newsManager = {
 
                 // Comportamiento al clicar la tarjeta (navegación a detalle por enlace amigable)
                 const cardEl = clone.querySelector('.card-element');
-                if (cardEl) cardEl.addEventListener('click', () => {
-                    // Navegar a la página de detalle usando el slug
-                    window.location.href = `/novedades/${item.slug}`;
-                });
+                if (cardEl) {
+                    cardEl.style.cursor = 'pointer';
+                    cardEl.addEventListener('click', () => {
+                        // Navegar directamente a la página de detalle
+                        if (item.slug) {
+                            window.location.href = `/novedades/${item.slug}`;
+                        }
+                    });
+                }
 
                 this.container.appendChild(clone);
             });
@@ -305,10 +340,6 @@ window.newsManager = {
             console.error('newsManager.renderCards error:', err);
         }
     },
-
-
-
-
 
     renderPagination(meta) {
         // Paginación: genera los botones que se muestran en la parte inferior (ver UI 'paginación')
@@ -343,6 +374,12 @@ window.newsManager = {
             this.paginationContainer.appendChild(btn);
         });
     }
-};
+});
 
-document.addEventListener('DOMContentLoaded', () => window.newsManager.init());
+if (document.readyState === 'loading') {
+    // DOM no cargado — esperamos al evento DOMContentLoaded para iniciar
+    document.addEventListener('DOMContentLoaded', () => window.newsManager.init());
+} else {
+    // DOM ya cargado — iniciamos inmediatamente
+    window.newsManager.init();
+}

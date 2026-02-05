@@ -42,7 +42,5 @@
 
 @endsection
 
-@push('scripts')
 {{-- Cargamos news.js para disponer del mock de JSON en entorno pruebas --}}
 @vite(['resources/js/news/news.js', 'resources/js/news/news-detail.js'])
-@endpush
