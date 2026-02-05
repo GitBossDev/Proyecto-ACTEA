@@ -61,7 +61,7 @@ class Route extends Model
         static::creating(function ($route) {
             // Siempre generar slug único, incluso si ya tiene uno
             $route->slug = static::generateUniqueSlug($route->name);
-            
+
             // Asignar usuario autenticado automáticamente
             if (empty($route->user_id) && auth()->check()) {
                 $route->user_id = auth()->id();
@@ -93,31 +93,31 @@ class Route extends Model
 
         // Verificar si el slug existe, excluyendo el registro actual si es una actualización
         $query = static::where('slug', $slug);
-        
+
         if ($ignoreId) {
             $query->where('id', '!=', $ignoreId);
         }
-        
+
         // Si el slug original no existe, usarlo
         if (!$query->exists()) {
             return $slug;
         }
-        
+
         // Si existe, buscar el siguiente disponible
         while (true) {
             $slug = $originalSlug . '-' . $counter;
-            
+
             $query = static::where('slug', $slug);
-            
+
             if ($ignoreId) {
                 $query->where('id', '!=', $ignoreId);
             }
-            
+
             // Si no existe, usar este slug
             if (!$query->exists()) {
                 break;
             }
-            
+
             $counter++;
         }
 
@@ -179,7 +179,7 @@ class Route extends Model
     {
         return $this->resources()
             ->wherePivot('type', 'gpx')
-            ->where('resources.type', 'document')
+            ->where('resources.type', 'gpx')
             ->first();
     }
 
@@ -233,7 +233,7 @@ class Route extends Model
     protected function mainImageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->mainImage()?->url
+            get: fn() => $this->mainImage()?->url
         );
     }
 
@@ -243,7 +243,7 @@ class Route extends Model
     protected function mainImagePreviewUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->mainImage()?->preview_url
+            get: fn() => $this->mainImage()?->preview_url
         );
     }
 
@@ -298,7 +298,7 @@ class Route extends Model
 
         $hours = floor($this->duration_hours);
         $minutes = ($this->duration_hours - $hours) * 60;
-        
+
         if ($hours > 0 && $minutes > 0) {
             return "{$hours}h {$minutes}m";
         } elseif ($hours > 0) {
@@ -325,7 +325,7 @@ class Route extends Model
      */
     public function getDifficultyLabelAttribute(): string
     {
-        return match($this->difficulty) {
+        return match ($this->difficulty) {
             'facil' => 'Fácil',
             'moderada' => 'Moderada',
             'dificil' => 'Difícil',
