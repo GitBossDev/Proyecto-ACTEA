@@ -160,7 +160,8 @@ RUN mkdir -p \
 
 # Copiar script de entrypoint
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+# Añado esta línea para curar el archivo de "virus" Windows:
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
 # Exponer puerto 80
 EXPOSE 80
