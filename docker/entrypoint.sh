@@ -182,5 +182,20 @@ echo "   Los logs de Laravel aparecerán aquí (stderr)"
 echo "=========================================="
 echo ""
 
+# Restaurar Assets desde el Búnker
+# Esto sobreescribe lo que sea que el volumen haya montado (vacío o viejo)
+if [ -d "/app/assets_backup" ]; then
+    echo "🎨 Restaurando estilos CSS/JS compilados..."
+    # Crear directorio si no existe
+    mkdir -p /var/www/html/public/build
+    
+    # Copiar forzando sobreescritura
+    cp -rf /app/assets_backup/* /var/www/html/public/build/
+    
+    # Asegurar que el usuario 'actea' sea el dueño
+    chown -R actea:actea /var/www/html/public/build
+fi
+
+echo "🚀 Iniciando aplicación..."
 # Ejecutar comando especificado (usualmente supervisord)
 exec "$@"
