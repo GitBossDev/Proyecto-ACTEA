@@ -124,14 +124,17 @@ RUN addgroup -g 1000 actea \
 
 WORKDIR /var/www/html
 
-# 1. Copiar código fuente PRIMERO
+# 1. Copiamos los assets normalmente
+COPY --from=node --chown=actea:actea /app/public/build ./public/build
+
+# 2. NUEVO: Creamos el Búnker (copia de seguridad en una ruta que NO es un volumen)
+RUN mkdir -p /app/assets_backup && cp -r ./public/build/* /app/assets_backup/
+
+# 3. Copiar código fuente PRIMERO
 COPY --chown=actea:actea . .
 
-# 2. Copiar dependencias de Composer
+# 4. Copiar dependencias de Composer
 COPY --from=composer --chown=actea:actea /app/vendor ./vendor
-
-# 3. Copiar assets compilados de Node AL FINAL (para sobrescribir cualquier cosa local)
-COPY --from=node --chown=actea:actea /app/public/build ./public/build
 
 # Asegurar permisos y directorios
 RUN mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache \
