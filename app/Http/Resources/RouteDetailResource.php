@@ -53,6 +53,8 @@ class RouteDetailResource extends JsonResource
             'min_altitude' => $this->min_altitude,
             'pdf_url' => $pdfFile ? $pdfFile->url : null,
             'gpx_url' => $gpxFile ? $gpxFile->url : null,
+            'google_maps_url' => $this->google_maps_url,
+            'views_count' => (int) $this->views_count,
             'points_of_interest' => PointOfInterestListResource::collection($this->whenLoaded('pointsOfInterest')),
             'meta' => [
                 'locale' => $locale,

@@ -1020,6 +1020,8 @@ GET /api/routes/ruta-circular-alto-campoo?lang=en
     "min_altitude": 1648,
     "pdf_url": "http://localhost:8000/minio-proxy/routes/pdfs/01KGMA23Z99SZDDFVJ41GV36C3.pdf",
     "gpx_url": "http://localhost:8000/minio-proxy/routes/gpxs/01KGMA243DE8ZCV3TVP6RD5JPF.gpx",
+    "google_maps_url": "https://maps.google.com/maps?q=43.0366,-4.3864",
+    "views_count": 127,
     "points_of_interest": [
       {
         "id": 1,
@@ -1069,6 +1071,8 @@ GET /api/routes/ruta-circular-alto-campoo?lang=en
 | `min_altitude` | integer\|null | Altitud mínima (metros sobre el nivel del mar) |
 | `pdf_url` | string\|null | URL del archivo PDF descargable |
 | `gpx_url` | string\|null | URL del archivo GPX descargable |
+| `google_maps_url` | string\|null | Enlace a Google Maps para "Cómo Llegar" |
+| `views_count` | integer | Número total de visitas a esta ruta |
 | `points_of_interest` | array | Puntos de interés ordenados por su posición en la ruta |
 | `meta.locale` | string | Idioma actual de la respuesta |
 | `meta.has_english` | boolean | Indica si tiene traducción al inglés |
@@ -1123,6 +1127,21 @@ GET /api/points-of-interest/mirador-del-valle?lang=en
     "longitude": -4.38637964,
     "youtube_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     "audio_url": "http://localhost:8000/minio-proxy/points/audio/01KGMFJY68SHMHC43EFENRGFH1.mp3",
+    "views_count": 89,
+    "related_routes": [
+      {
+        "id": 5,
+        "name": "Ruta Circular Pico Tres Mares",
+        "slug": "ruta-circular-pico-tres-mares",
+        "preview_image": "http://localhost:8000/minio-proxy/routes/images/01KGMFJY68SHMHC43EFENRGFH1_preview.jpg"
+      },
+      {
+        "id": 7,
+        "name": "Ascensión al Cuchillón",
+        "slug": "ascension-al-cuchillon",
+        "preview_image": "http://localhost:8000/minio-proxy/routes/images/01KGMFJY68SHMHC43EFENRGFH2_preview.jpg"
+      }
+    ],
     "meta": {
       "locale": "es",
       "has_english": true,
@@ -1149,6 +1168,12 @@ GET /api/points-of-interest/mirador-del-valle?lang=en
 | `longitude` | float | Longitud de ubicación |
 | `youtube_url` | string\|null | URL del video de YouTube (si está disponible) |
 | `audio_url` | string\|null | URL del archivo de audio descriptivo (si está disponible) |
+| `views_count` | integer | Número total de visitas a este punto de interés |
+| `related_routes` | array | Rutas que incluyen este punto de interés |
+| `related_routes[].id` | integer | ID de la ruta relacionada |
+| `related_routes[].name` | string | Nombre de la ruta relacionada |
+| `related_routes[].slug` | string | Slug de la ruta relacionada |
+| `related_routes[].preview_image` | string\|null | URL de imagen preview de la ruta (500px) |
 | `meta.locale` | string | Idioma actual de la respuesta |
 | `meta.has_english` | boolean | Indica si tiene traducción al inglés |
 | `meta.available_languages` | array | Idiomas disponibles |
@@ -1348,4 +1373,225 @@ curl -X GET "http://localhost:8000/api/routes" | jq
 
 ---
 
-**Última actualización:** 4 de Febrero, 2026
+## 📊 Contador de Visitas
+
+### 1. Incrementar Visitas de Ruta
+
+Registra una visualización de una ruta incrementando su contador interno. Útil para estadísticas de contenido más visitado.
+
+**Endpoint:** `POST /api/routes/{slug}/view`
+
+**Path Parameters:**
+
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `slug` | string | Slug único de la ruta |
+
+**Características:**
+- No requiere autenticación
+- No distingue entre idiomas (incrementa el mismo contador para ES/EN)
+- Retorna el contador actualizado
+- Es idempotente y seguro (múltiples llamadas solo incrementan)
+
+**Ejemplo de Petición:**
+
+```bash
+POST /api/routes/ruta-circular-alto-campoo/view
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "message": "Visita registrada exitosamente",
+  "data": {
+    "slug": "ruta-circular-alto-campoo",
+    "views_count": 127
+  }
+}
+```
+
+**Respuesta de Error (404 Not Found):**
+
+```json
+{
+  "message": "Ruta no encontrada",
+  "error": "NOT_FOUND"
+}
+```
+
+---
+
+### 2. Incrementar Visitas de Punto de Interés
+
+Registra una visualización de un punto de interés incrementando su contador interno.
+
+**Endpoint:** `POST /api/points-of-interest/{slug}/view`
+
+**Path Parameters:**
+
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `slug` | string | Slug único del punto de interés |
+
+**Características:**
+- No requiere autenticación
+- No distingue entre idiomas (incrementa el mismo contador para ES/EN)
+- Retorna el contador actualizado
+- Es idempotente y seguro (múltiples llamadas solo incrementan)
+
+**Ejemplo de Petición:**
+
+```bash
+POST /api/points-of-interest/mirador-del-valle/view
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "message": "Visita registrada exitosamente",
+  "data": {
+    "slug": "mirador-del-valle",
+    "views_count": 89
+  }
+}
+```
+
+**Respuesta de Error (404 Not Found):**
+
+```json
+{
+  "message": "Punto de interés no encontrado",
+  "error": "NOT_FOUND"
+}
+```
+
+---
+
+### Ejemplo de Uso con JavaScript (Fetch API)
+
+```javascript
+/**
+ * Registrar visita a una ruta
+ */
+async function trackRouteView(slug) {
+  try {
+    const response = await fetch(`/api/routes/${slug}/view`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        // No se requiere token de autenticación
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(`Visita registrada. Total visitas: ${data.data.views_count}`);
+    
+    return data;
+  } catch (error) {
+    console.error('Error al registrar visita:', error);
+  }
+}
+
+/**
+ * Registrar visita a un punto de interés
+ */
+async function trackPoiView(slug) {
+  try {
+    const response = await fetch(`/api/points-of-interest/${slug}/view`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(`Visita registrada. Total visitas: ${data.data.views_count}`);
+    
+    return data;
+  } catch (error) {
+    console.error('Error al registrar visita:', error);
+  }
+}
+
+// Uso: Registrar vista cuando el usuario accede a la página
+// Ejecutar UNA VEZ cuando se carga la página de detalle
+document.addEventListener('DOMContentLoaded', () => {
+  const routeSlug = 'ruta-circular-alto-campoo'; // Obtener del DOM o URL
+  trackRouteView(routeSlug);
+});
+```
+
+### Ejemplo con React Hook
+
+```jsx
+import { useEffect } from 'react';
+
+function RouteDetailPage({ routeSlug }) {
+  useEffect(() => {
+    // Registrar vista cuando se monta el componente
+    const trackView = async () => {
+      try {
+        const response = await fetch(`/api/routes/${routeSlug}/view`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          console.log('Visita registrada:', data.data.views_count);
+        }
+      } catch (error) {
+        console.error('Error al registrar visita:', error);
+      }
+    };
+
+    trackView();
+  }, [routeSlug]); // Solo ejecutar cuando cambia el slug
+
+  return (
+    <div>
+      {/* Contenido de la ruta */}
+    </div>
+  );
+}
+```
+
+### Buenas Prácticas
+
+1. **Registrar solo una vez por sesión:** Considera usar localStorage para evitar múltiples registros del mismo usuario
+2. **No bloquear renderizado:** Ejecutar en segundo plano sin esperar respuesta
+3. **Manejo de errores silencioso:** Si falla el registro, no afectar la experiencia del usuario
+4. **Respetar privacidad:** Este endpoint no registra información del usuario, solo incrementa un contador
+
+### Testing con cURL
+
+```bash
+# Registrar visita a una ruta
+curl -X POST "http://localhost:8000/api/routes/ruta-circular-alto-campoo/view" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json"
+
+# Registrar visita a un punto de interés
+curl -X POST "http://localhost:8000/api/points-of-interest/mirador-del-valle/view" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json"
+
+# Con respuesta formateada
+curl -X POST "http://localhost:8000/api/routes/ruta-circular-alto-campoo/view" | jq
+```
+
+---
+
+**Última actualización:** 6 de Febrero, 2026

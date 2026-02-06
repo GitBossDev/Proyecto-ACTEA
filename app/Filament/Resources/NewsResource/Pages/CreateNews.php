@@ -115,14 +115,23 @@ class CreateNews extends CreateRecord
         // Asignar usuario automáticamente
         $data['user_id'] = auth()->id();
         
-        // Si es borrador, no asignar fecha de publicación
+        // Gestión de fecha de publicación según el estado
         if ($data['status'] === 'borrador') {
+            // Borrador: sin fecha de publicación
             $data['published_at'] = null;
-        }
-        
-        // Si es pendiente, tampoco asignar fecha (la asigna el admin al aprobar)
-        if ($data['status'] === 'pendiente') {
+        } elseif ($data['status'] === 'pendiente') {
+            // Pendiente: sin fecha (se asigna cuando el admin aprueba)
             $data['published_at'] = null;
+        } elseif ($data['status'] === 'publicado') {
+            // Publicado: asegurar que tenga fecha de publicación
+            if (empty($data['published_at'])) {
+                $data['published_at'] = now();
+            }
+            
+            DebugLogger::info('Noticia publicada directamente', [
+                'title' => $data['title'],
+                'published_at' => $data['published_at'],
+            ]);
         }
 
         return $data;

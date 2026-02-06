@@ -241,4 +241,54 @@ class RouteController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Incrementar contador de visitas de una ruta
+     * 
+     * Endpoint: POST /api/routes/{slug}/view
+     * 
+     * Incrementa en 1 el contador views_count de la ruta.
+     * No requiere autenticación. Sin distinción de idiomas.
+     * 
+     * @param string $slug Slug de la ruta
+     * @return JsonResponse
+     */
+    public function incrementView(string $slug): JsonResponse
+    {
+        try {
+            // Buscar ruta publicada por slug
+            $route = Route::where('slug', $slug)
+                ->published()
+                ->first();
+
+            if (!$route) {
+                return response()->json([
+                    'message' => 'Ruta no encontrada',
+                    'error' => 'NOT_FOUND',
+                ], 404);
+            }
+
+            // Incrementar contador de visitas
+            $route->increment('views_count');
+
+            return response()->json([
+                'message' => 'Visita registrada exitosamente',
+                'data' => [
+                    'slug' => $route->slug,
+                    'views_count' => $route->fresh()->views_count,
+                ],
+            ], 200);
+
+        } catch (\Exception $e) {
+            \Log::error('Error al incrementar visitas de ruta: ' . $e->getMessage(), [
+                'slug' => $slug,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'message' => 'Error al registrar visita',
+                'error' => 'INTERNAL_ERROR',
+            ], 500);
+        }
+    }
 }

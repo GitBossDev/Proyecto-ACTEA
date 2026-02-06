@@ -60,12 +60,20 @@ class PointOfInterestResource extends Resource
                 // Descripción
                 Forms\Components\Section::make('Descripción')
                     ->schema([
-                        Forms\Components\Textarea::make('description')
+                        Forms\Components\RichEditor::make('description')
                             ->label('Descripción (Español)')
                             ->required()
-                            ->rows(4)
-                            ->maxLength(1000)
-                            ->helperText('Descripción breve del punto de interés'),
+                            ->toolbarButtons([
+                                'bold',
+                                'italic',
+                                'underline',
+                                'link',
+                                'bulletList',
+                                'orderedList',
+                                'blockquote',
+                            ])
+                            ->helperText('Descripción del punto de interés con formato')
+                            ->columnSpanFull(),
                     ]),
 
                 // Ubicación con mapa Leaflet
@@ -361,10 +369,17 @@ class PointOfInterestResource extends Resource
                                 ->visible(fn (Forms\Get $get): bool => filled($get('description'))),
                         ]),
                         
-                        Forms\Components\Textarea::make('description_en')
+                        Forms\Components\RichEditor::make('description_en')
                             ->label('Descripción en Inglés')
-                            ->rows(4)
-                            ->maxLength(1000)
+                            ->toolbarButtons([
+                                'bold',
+                                'italic',
+                                'underline',
+                                'link',
+                                'bulletList',
+                                'orderedList',
+                                'blockquote',
+                            ])
                             ->helperText('Esta traducción se genera automáticamente, pero puede editarla manualmente')
                             ->columnSpanFull(),
                     ])

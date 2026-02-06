@@ -45,6 +45,16 @@ class PointOfInterestDetailResource extends JsonResource
             'longitude' => (float) $this->longitude,
             'youtube_url' => $this->youtube_url,
             'audio_url' => $audioFile ? $audioFile->url : null,
+            'views_count' => (int) $this->views_count,
+            'related_routes' => $this->routes->map(function ($route) {
+                $mainImage = $route->mainImage();
+                return [
+                    'id' => $route->id,
+                    'name' => $route->name,
+                    'slug' => $route->slug,
+                    'preview_image' => $mainImage ? $mainImage->preview_url : null,
+                ];
+            }),
             'meta' => [
                 'locale' => $locale,
                 'has_english' => !empty($this->description_en),

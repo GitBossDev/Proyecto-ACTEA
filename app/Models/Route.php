@@ -31,6 +31,8 @@ class Route extends Model
         'min_altitude',
         'start_latitude',
         'start_longitude',
+        'google_maps_url',
+        'views_count',
         'status',
         'user_id',
     ];

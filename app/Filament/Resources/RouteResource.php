@@ -268,6 +268,7 @@ class RouteResource extends Resource
                                 'text/xml',
                                 'application/octet-stream'
                             ])
+                            ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxSize(2048) // 2MB
                             ->disk('minio-temp')
                             ->directory('gpxs')
@@ -402,6 +403,78 @@ class RouteResource extends Resource
                             ->helperText('Punto de inicio de la ruta (desde GPX)'),
                     ])
                     ->columns(3),
+
+                // Sección de enlace a Google Maps
+                Forms\Components\Section::make('Información Adicional')
+                    ->description('Enlace para "Cómo Llegar" usando Google Maps')
+                    ->schema([
+                        Forms\Components\TextInput::make('google_maps_url')
+                            ->label('Enlace de Google Maps')
+                            ->url()
+                            ->required()
+                            ->maxLength(1000)
+                            ->placeholder('https://maps.google.com/maps?q=...')
+                            ->helperText('Copiar vínculo de Google Maps para la ubicación de inicio de la ruta.')
+                            ->suffixAction(
+                                Forms\Components\Actions\Action::make('test_maps_link')
+                                    ->icon('heroicon-m-arrow-top-right-on-square')
+                                    ->url(fn (Forms\Get $get): ?string => $get('google_maps_url'), shouldOpenInNewTab: true)
+                                    ->visible(fn (Forms\Get $get): bool => filled($get('google_maps_url')))
+                            )
+                            ->live()
+                            ->columnSpanFull(),
+                        
+                        // Vista previa del enlace de Google Maps
+                        Forms\Components\Placeholder::make('maps_preview')
+                            ->label('Vista Previa')
+                            ->content(function (Forms\Get $get) {
+                                $url = $get('google_maps_url');
+                                
+                                if (empty($url)) {
+                                    return new \Illuminate\Support\HtmlString(
+                                        '<p class="text-sm text-gray-500">Ingresa un enlace de Google Maps para ver la vista previa</p>'
+                                    );
+                                }
+                                
+                                // Validar que sea un enlace válido de Google Maps
+                                // Acepta formatos: maps.google.com, google.com/maps, goo.gl, maps.app.goo.gl
+                                if (!preg_match('/^https?:\/\/(www\.)?(google\.(com|es|[a-z]{2,3})\/maps|maps\.google\.(com|es|[a-z]{2,3})|goo\.gl|maps\.app\.goo\.gl)/i', $url)) {
+                                    return new \Illuminate\Support\HtmlString(
+                                        '<div class="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                                            <p class="text-sm text-yellow-800 dark:text-yellow-200">
+                                                <strong>⚠️ Advertencia:</strong> El enlace no parece ser de Google Maps
+                                            </p>
+                                        </div>'
+                                    );
+                                }
+                                
+                                return new \Illuminate\Support\HtmlString(
+                                    '<div class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                                        <div class="flex items-start gap-3">
+                                            <svg class="w-8 h-8 text-green-600 dark:text-green-400 flex-shrink-0 mt-1" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                            </svg>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+                                                    ✓ Enlace de Google Maps válido
+                                                </p>
+                                                <a href="' . htmlspecialchars($url) . '" 
+                                                   target="_blank" 
+                                                   class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                                    </svg>
+                                                    Abrir en Google Maps
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>'
+                                );
+                            })
+                            ->visible(fn (Forms\Get $get): bool => filled($get('google_maps_url')))
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(1),
 
                 // Sección de traducción automática
                 Forms\Components\Section::make('Traducción al Inglés')

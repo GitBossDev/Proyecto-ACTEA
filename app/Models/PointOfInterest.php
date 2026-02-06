@@ -26,6 +26,7 @@ class PointOfInterest extends Model
         'longitude',
         'youtube_url',
         'order',
+        'views_count',
         'status',
         'user_id',
     ];
