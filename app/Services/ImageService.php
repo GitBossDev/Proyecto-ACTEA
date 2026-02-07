@@ -254,7 +254,7 @@ class ImageService
     public function isValidImage(UploadedFile $file): bool
     {
         $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/heic'];
-        $maxSize = 5 * 1024 * 1024; // 5MB en bytes
+        $maxSize = 10 * 1024 * 1024; // 10MB en bytes
 
         return in_array($file->getMimeType(), $allowedMimes) 
             && $file->getSize() <= $maxSize;

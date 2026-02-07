@@ -175,14 +175,36 @@ class Route extends Model
     }
 
     /**
+     * Obtener todos los archivos PDF
+     */
+    public function pdfs(): Collection
+    {
+        return $this->resources()
+            ->wherePivot('type', 'pdf')
+            ->where('resources.type', 'document')
+            ->get();
+    }
+
+    /**
      * Obtener archivo GPX
      */
     public function gpxFile(): ?Resource
     {
         return $this->resources()
             ->wherePivot('type', 'gpx')
-            ->where('resources.type', 'gpx')
+            ->where('resources.type', 'document')
             ->first();
+    }
+
+    /**
+     * Obtener todos los archivos GPX
+     */
+    public function gpxs(): Collection
+    {
+        return $this->resources()
+            ->wherePivot('type', 'gpx')
+            ->where('resources.type', 'document')
+            ->get();
     }
 
     // Scopes

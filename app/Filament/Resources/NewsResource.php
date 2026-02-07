@@ -130,13 +130,13 @@ class NewsResource extends Resource
                                 '1:1',
                             ])
                             ->required(fn (string $operation): bool => $operation === 'create')
-                            ->maxSize(5120) // 5MB
+                            ->maxSize(10240) // 10MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
                             ->disk('minio-temp')
                             ->directory('images')
                             ->visibility('public')
                             ->preserveFilenames(false)
-                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB.')
+                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 10MB.')
                             ->dehydrated(false)
                             ->live()
                             ->columnSpan(1),

@@ -441,8 +441,8 @@ class EditRoute extends EditRecord
                         'old_resource_id' => $oldGpx->id,
                     ]);
                     
-                    $pdfService = app(\App\Services\PdfService::class);
-                    $pdfService->delete($oldGpx->path);
+                    $gpxService = app(\App\Services\GpxService::class);
+                    $gpxService->delete($oldGpx->path);
                     $this->record->resources()->detach($oldGpx->id);
                     $oldGpx->delete();
                 }
@@ -463,13 +463,13 @@ class EditRoute extends EditRecord
                         true
                     );
                     
-                    $pdfService = app(\App\Services\PdfService::class);
-                    $pdfData = $pdfService->store($uploadedFile, 'routes/gpxs');
+                    $gpxService = app(\App\Services\GpxService::class);
+                    $gpxData = $gpxService->store($uploadedFile, 'routes/gpxs');
                     
                     $resource = \App\Models\Resource::create([
                         'type' => 'document',
-                        'path' => $pdfData['path'],
-                        'filename' => $this->data['gpx_filename'] ?? $pdfData['original_name'],
+                        'path' => $gpxData['path'],
+                        'filename' => $this->data['gpx_filename'] ?? $gpxData['original_name'],
                         'mime_type' => 'application/gpx+xml',
                         'size' => $uploadedFile->getSize(),
                         'user_id' => $this->record->user_id,
