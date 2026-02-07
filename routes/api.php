@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\PointOfInterestController;
 use App\Http\Controllers\Api\RouteController;
+use App\Http\Controllers\Api\ActivityCategoryController;
+use App\Http\Controllers\Api\OtherActivityController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,6 +46,9 @@ Route::prefix('faqs')->name('faqs.')->group(function () {
 // Rutas de Rutas de Senderismo
 Route::prefix('routes')->name('routes.')->group(function () {
     
+    // GET /api/routes/featured - Top 5 rutas más visitadas (para carrusel)
+    Route::get('/featured', [RouteController::class, 'featured'])->name('featured');
+    
     // GET /api/routes - Listado de rutas para mapa inicial
     Route::get('/', [RouteController::class, 'index'])->name('index');
     
@@ -60,9 +65,29 @@ Route::prefix('routes')->name('routes.')->group(function () {
 // Rutas de Puntos de Interés
 Route::prefix('points-of-interest')->name('points-of-interest.')->group(function () {
     
+    // GET /api/points-of-interest - Listado de puntos de interés ordenados por visitas
+    Route::get('/', [PointOfInterestController::class, 'index'])->name('index');
+    
     // GET /api/points-of-interest/{slug} - Detalle completo de punto de interés
     Route::get('/{slug}', [PointOfInterestController::class, 'show'])->name('show');
     
     // POST /api/points-of-interest/{slug}/view - Incrementar contador de visitas
     Route::post('/{slug}/view', [PointOfInterestController::class, 'incrementView'])->name('view');
+});
+
+// Rutas de Categorías de Actividades
+Route::prefix('activity-categories')->name('activity-categories.')->group(function () {
+    
+    // GET /api/activity-categories - Lista de categorías ordenadas
+    Route::get('/', [ActivityCategoryController::class, 'index'])->name('index');
+    
+    // GET /api/activity-categories/{slug} - Detalle de categoría con actividades
+    Route::get('/{slug}', [ActivityCategoryController::class, 'show'])->name('show');
+});
+
+// Rutas de Otras Actividades
+Route::prefix('other-activities')->name('other-activities.')->group(function () {
+    
+    // GET /api/other-activities/{slug} - Detalle completo de actividad
+    Route::get('/{slug}', [OtherActivityController::class, 'show'])->name('show');
 });

@@ -6,9 +6,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PointOfInterestDetailResource;
+use App\Http\Resources\PointOfInterestResource;
 use App\Models\PointOfInterest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 
 /**
  * API Controller para Puntos de Interés
@@ -17,6 +20,77 @@ use Illuminate\Http\Request;
  */
 class PointOfInterestController extends Controller
 {
+    /**
+     * Listado de puntos de interés ordenados por visitas (paginado)
+     * 
+     * Endpoint: GET /api/points-of-interest
+     * 
+     * Retorna todos los puntos de interés publicados ordenados por:
+     * 1. Número de visitas (descendente)
+     * 2. Nombre alfabético (ascendente) como criterio de desempate
+     * 
+     * Query params:
+     * - lang: es|en (default: es)
+     * - per_page: int (default: 10, max: 50)
+     * - page: int (default: 1)
+     * 
+     * @param Request $request
+     * @return AnonymousResourceCollection|JsonResponse
+     */
+    public function index(Request $request): AnonymousResourceCollection|JsonResponse
+    {
+        try {
+            // Validar parámetros
+            $validated = $request->validate([
+                'lang' => 'sometimes|string|in:es,en',
+                'per_page' => 'sometimes|integer|min:1|max:50',
+                'page' => 'sometimes|integer|min:1',
+            ]);
+
+            $lang = $validated['lang'] ?? 'es';
+            $perPage = $validated['per_page'] ?? 10;
+
+            // Obtener puntos de interés publicados
+            $query = PointOfInterest::published();
+
+            // Filtrar por idioma inglés solo si tiene traducción
+            if ($lang === 'en') {
+                $query->whereNotNull('description_en')
+                      ->where('description_en', '!=', '');
+            }
+
+            // Ordenar por visitas (descendente) y luego alfabéticamente
+            $query->orderBy('views_count', 'desc')
+                  ->orderBy('name', 'asc');
+
+            // Paginar resultados
+            $pointsOfInterest = $query->paginate($perPage);
+
+            // Transformar con Resource personalizado
+            return PointOfInterestResource::collection($pointsOfInterest)
+                ->additional([
+                    'meta' => [
+                        'locale' => $lang,
+                        'total' => $pointsOfInterest->total(),
+                        'per_page' => $pointsOfInterest->perPage(),
+                        'current_page' => $pointsOfInterest->currentPage(),
+                        'last_page' => $pointsOfInterest->lastPage(),
+                    ],
+                ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error al obtener listado de puntos de interés', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'Error al obtener los puntos de interés',
+                'error' => 'INTERNAL_ERROR',
+            ], 500);
+        }
+    }
+
     /**
      * Detalle completo de punto de interés para página individual
      * 
@@ -122,7 +196,7 @@ class PointOfInterestController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
-            \Log::error('Error al incrementar visitas de punto de interés: ' . $e->getMessage(), [
+            Log::error('Error al incrementar visitas de punto de interés: ' . $e->getMessage(), [
                 'slug' => $slug,
                 'trace' => $e->getTraceAsString()
             ]);

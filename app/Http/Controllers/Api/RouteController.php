@@ -291,4 +291,63 @@ class RouteController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Top 5 rutas más visitadas para carrusel destacado
+     * 
+     * Endpoint: GET /api/routes/featured
+     * 
+     * Retorna las 5 rutas más visitadas para el carrusel del index.
+     * En caso de empate en views_count, ordena alfabéticamente por nombre.
+     * 
+     * Query params:
+     * - lang: es|en (default: es)
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function featured(Request $request): JsonResponse
+    {
+        try {
+            // Validar parámetros
+            $validated = $request->validate([
+                'lang' => 'sometimes|string|in:es,en',
+            ]);
+
+            $lang = $validated['lang'] ?? 'es';
+
+            // Obtener top 5 rutas más visitadas
+            $query = Route::published()
+                ->with(['resources'])
+                ->orderBy('views_count', 'desc')
+                ->orderBy('name', 'asc')
+                ->limit(5);
+
+            // Filtrar por idioma disponible
+            if ($lang === 'en') {
+                $query->whereNotNull('description_en')
+                      ->where('description_en', '!=', '');
+            }
+
+            $routes = $query->get();
+
+            return response()->json([
+                'data' => \App\Http\Resources\RouteFeaturedResource::collection($routes),
+                'meta' => [
+                    'total' => $routes->count(),
+                    'locale' => $lang,
+                ],
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Error al obtener rutas destacadas: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'message' => 'Error al obtener las rutas destacadas',
+                'error' => 'INTERNAL_ERROR',
+            ], 500);
+        }
+    }
 }

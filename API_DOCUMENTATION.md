@@ -1082,7 +1082,94 @@ GET /api/routes/ruta-circular-alto-campoo?lang=en
 
 ## 📍 Puntos de Interés (Points of Interest)
 
-### 1. Detalle Completo de Punto de Interés
+### 1. Listado de Puntos de Interés (Paginado)
+
+Obtiene un listado paginado de puntos de interés ordenados por número de visitas (descendente) y alfabéticamente (ascendente) como criterio de desempate.
+
+**Endpoint:** `GET /api/points-of-interest`
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+| `per_page` | integer | No | `10` | Puntos por página (min: 1, max: 50) |
+| `page` | integer | No | `1` | Número de página actual |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español (default), 10 puntos por página
+GET /api/points-of-interest
+
+# Inglés, 15 puntos por página
+GET /api/points-of-interest?lang=en&per_page=15
+
+# Página 2
+GET /api/points-of-interest?page=2
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Mirador del Águila Real",
+      "slug": "mirador-del-aguila-real",
+      "image_preview": "http://localhost:8000/minio-proxy/points-of-interest/images/mirador_aguila_preview.jpg",
+      "description": "Espectacular mirador situado a 1.850m de altitud con vistas panorámicas de 360 grados sobre el valle de Campoo y los Picos de Europa. En días despejados se puede observar hasta 80 km de distancia. Incluye: - Panel informativo de fauna y flora - Bancos para descanso - Zona de observación de aves rapaces Mejor época: Primavera y otoño",
+      "views_count": 245
+    },
+    {
+      "id": 2,
+      "name": "Cascada del Tobazo",
+      "slug": "cascada-del-tobazo",
+      "image_preview": "http://localhost:8000/minio-proxy/points-of-interest/images/cascada_tobazo_preview.jpg",
+      "description": "Impresionante salto de agua de 15 metros de altura rodeado de vegetación exuberante. Acceso sencillo mediante sendero señalizado de 800 metros desde el aparcamiento. El entorno crea un microclima húmedo ideal para especies endémicas de helechos y musgos.",
+      "views_count": 189
+    }
+  ],
+  "links": {
+    "first": "http://localhost:8000/api/points-of-interest?page=1",
+    "last": "http://localhost:8000/api/points-of-interest?page=3",
+    "prev": null,
+    "next": "http://localhost:8000/api/points-of-interest?page=2"
+  },
+  "meta": {
+    "locale": "es",
+    "total": 25,
+    "per_page": 10,
+    "current_page": 1,
+    "last_page": 3
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+- `id` (integer): ID único del punto de interés
+- `name` (string): Nombre (traducido según lang)
+- `slug` (string): Slug único para URL amigable
+- `image_preview` (string|null): URL de la imagen preview
+- `description` (string): Descripción limitada a 500 caracteres (sin HTML)
+- `views_count` (integer): Número total de visitas registradas
+
+**Criterios de Ordenamiento:**
+
+1. **Número de visitas** (descendente): Los puntos más visitados aparecen primero
+2. **Orden alfabético** (ascendente): En caso de empate en visitas, se ordena alfabéticamente
+
+**Notas Importantes:**
+
+- Solo muestra puntos publicados (`status = 'publicado'`)
+- En inglés (`lang=en`), solo muestra puntos con `description_en` disponible
+- Las descripciones están limitadas a 500 caracteres
+- El HTML es eliminado automáticamente de las descripciones
+- La paginación incluye enlaces para primera, última, anterior y siguiente página
+
+### 2. Detalle Completo de Punto de Interés
 
 Obtiene toda la información de un punto de interés específico para mostrar en su página individual.
 
@@ -1594,4 +1681,457 @@ curl -X POST "http://localhost:8000/api/routes/ruta-circular-alto-campoo/view" |
 
 ---
 
-**Última actualización:** 6 de Febrero, 2026
+## 🏃‍♂️ Otras Actividades (Other Activities)
+
+### 1. Rutas Destacadas para Carrusel
+
+Obtiene las 5 rutas más visitadas para mostrar en el carrusel de la página principal. Las rutas se ordenan primero por número de visitas (descendente) y luego alfabéticamente como criterio de desempate.
+
+**Endpoint:** `GET /api/routes/featured`
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español (default)
+GET /api/routes/featured
+
+# Inglés
+GET /api/routes/featured?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Ruta Circular Pico Tres Mares",
+      "slug": "ruta-circular-pico-tres-mares",
+      "duration_minutes": "280",
+      "distance_km": "11.20",
+      "difficulty": "dificil",
+      "description": "Ascenso al emblemático Pico Tres Mares (2.175m), desde donde nacen tres vertientes fluviales. Características: Desnivel: +850m Vistas panorámicas espectaculares Observación de fauna de alta montaña Paso por el refugio de Cebolleda",
+      "image_preview": "http://localhost:8000/minio-proxy/routes/images/route_01_tres_mares_preview.jpg"
+    },
+    {
+      "id": 2,
+      "name": "Sendero del Río Híjar",
+      "slug": "sendero-del-rio-hijar",
+      "duration_minutes": "150",
+      "distance_km": "8.50",
+      "difficulty": "facil",
+      "description": "Ruta tranquila siguiendo el curso del río Híjar a través de bosques de hayas y robledales. Perfecta para familias con niños. Área de picnic en el km 3.",
+      "image_preview": "http://localhost:8000/minio-proxy/routes/images/route_02_rio_hijar_preview.jpg"
+    }
+  ],
+  "meta": {
+    "total": 5,
+    "locale": "es"
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+- `id` (integer): ID único de la ruta
+- `name` (string): Nombre de la ruta (traducido según lang)
+- `slug` (string): Slug único para URL amigable
+- `duration_minutes` (string): Duración estimada en minutos
+- `distance_km` (string): Distancia total en kilómetros
+- `difficulty` (string): Nivel de dificultad: `facil`, `moderada`, `dificil`
+- `description` (string): Descripción limitada a 500 caracteres (sin HTML)
+- `image_preview` (string|null): URL de la imagen preview
+
+**Notas Importantes:**
+
+- Siempre retorna exactamente 5 rutas (las más visitadas)
+- Si hay empate en número de visitas, se ordenan alfabéticamente
+- Las descripciones están limitadas a 500 caracteres
+- En inglés (`lang=en`), solo muestra rutas con `description_en` disponible
+
+### 2. Listado de Categorías de Actividades
+
+Obtiene todas las categorías de actividades publicadas, ordenadas según el orden configurado en el CMS.
+
+**Endpoint:** `GET /api/activity-categories`
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español (default)
+GET /api/activity-categories
+
+# Inglés
+GET /api/activity-categories?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Alquiler de equipo",
+      "slug": "alquiler-de-equipo",
+      "image_preview": "http://localhost:8000/minio-proxy/activity-categories/images/alquiler_preview.jpg"
+    },
+    {
+      "id": 2,
+      "name": "Actividades acuáticas",
+      "slug": "actividades-acuaticas",
+      "image_preview": "http://localhost:8000/minio-proxy/activity-categories/images/acuaticas_preview.jpg"
+    },
+    {
+      "id": 3,
+      "name": "Deportes de aventura",
+      "slug": "deportes-de-aventura",
+      "image_preview": "http://localhost:8000/minio-proxy/activity-categories/images/aventura_preview.jpg"
+    }
+  ],
+  "meta": {
+    "total": 3,
+    "locale": "es"
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+- `id` (integer): ID único de la categoría
+- `name` (string): Nombre de la categoría (traducido según lang)
+- `slug` (string): Slug único para URL amigable
+- `image_preview` (string|null): URL de la imagen preview de la categoría
+
+**Notas Importantes:**
+
+- Las categorías se ordenan según el campo `order` configurado en el CMS
+- Solo muestra categorías publicadas (`status = 'publicado'`)
+- En inglés (`lang=en`), solo muestra categorías con `description_en` disponible
+
+### 3. Detalle de Categoría con Actividades
+
+Obtiene información completa de una categoría específica, incluyendo todas las actividades relacionadas ordenadas.
+
+**Endpoint:** `GET /api/activity-categories/{slug}`
+
+**Path Parameters:**
+
+| Parámetro | Tipo | Requerido | Descripción |
+|-----------|------|-----------|-------------|
+| `slug` | string | Sí | Slug único de la categoría |
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español (default)
+GET /api/activity-categories/alquiler-de-equipo
+
+# Inglés
+GET /api/activity-categories/alquiler-de-equipo?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Alquiler de equipo",
+    "slug": "alquiler-de-equipo",
+    "description": "Servicio completo de alquiler de equipamiento deportivo para todas las actividades de montaña. Disponemos de material de última generación, revisado y homologado según normativas europeas. Incluye:  - Esquís, botas y bastones - Raquetas de nieve - Material de escalada y vía ferrata - Bicicletas de montaña - Cascos y protecciones",
+    "image": "http://localhost:8000/minio-proxy/activity-categories/images/alquiler.jpg",
+    "image_preview": "http://localhost:8000/minio-proxy/activity-categories/images/alquiler_preview.jpg",
+    "activities": [
+      {
+        "id": 10,
+        "name": "Alquiler de equipo JSON",
+        "slug": "alquiler-de-equipo-json",
+        "description": "Servicio de alquiler de equipo deportivo de montaña con tecnología de gestión JSON. Equipamiento de última generación con sistema de reserva online automático. Incluye: - Material de escalada certificado - Equipo de alta montaña - Dispositivos GPS - Sistema de trazabilidad digital Todo el equipo **cuenta con revisión trimestral** y certificación CE.",
+        "image_preview": "http://localhost:8000/minio-proxy/other-activities/images/activity_json_preview.jpg"
+      },
+      {
+        "id": 11,
+        "name": "Alquiler de equipo especial invierno",
+        "slug": "alquiler-de-equipo-especial-invierno",
+        "description": "Equipamiento especializado para condiciones invernales extremas. Material técnico de alta montaña adaptado a temperaturas bajo cero y condiciones de nieve. Incluye: - Crampones profesionales - Piolets técnicos - Esquís de travesía - Ropa térmica de alta montaña - Sacos de dormir -30°C Perfecto para ascensiones invernales y expediciones en alta mont...",
+        "image_preview": "http://localhost:8000/minio-proxy/other-activities/images/invierno_preview.jpg"
+      }
+    ]
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+**Categoría:**
+- `id` (integer): ID único de la categoría
+- `name` (string): Nombre de la categoría (traducido según lang)
+- `slug` (string): Slug único para URL amigable
+- `description` (string): Descripción completa de la categoría (sin HTML)
+- `image` (string|null): URL de la imagen principal
+- `image_preview` (string|null): URL de la imagen preview
+- `activities` (array): Lista de actividades relacionadas
+
+**Actividades (dentro del array):**
+- `id` (integer): ID único de la actividad
+- `name` (string): Nombre de la actividad (traducido según lang)
+- `slug` (string): Slug único para URL amigable
+- `description` (string): Descripción limitada a 500 caracteres (sin HTML)
+- `image_preview` (string|null): URL de la imagen preview
+
+**Respuesta Error (404 NOT FOUND):**
+
+```json
+{
+  "message": "Categoría no encontrada",
+  "error": "NOT_FOUND"
+}
+```
+
+**Notas Importantes:**
+
+- Las actividades dentro de cada categoría están ordenadas según el campo `order`
+- Solo muestra actividades publicadas (`status = 'publicado'`)
+- Las descripciones de las actividades están limitadas a 500 caracteres
+- En inglés (`lang=en`), solo muestra actividades con `description_en` disponible
+- El HTML es eliminado automáticamente de las descripciones
+
+### 4. Detalle de Actividad
+
+Obtiene información completa de una actividad específica.
+
+**Endpoint:** `GET /api/other-activities/{slug}`
+
+**Path Parameters:**
+
+| Parámetro | Tipo | Requerido | Descripción |
+|-----------|------|-----------|-------------|
+| `slug` | string | Sí | Slug único de la actividad |
+
+**Query Parameters:**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `lang` | string | No | `es` | Idioma de respuesta: `es` (español) o `en` (inglés) |
+
+**Ejemplo de Petición:**
+
+```bash
+# Español (default)
+GET /api/other-activities/alquiler-de-equipo-json
+
+# Inglés
+GET /api/other-activities/alquiler-de-equipo-json?lang=en
+```
+
+**Respuesta Exitosa (200 OK):**
+
+```json
+{
+  "data": {
+    "id": 10,
+    "name": "Alquiler de equipo JSON",
+    "slug": "alquiler-de-equipo-json",
+    "description": "Servicio de alquiler de equipo deportivo de montaña con tecnología de gestión JSON. Equipamiento de última generación con sistema de reserva online automático.\n\nIncluye:\n- Material de escalada certificado\n- Equipo de alta montaña\n- Dispositivos GPS\n- Sistema de trazabilidad digital\n\nTodo el equipo **cuenta con revisión trimestral** y certificación CE.",
+    "image": "http://localhost:8000/minio-proxy/other-activities/images/activity_json.jpg",
+    "image_preview": "http://localhost:8000/minio-proxy/other-activities/images/activity_json_preview.jpg",
+    "category": {
+      "id": 1,
+      "name": "Alquiler de equipo",
+      "slug": "alquiler-de-equipo"
+    }
+  }
+}
+```
+
+**Campos de Respuesta:**
+
+- `id` (integer): ID único de la actividad
+- `name` (string): Nombre de la actividad (traducido según lang)
+- `slug` (string): Slug único para URL amigable
+- `description` (string): Descripción completa de la actividad (sin HTML)
+- `image` (string|null): URL de la imagen principal
+- `image_preview` (string|null): URL de la imagen preview
+- `category` (object): Información básica de la categoría relacionada
+  - `id` (integer): ID de la categoría
+  - `name` (string): Nombre de la categoría
+  - `slug` (string): Slug de la categoría
+
+**Respuesta Error (404 NOT FOUND):**
+
+```json
+{
+  "message": "Actividad no encontrada",
+  "error": "NOT_FOUND"
+}
+```
+
+**Notas Importantes:**
+
+- Solo muestra actividades publicadas (`status = 'publicado'`)
+- El HTML es eliminado automáticamente de la descripción
+- En inglés (`lang=en`), solo muestra actividades con `description_en` disponible
+- La categoría relacionada siempre se incluye en la respuesta
+
+### Ejemplos de Uso con JavaScript
+
+#### Carrusel de Rutas Destacadas
+
+```javascript
+// Obtener las 5 rutas más visitadas para el carrusel
+async function loadFeaturedRoutes() {
+  try {
+    const response = await fetch('/api/routes/featured?lang=es');
+    const data = await response.json();
+    
+    // data.data contiene las 5 rutas
+    const routes = data.data;
+    
+    // Renderizar carrusel
+    routes.forEach(route => {
+      console.log(`${route.name} - ${route.difficulty}`);
+      console.log(`Duración: ${route.duration_minutes} min`);
+      console.log(`Distancia: ${route.distance_km} km`);
+    });
+  } catch (error) {
+    console.error('Error loading featured routes:', error);
+  }
+}
+```
+
+#### Listado de Categorías
+
+```javascript
+// Obtener todas las categorías de actividades
+async function loadActivityCategories() {
+  try {
+    const response = await fetch('/api/activity-categories?lang=es');
+    const data = await response.json();
+    
+    console.log(`Total categorías: ${data.meta.total}`);
+    
+    data.data.forEach(category => {
+      console.log(`${category.name} - ${category.slug}`);
+    });
+  } catch (error) {
+    console.error('Error loading categories:', error);
+  }
+}
+```
+
+#### Detalle de Categoría con Actividades
+
+```javascript
+// Obtener una categoría específica con sus actividades
+async function loadCategoryDetail(slug) {
+  try {
+    const response = await fetch(`/api/activity-categories/${slug}?lang=es`);
+    
+    if (!response.ok) {
+      if (response.status === 404) {
+        console.error('Categoría no encontrada');
+        return;
+      }
+      throw new Error('Error al cargar categoría');
+    }
+    
+    const data = await response.json();
+    const category = data.data;
+    
+    console.log(`Categoría: ${category.name}`);
+    console.log(`Descripción: ${category.description}`);
+    console.log(`Actividades (${category.activities.length}):`);
+    
+    category.activities.forEach(activity => {
+      console.log(`  - ${activity.name}`);
+      console.log(`    ${activity.description.substring(0, 100)}...`);
+    });
+  } catch (error) {
+    console.error('Error loading category:', error);
+  }
+}
+
+// Ejemplo de uso
+loadCategoryDetail('alquiler-de-equipo');
+```
+
+#### Detalle de Actividad
+
+```javascript
+// Obtener detalle completo de una actividad
+async function loadActivityDetail(slug) {
+  try {
+    const response = await fetch(`/api/other-activities/${slug}?lang=es`);
+    
+    if (!response.ok) {
+      if (response.status === 404) {
+        console.error('Actividad no encontrada');
+        return;
+      }
+      throw new Error('Error al cargar actividad');
+    }
+    
+    const data = await response.json();
+    const activity = data.data;
+    
+    console.log(`Actividad: ${activity.name}`);
+    console.log(`Categoría: ${activity.category.name}`);
+    console.log(`Descripción: ${activity.description}`);
+    console.log(`Imagen: ${activity.image}`);
+  } catch (error) {
+    console.error('Error loading activity:', error);
+  }
+}
+
+// Ejemplo de uso
+loadActivityDetail('alquiler-de-equipo-json');
+```
+
+### Testing con cURL
+
+```bash
+# Obtener rutas destacadas
+curl "http://localhost:8000/api/routes/featured"
+
+# Obtener categorías de actividades
+curl "http://localhost:8000/api/activity-categories"
+
+# Obtener categorías en inglés
+curl "http://localhost:8000/api/activity-categories?lang=en"
+
+# Obtener detalle de categoría con actividades
+curl "http://localhost:8000/api/activity-categories/alquiler-de-equipo"
+
+# Obtener detalle de actividad
+curl "http://localhost:8000/api/other-activities/alquiler-de-equipo-json"
+
+# Con respuesta formateada (requiere jq)
+curl "http://localhost:8000/api/routes/featured" | jq
+curl "http://localhost:8000/api/activity-categories" | jq
+curl "http://localhost:8000/api/activity-categories/alquiler-de-equipo" | jq
+curl "http://localhost:8000/api/other-activities/alquiler-de-equipo-json" | jq
+```
+
+---
+
+**Última actualización:** 8 de Febrero, 2026
