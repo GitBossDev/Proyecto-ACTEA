@@ -21,6 +21,7 @@ $mapping = [
     'routes/gpxs' => 'routes/gpxs',
     'points/images' => 'points-of-interest/images',
     'points/audio' => 'points-of-interest/audio',
+    'activities/images' => 'activities/images',
 ];
 
 $total = 0;

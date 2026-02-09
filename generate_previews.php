@@ -18,6 +18,7 @@ $folders = [
     'news/images',
     'routes/images',
     'points-of-interest/images',
+    'activities/images',
 ];
 
 $total = 0;
