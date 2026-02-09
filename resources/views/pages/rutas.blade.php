@@ -140,7 +140,7 @@ CLASES PRINCIPALES:
                         </div>
                     </div>
                     <p id="tarjeta-descripcion" class="text-gray-500 mb-2 text-[11px] leading-snug line-clamp-1"></p>
-                    <a id="btn-ver-detalle-ruta" href="#" class="block w-full bg-verde-bosque hover:bg-verde-cerceta text-white font-bold py-2 px-3 rounded-lg transition-all text-center uppercase tracking-wider text-xs shadow-md hover:shadow-lg">
+                    <a id="btn-ver-detalle-ruta" href="#" class="block w-full bg-verde-bosque hover:bg-white hover:text-verde-bosque text-white font-bold py-2 px-3 rounded-lg transition-all text-center uppercase tracking-wider text-xs shadow-md hover:shadow-lg border-2 border-verde-bosque">
                         Ver Detalle Completo
                     </a>
                 </div>

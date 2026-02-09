@@ -92,11 +92,11 @@ CLASES PRINCIPALES:
 <template id="actividad-card-template">
     <article class="actividad-card group relative rounded-xl overflow-hidden cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro">
         <div class="relative aspect-[3/2] overflow-hidden">
-            <!-- actividad-img => Imagen de la tarjeta -->
             <img class="actividad-img w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" src="" alt="">
-            <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 to-transparent flex items-end justify-center pb-8">
-                <!-- actividad-title => Título tarjeta -->
-                <h3 class="actividad-title text-white text-4xl font-titulos font-bold uppercase tracking-wider group-hover:text-verde-claro transition"></h3>
+
+            <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
+
+                <h3 class="actividad-title text-white text-[clamp(1rem,3vw,1.5rem)] font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition"></h3>
             </div>
         </div>
     </article>
