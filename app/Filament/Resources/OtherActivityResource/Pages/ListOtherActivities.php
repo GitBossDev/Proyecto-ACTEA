@@ -15,11 +15,6 @@ class ListOtherActivities extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('order')
-                ->label('Ordenar')
-                ->icon('heroicon-o-arrows-up-down')
-                ->url(fn (): string => OtherActivityResource::getUrl('order'))
-                ->color('secondary'),
             Actions\CreateAction::make()
                 ->label('Nueva Actividad'),
         ];

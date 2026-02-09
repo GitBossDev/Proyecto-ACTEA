@@ -11,6 +11,7 @@ class ActivityCategoryResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
+     * Categorías predeterminadas sin imágenes
      */
     public function toArray(Request $request): array
     {
@@ -20,7 +21,7 @@ class ActivityCategoryResource extends JsonResource
             'id' => $this->id,
             'name' => $lang === 'en' && !empty($this->name_en) ? $this->name_en : $this->name,
             'slug' => $this->slug,
-            'image_preview' => $this->mainImage() ? $this->mainImage()->preview_url : null,
+            'order' => $this->order,
         ];
     }
 }

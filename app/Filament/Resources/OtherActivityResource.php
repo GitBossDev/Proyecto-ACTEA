@@ -164,7 +164,7 @@ class OtherActivityResource extends Resource
                             ->searchable()
                             ->required()
                             ->placeholder('Seleccione una categoría')
-                            ->helperText('Solo se muestran categorías publicadas')
+                            ->helperText('4 categorías predeterminadas: Negocios locales, Donde alojarse, Gastronomía y Cultura')
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                             ->columnSpanFull(),
                     ])
@@ -359,7 +359,6 @@ class OtherActivityResource extends Resource
             'index' => Pages\ListOtherActivities::route('/'),
             'create' => Pages\CreateOtherActivity::route('/create'),
             'edit' => Pages\EditOtherActivity::route('/{record}/edit'),
-            'order' => Pages\OrderOtherActivities::route('/order'),
         ];
     }
 }

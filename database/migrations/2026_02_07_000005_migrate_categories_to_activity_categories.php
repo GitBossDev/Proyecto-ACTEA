@@ -11,15 +11,12 @@ use Illuminate\Support\Str;
 return new class extends Migration
 {
     /**
-     * Migrar categorías de texto a tabla activity_categories
-     * y actualizar other_activities para usar foreign key
+     * Vincular other_activities con las categorías predeterminadas
+     * Las categorías ya existen en la migración anterior
      */
     public function up(): void
     {
-        // PASO 1: Crear categorías únicas desde other_activities existentes
-        $this->migrateCategoriesFromActivities();
-        
-        // PASO 2: Agregar columna activity_category_id y order a other_activities
+        // PASO 1: Agregar columna activity_category_id y order a other_activities
         Schema::table('other_activities', function (Blueprint $table) {
             $table->foreignId('activity_category_id')
                 ->nullable()
@@ -33,15 +30,15 @@ return new class extends Migration
             $table->index('order');
         });
         
-        // PASO 3: Vincular actividades existentes con las categorías creadas
-        $this->linkActivitiesToCategories();
+        // PASO 2: Vincular actividades existentes con las categorías correspondientes
+        $this->linkActivitiesToPredefinedCategories();
         
-        // PASO 4: Hacer activity_category_id NOT NULL
+        // PASO 3: Hacer activity_category_id NOT NULL
         Schema::table('other_activities', function (Blueprint $table) {
             $table->foreignId('activity_category_id')->nullable(false)->change();
         });
         
-        // PASO 5: Eliminar columnas antiguas
+        // PASO 4: Eliminar columnas antiguas de categoría
         Schema::table('other_activities', function (Blueprint $table) {
             $table->dropColumn(['category', 'category_en', 'category_order']);
         });
@@ -75,7 +72,7 @@ return new class extends Migration
                 ]);
         }
         
-        // Eliminar foreign key y columna
+        // Eliminar foreign key y columnas
         Schema::table('other_activities', function (Blueprint $table) {
             $table->dropForeign(['activity_category_id']);
             $table->dropColumn(['activity_category_id', 'order']);
@@ -83,67 +80,58 @@ return new class extends Migration
     }
     
     /**
-     * Migrar categorías únicas desde other_activities a activity_categories
+     * Vincular actividades existentes con las categorías predeterminadas
+     * Mapea las categorías antiguas a las 4 categorías predefinidas
      */
-    protected function migrateCategoriesFromActivities(): void
+    protected function linkActivitiesToPredefinedCategories(): void
     {
-        // Obtener categorías únicas con su información
-        $uniqueCategories = DB::table('other_activities')
-            ->select('category', 'category_en', 'category_order', 'user_id')
-            ->distinct()
-            ->whereNotNull('category')
-            ->orderBy('category_order')
-            ->orderBy('category')
-            ->get();
+        // Obtener todas las categorías predefinidas
+        $categories = DB::table('activity_categories')
+            ->select('id', 'name', 'slug')
+            ->get()
+            ->keyBy('slug');
         
-        $order = 1;
-        foreach ($uniqueCategories as $cat) {
-            $slug = Str::slug($cat->category);
-            
-            // Verificar si ya existe el slug
-            $existingCount = DB::table('activity_categories')
-                ->where('slug', $slug)
-                ->count();
-            
-            if ($existingCount > 0) {
-                $slug = $slug . '-' . ($existingCount + 1);
-            }
-            
-            // Crear categoría
-            DB::table('activity_categories')->insert([
-                'name' => $cat->category,
-                'name_en' => $cat->category_en ?? $cat->category,
-                'slug' => $slug,
-                'description' => '<p>Categoría: ' . $cat->category . '</p>',
-                'description_en' => '<p>Category: ' . ($cat->category_en ?? $cat->category) . '</p>',
-                'order' => $order++,
-                'status' => 'publicado',
-                'user_id' => $cat->user_id ?? 1, // Usuario por defecto si no existe
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
-    }
-    
-    /**
-     * Vincular actividades existentes con las categorías creadas
-     */
-    protected function linkActivitiesToCategories(): void
-    {
+        // Mapeo de categorías antiguas a las nuevas categorías predefinidas
+        $categoryMapping = [
+            // Negocios locales (orden 1)
+            'negocios-locales' => ['negocios', 'tienda', 'comercio', 'shop', 'store', 'local'],
+            // Donde alojarse (orden 2)
+            'donde-alojarse' => ['alojamiento', 'hotel', 'hostal', 'accommodation', 'lodge', 'stay'],
+            // Gastronomía (orden 3)
+            'gastronomia' => ['restaurante', 'bar', 'cafetería', 'comida', 'restaurant', 'food', 'drink', 'cafe'],
+            // Cultura (orden 4)
+            'cultura' => ['museo', 'cultura', 'arte', 'historia', 'culture', 'museum', 'art', 'history'],
+        ];
+        
+        // Obtener actividades existentes
         $activities = DB::table('other_activities')
             ->whereNotNull('category')
             ->get();
         
         foreach ($activities as $activity) {
-            // Buscar la categoría correspondiente
-            $category = DB::table('activity_categories')
-                ->where('name', $activity->category)
-                ->first();
+            $categoryAssigned = false;
+            $categoryLower = strtolower($activity->category);
             
-            if ($category) {
+            // Intentar asignar a una de las 4 categorías predefinidas
+            foreach ($categoryMapping as $slug => $keywords) {
+                foreach ($keywords as $keyword) {
+                    if (strpos($categoryLower, $keyword) !== false) {
+                        if (isset($categories[$slug])) {
+                            DB::table('other_activities')
+                                ->where('id', $activity->id)
+                                ->update(['activity_category_id' => $categories[$slug]->id]);
+                            $categoryAssigned = true;
+                            break 2;
+                        }
+                    }
+                }
+            }
+            
+            // Si no se pudo asignar, usar la primera categoría por defecto (Negocios locales)
+            if (!$categoryAssigned && isset($categories['negocios-locales'])) {
                 DB::table('other_activities')
                     ->where('id', $activity->id)
-                    ->update(['activity_category_id' => $category->id]);
+                    ->update(['activity_category_id' => $categories['negocios-locales']->id]);
             }
         }
     }

@@ -17,8 +17,7 @@ class ActivityCategoryController extends Controller
     /**
      * Lista de categorías de actividades ordenadas
      * 
-     * Retorna todas las categorías publicadas ordenadas según
-     * el orden configurado en el CMS
+     * Retorna las 4 categorías predeterminadas ordenadas
      */
     public function index(Request $request): JsonResponse
     {
@@ -29,16 +28,7 @@ class ActivityCategoryController extends Controller
         $lang = $request->input('lang', 'es');
 
         try {
-            $query = ActivityCategory::published()
-                ->ordered();
-
-            // Filtrar por idioma inglés solo si tiene descripción
-            if ($lang === 'en') {
-                $query->whereNotNull('description_en')
-                    ->where('description_en', '!=', '');
-            }
-
-            $categories = $query->get();
+            $categories = ActivityCategory::ordered()->get();
 
             return response()->json([
                 'data' => ActivityCategoryResource::collection($categories)->additional([
@@ -66,8 +56,8 @@ class ActivityCategoryController extends Controller
     /**
      * Detalle de categoría con sus actividades
      * 
-     * Retorna información completa de la categoría y lista
-     * de actividades relacionadas ordenadas
+     * Retorna información de la categoría y lista de actividades
+     * publicadas relacionadas ordenadas
      */
     public function show(Request $request, string $slug): JsonResponse
     {
@@ -78,19 +68,11 @@ class ActivityCategoryController extends Controller
         $lang = $request->input('lang', 'es');
 
         try {
-            $query = ActivityCategory::where('slug', $slug)
-                ->published()
+            $category = ActivityCategory::where('slug', $slug)
                 ->with(['publishedActivities' => function ($query) {
-                    $query->orderBy('order');
-                }]);
-
-            // Filtrar por idioma inglés
-            if ($lang === 'en') {
-                $query->whereNotNull('description_en')
-                    ->where('description_en', '!=', '');
-            }
-
-            $category = $query->first();
+                    $query->orderBy('created_at', 'desc');
+                }])
+                ->first();
 
             if (!$category) {
                 return response()->json([

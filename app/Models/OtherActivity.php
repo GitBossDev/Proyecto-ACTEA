@@ -22,14 +22,12 @@ class OtherActivity extends Model
         'description',
         'description_en',
         'activity_category_id',
-        'order',
         'status',
         'user_id',
     ];
 
     protected $casts = [
         'activity_category_id' => 'integer',
-        'order' => 'integer',
     ];
 
     /**
@@ -51,13 +49,6 @@ class OtherActivity extends Model
             // Asignar usuario autenticado automáticamente
             if (empty($activity->user_id) && auth()->check()) {
                 $activity->user_id = auth()->id();
-            }
-            
-            // Asignar orden automáticamente (al final de su categoría)
-            if (empty($activity->order) && !empty($activity->activity_category_id)) {
-                $maxOrder = static::where('activity_category_id', $activity->activity_category_id)
-                    ->max('order');
-                $activity->order = ($maxOrder ?? 0) + 1;
             }
         });
 
@@ -199,15 +190,12 @@ class OtherActivity extends Model
     }
 
     /**
-     * Ordenar por categoría y orden interno
+     * Ordenar por fecha de creación (más reciente primero)
      */
     public function scopeOrdered($query)
     {
-        return $query->join('activity_categories', 'other_activities.activity_category_id', '=', 'activity_categories.id')
-                     ->orderBy('activity_categories.order')
-                     ->orderBy('other_activities.order')
-                     ->orderBy('other_activities.name')
-                     ->select('other_activities.*');
+        return $query->orderBy('created_at', 'desc')
+                     ->orderBy('name');
     }
 
     /**

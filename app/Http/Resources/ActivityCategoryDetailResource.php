@@ -20,22 +20,15 @@ class ActivityCategoryDetailResource extends JsonResource
 
     /**
      * Transform the resource into an array.
+     * Categorías predeterminadas con sus actividades relacionadas
      */
     public function toArray(Request $request): array
     {
-        $mainImage = $this->mainImage();
-
         return [
             'id' => $this->id,
             'name' => $this->lang === 'en' && !empty($this->name_en) ? $this->name_en : $this->name,
             'slug' => $this->slug,
-            'description' => $this->lang === 'en' && !empty($this->description_en) 
-                ? $this->description_en 
-                : $this->description,
-            'image' => $mainImage ? [
-                'url' => $mainImage->url,
-                'preview_url' => $mainImage->preview_url,
-            ] : null,
+            'order' => $this->order,
             'activities' => $this->publishedActivities->map(function ($activity) {
                 $activityImage = $activity->mainImage();
                 $description = $this->lang === 'en' && !empty($activity->description_en)
@@ -50,28 +43,14 @@ class ActivityCategoryDetailResource extends JsonResource
                     'slug' => $activity->slug,
                     'description' => Str::limit(strip_tags($description), 500, '...'),
                     'image_preview' => $activityImage ? $activityImage->preview_url : null,
-                    'order' => $activity->order,
+                    'published_at' => $activity->created_at->toDateTimeString(),
                 ];
             })->values(),
             'meta' => [
                 'locale' => $this->lang,
-                'has_english' => !empty($this->name_en) && !empty($this->description_en),
-                'available_languages' => $this->getAvailableLanguages(),
+                'total_activities' => $this->activitiesCount(),
+                'published_activities' => $this->publishedActivitiesCount(),
             ],
         ];
-    }
-
-    /**
-     * Obtiene los idiomas disponibles para esta categoría
-     */
-    protected function getAvailableLanguages(): array
-    {
-        $languages = ['es'];
-
-        if (!empty($this->name_en) && !empty($this->description_en)) {
-            $languages[] = 'en';
-        }
-
-        return $languages;
     }
 }

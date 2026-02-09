@@ -1867,14 +1867,16 @@ GET /api/activity-categories/alquiler-de-equipo?lang=en
         "name": "Alquiler de equipo JSON",
         "slug": "alquiler-de-equipo-json",
         "description": "Servicio de alquiler de equipo deportivo de montaña con tecnología de gestión JSON. Equipamiento de última generación con sistema de reserva online automático. Incluye: - Material de escalada certificado - Equipo de alta montaña - Dispositivos GPS - Sistema de trazabilidad digital Todo el equipo **cuenta con revisión trimestral** y certificación CE.",
-        "image_preview": "http://localhost:8000/minio-proxy/other-activities/images/activity_json_preview.jpg"
+        "image_preview": "http://localhost:8000/minio-proxy/other-activities/images/activity_json_preview.jpg",
+        "published_at": "2026-02-09 12:30:45"
       },
       {
         "id": 11,
         "name": "Alquiler de equipo especial invierno",
         "slug": "alquiler-de-equipo-especial-invierno",
         "description": "Equipamiento especializado para condiciones invernales extremas. Material técnico de alta montaña adaptado a temperaturas bajo cero y condiciones de nieve. Incluye: - Crampones profesionales - Piolets técnicos - Esquís de travesía - Ropa térmica de alta montaña - Sacos de dormir -30°C Perfecto para ascensiones invernales y expediciones en alta mont...",
-        "image_preview": "http://localhost:8000/minio-proxy/other-activities/images/invierno_preview.jpg"
+        "image_preview": "http://localhost:8000/minio-proxy/other-activities/images/invierno_preview.jpg",
+        "published_at": "2026-02-08 08:15:22"
       }
     ]
   }
@@ -1898,6 +1900,7 @@ GET /api/activity-categories/alquiler-de-equipo?lang=en
 - `slug` (string): Slug único para URL amigable
 - `description` (string): Descripción limitada a 500 caracteres (sin HTML)
 - `image_preview` (string|null): URL de la imagen preview
+- `published_at` (string): Fecha y hora de publicación (formato: YYYY-MM-DD HH:MM:SS)
 
 **Respuesta Error (404 NOT FOUND):**
 
@@ -1910,7 +1913,7 @@ GET /api/activity-categories/alquiler-de-equipo?lang=en
 
 **Notas Importantes:**
 
-- Las actividades dentro de cada categoría están ordenadas según el campo `order`
+- Las actividades dentro de cada categoría están ordenadas por **fecha de publicación descendente** (más recientes primero)
 - Solo muestra actividades publicadas (`status = 'publicado'`)
 - Las descripciones de las actividades están limitadas a 500 caracteres
 - En inglés (`lang=en`), solo muestra actividades con `description_en` disponible
