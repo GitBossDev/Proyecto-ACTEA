@@ -44,9 +44,11 @@ services:
       # Migraciones automáticas al iniciar
       AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
 
-      # --- Variables para Apache LDAP ---
-      LDAP_URL: "ldap://openldap:389/dc=actea,dc=local?cn?sub?(objectClass=*)"
+      # --- Variables para Apache LDAP (CORREGIDO) ---
+      # Cambiamos ?cn por ?uid
+      LDAP_URL: "ldap://openldap:389/dc=actea,dc=local?uid?sub?(objectClass=*)"
       LDAP_BIND_DN: "cn=admin,dc=actea,dc=local"
+      # Asegúrate que coincida con LDAP_ADMIN_PASSWORD:
       LDAP_BIND_PASSWORD: "admin_password"
 
     depends_on:
