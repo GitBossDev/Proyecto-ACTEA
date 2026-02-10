@@ -5,10 +5,10 @@
 window.activitiesManager = {
     debug: false,
     _log(type, ...args) {
-        try { if (this.debug && window.console && typeof window.console[type] === 'function') window.console[type](...args); } catch (e) {}
+        try { if (this.debug && window.console && typeof window.console[type] === 'function') window.console[type](...args); } catch (e) { }
     },
 
-    placeholderSvg: (function(){
+    placeholderSvg: (function () {
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="Arial, sans-serif" font-size="24">Sin imagen</text></svg>';
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     })(),

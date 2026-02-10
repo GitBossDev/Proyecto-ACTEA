@@ -39,6 +39,8 @@ class RouteModalResource extends JsonResource
             'duration_minutes' => (int) $this->duration_minutes,
             'difficulty' => $this->difficulty,
             'gpx_url' => $gpxFile ? $gpxFile->url : null,
+            'start_latitude' => $this->start_latitude !== null ? (float) $this->start_latitude : null,
+            'start_longitude' => $this->start_longitude !== null ? (float) $this->start_longitude : null,
             'points_of_interest' => PointOfInterestListResource::collection($this->whenLoaded('pointsOfInterest')),
             'meta' => [
                 'locale' => $locale,

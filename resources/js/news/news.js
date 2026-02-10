@@ -47,7 +47,7 @@ Object.assign(window.newsManager, {
 
     // Placeholder SVG para imágenes que fallen
     // SVG inline para reemplazar imágenes que fallen
-    placeholderSvg: (function(){
+    placeholderSvg: (function () {
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="Arial, sans-serif" font-size="24">Sin imagen</text></svg>';
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     })(),
@@ -135,7 +135,7 @@ Object.assign(window.newsManager, {
         });
 
         const cacheKey = url.toString();
-        
+
         // Verificar cache
         if (this.cache[cacheKey] && Date.now() - this.cache[cacheKey].timestamp < this.CACHE_TTL) {
             this._log('debug', 'Usando datos en caché para:', cacheKey);
@@ -224,7 +224,7 @@ Object.assign(window.newsManager, {
 
         try {
             const response = await this.fetchFromAPI('/api/news', { page });
-            
+
             if (!response.ok) {
                 throw response.error;
             }
@@ -272,7 +272,7 @@ Object.assign(window.newsManager, {
                 // Obtenemos las fechas de publicación
                 const dateA = a.published_at ? new Date(a.published_at).getTime() : 0;
                 const dateB = b.published_at ? new Date(b.published_at).getTime() : 0;
-                
+
                 // Ordenamos de más reciente a más antigua (descendente)
                 return dateB - dateA;
             } catch (e) {
@@ -318,12 +318,12 @@ Object.assign(window.newsManager, {
                 const img = clone.querySelector('.card-img');
                 if (img) {
                     const imageUrl = item.image_preview || item.image?.preview_url || item.image?.url || '';
-                    
+
                     // Usar loading="lazy" nativo del navegador
                     img.loading = 'lazy';
                     img.alt = item.title || 'Noticia';
                     img.src = imageUrl;
-                    
+
                     // Fallback si la imagen no carga
                     img.addEventListener('error', () => {
                         this._log('warn', 'Error cargando imagen:', imageUrl);
@@ -361,10 +361,10 @@ Object.assign(window.newsManager, {
                 // Navegacion al click y enlace del botón Ver Detalles
                 const cardEl = clone.querySelector('.card-element');
                 const cardLink = clone.querySelector('.card-link');
-                
+
                 if (item.slug) {
                     const newsUrl = `/novedades/${encodeURIComponent(item.slug)}`;
-                    
+
                     // Enlace en el botón Ver Detalles
                     if (cardLink) {
                         cardLink.href = newsUrl;
@@ -373,7 +373,7 @@ Object.assign(window.newsManager, {
                             e.stopPropagation();
                         });
                     }
-                    
+
                     // Click en la tarjeta completa
                     if (cardEl) {
                         cardEl.style.cursor = 'pointer';
@@ -426,7 +426,7 @@ Object.assign(window.newsManager, {
          * Renderiza los botones de paginación
          */
         if (!this.paginationContainer) return;
-        
+
         // Limpia el contenedor
         this.paginationContainer.textContent = '';
 
@@ -477,17 +477,16 @@ Object.assign(window.newsManager, {
             if ((isLastPage || (!link.url && !link.page)) && /next|siguiente|»/i.test(labelText)) {
                 return;
             }
-            
+
             const isActive = link.active;
             const isDisabled = !link.url && !link.page;
 
-            btn.className = `px-4 py-2 rounded-lg font-bold transition-all ${
-                isActive 
-                    ? 'bg-verde-bosque text-white' 
+            btn.className = `px-4 py-2 rounded-lg font-bold transition-all ${isActive
+                    ? 'bg-verde-bosque text-white'
                     : isDisabled
-                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-                    : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50 active:scale-95'
-            }`;
+                        ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                        : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50 active:scale-95'
+                }`;
 
             if (isDisabled) {
                 btn.disabled = true;

@@ -29,8 +29,8 @@ CÓMO MODIFICAR:
     - Para cambiar la altura: modificar "h-header" en tailwind.config.js.
     - Para quitar la sombra: eliminar "shadow-lg".
 -->
-<header class="bg-verde-bosque text-blanco-nieve shadow-lg sticky top-0 z-50 w-full h-header">
-    
+<header class="bg-verde-bosque text-blanco-nieve shadow-lg sticky top-0 z-50 w-full h-header overflow-x-hidden">
+
     <!-- 
     ═══════════════════════════════════════════════════════════════════════════
     SECCIÓN 2: CONTENEDOR DE NAVEGACIÓN (NAV)
@@ -50,8 +50,8 @@ CÓMO MODIFICAR:
         - px-4: Padding móvil.
         - md:px-6, lg:px-8, xl:px-12: El padding aumenta según la pantalla crece.
     -->
-    <nav class="container mx-auto h-full px-4 md:px-6 lg:px-8 xl:px-12 flex justify-between items-center" aria-label="Navegación principal">
-        
+    <nav class="container mx-auto h-full px-4 md:px-6 lg:px-8 xl:px-12 flex justify-between items-center gap-3 md:gap-4" aria-label="Navegación principal">
+
         <!-- 
         ═══════════════════════════════════════════════════════════════════════
         SECCIÓN 3: CONTENEDOR DEL LOGO
@@ -70,10 +70,10 @@ CÓMO MODIFICAR:
         -->
         <div class="flex items-center flex-none shrink-0">
             <a href="/" class="ajax-link transition-transform hover:scale-105 active:scale-95">
-                
-                <img src="{{ asset('assets/icons/logotipoheader.png') }}" 
-                     alt="Inicio - Alto Campoo" 
-                     class="h-10 md:h-12 xl:h-14 w-auto max-h-16 object-contain select-none">
+
+                <img src="{{ asset('assets/icons/logotipoheader.png') }}"
+                    alt="Inicio - Alto Campoo"
+                    class="h-10 md:h-12 xl:h-14 w-auto max-h-16 object-contain select-none">
             </a>
         </div>
 
@@ -82,10 +82,11 @@ CÓMO MODIFICAR:
         SECCIÓN 4: MENÚ DE NAVEGACIÓN PRINCIPAL (ESCRITORIO)
         ═══════════════════════════════════════════════════════════════════════
 
-        Descripción: Lista de enlaces principales que solo aparece en pantallas medianas o superiores.
+        Descripción: Lista de enlaces principales que solo aparece cuando hay espacio suficiente (lg).
+            Entre 768px y 1023px se muestra el menú hamburguesa para que el idioma no se corte.
 
         CLASES DEL CONTENEDOR (ul):
-            - hidden md:flex: Oculto en móviles, se muestra a partir de tablets.
+            - hidden lg:flex: Oculto hasta lg (1024px); evita overflow y que se corte el idioma en anchos intermedios.
             - space-x-*: Espaciado entre cada botón del menú (aumenta con la pantalla).
             - font-bold uppercase tracking-wider: Estilo de texto corporativo.
 
@@ -96,13 +97,14 @@ CÓMO MODIFICAR:
         CÓMO MODIFICAR:
             - Para añadir una sección: Duplicar un <li> y cambiar el href y la ruta en request()->is().
         -->
-        <ul class="hidden md:flex items-center justify-center space-x-5 lg:space-x-8 xl:space-x-10 font-cuerpo font-bold uppercase text-[10px] lg:text-xs tracking-[0.15em] lg:tracking-[0.2em] whitespace-nowrap">
+        <ul class="hidden lg:flex items-center justify-center min-w-0 space-x-4 xl:space-x-6 font-cuerpo font-bold uppercase text-[10px] lg:text-xs tracking-[0.15em] lg:tracking-[0.2em] whitespace-nowrap">
             <!-- 
                 Cada enlace tiene una clase dinámica de Blade:
                 Si la URL actual coincide, se pone de color 'verde-claro' y muestra el borde inferior.
             -->
             <li><a href="/" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('/') ? 'border-verde-claro text-verde-claro' : '' }}">Inicio</a></li>
             <li><a href="/rutas" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('rutas') ? 'border-verde-claro text-verde-claro' : '' }}">Rutas</a></li>
+            <li><a href="/destinos" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('destinos') ? 'border-verde-claro text-verde-claro' : '' }}">Destinos</a></li>
             <li><a href="/novedades" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('novedades') ? 'border-verde-claro text-verde-claro' : '' }}">Novedades</a></li>
             <li><a href="/actividades" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('actividades') ? 'border-verde-claro text-verde-claro' : '' }}">Actividades</a></li>
             <li><a href="/informacion" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('informacion') ? 'border-verde-claro text-verde-claro' : '' }}">Información</a></li>
@@ -116,7 +118,7 @@ CÓMO MODIFICAR:
         Descripción: Contenedor derecho para el selector de idioma y el botón hamburguesa.
         -->
         <div class="flex items-center flex-none justify-end space-x-4 lg:space-x-8">
-            
+
             <!-- Selector de Idioma: Estilo limpio sin bordes molestos -->
             <div class="flex items-center font-bold text-sm">
                 <select name="idioma" id="idioma" class="bg-transparent text-white border-none focus:ring-0 cursor-pointer outline-none uppercase p-0">
@@ -125,8 +127,8 @@ CÓMO MODIFICAR:
                 </select>
             </div>
 
-            <!-- Botón Menú Móvil: Solo visible si la pantalla es pequeña (md:hidden) -->
-            <button id="btn-menu-abrir" class="md:hidden p-2 hover:bg-white/10 rounded-lg transition-colors" aria-label="Abrir menú">
+            <!-- Botón Menú Móvil: visible hasta lg para evitar que se corte el idioma en anchos intermedios -->
+            <button id="btn-menu-abrir" class="lg:hidden p-2 hover:bg-white/10 rounded-lg transition-colors" aria-label="Abrir menú">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
                 </svg>
@@ -151,11 +153,11 @@ CÓMO MODIFICAR:
         - translate-x-full: Por defecto fuera de pantalla (oculto a la derecha).
         - translate-x-0: Cuando está abierto, se aplica desde menu.js.
         - transition-transform duration-300: Animación suave al abrir/cerrar.
-        - md:hidden: Este panel solo existe en móvil; en tablet/escritorio no se muestra.
+        - lg:hidden: Este panel solo se muestra hasta lg (1024px); a partir de ahí el menú horizontal.
     -->
     <div id="menu-movil"
-         class="fixed inset-y-0 right-0 w-64 bg-verde-bosque shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden"
-         aria-hidden="true">
+        class="fixed inset-y-0 right-0 w-64 bg-verde-bosque shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out lg:hidden"
+        aria-hidden="true">
         <div class="p-6">
             <button id="btn-menu-cerrar" class="mb-8 p-2 hover:bg-white/10 rounded-lg transition-colors text-white" aria-label="Cerrar menú">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,6 +167,7 @@ CÓMO MODIFICAR:
             <nav class="flex flex-col space-y-4" aria-label="Menú de navegación móvil">
                 <a href="/" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('/') ? 'border-verde-claro text-verde-claro' : '' }}">Inicio</a>
                 <a href="/rutas" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('rutas') ? 'border-verde-claro text-verde-claro' : '' }}">Rutas</a>
+                <a href="/destinos" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('destinos') ? 'border-verde-claro text-verde-claro' : '' }}">Destinos</a>
                 <a href="/novedades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('novedades') ? 'border-verde-claro text-verde-claro' : '' }}">Novedades</a>
                 <a href="/actividades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('actividades') ? 'border-verde-claro text-verde-claro' : '' }}">Actividades</a>
                 <a href="/informacion" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('informacion') ? 'border-verde-claro text-verde-claro' : '' }}">Información</a>

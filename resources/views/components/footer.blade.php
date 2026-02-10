@@ -61,6 +61,7 @@ CÓMO MODIFICAR:
                 <ul class="flex flex-col space-y-2 text-sm font-bold uppercase tracking-wider">
                     <li><a href="/" class="hover:text-verde-claro transition-colors">Inicio</a></li>
                     <li><a href="/rutas" class="hover:text-verde-claro transition-colors">Rutas</a></li>
+                    <li><a href="/destinos" class="hover:text-verde-claro transition-colors">Destinos</a></li>
                     <li><a href="/novedades" class="hover:text-verde-claro transition-colors">Novedades</a></li>
                     <li><a href="/actividades" class="hover:text-verde-claro transition-colors">Actividades</a></li>
                 </ul>

@@ -32,12 +32,13 @@
                 </div>
             </div>
 
-            {{-- Mapa de la ruta (solo esta ruta + flecha de ubicación). Se muestra cuando la API devuelve gpx_url. --}}
+            {{-- Mapa de la ruta (solo esta ruta + flecha de ubicación). relative z-0 para que no tape el contenido al hacer scroll. --}}
             <div id="ruta-detail-map-wrap" class="relative z-0 hidden w-full rounded-xl overflow-hidden shadow-lg border border-gray-200 my-6">
                 <div id="ruta-detail-map" class="w-full h-[400px] md:h-[500px]" aria-label="Mapa de la ruta"></div>
             </div>
 
-            <div class="p-6 md:p-10">
+            {{-- relative z-10: contenido por encima del mapa al hacer scroll (Leaflet usa z-index altos). --}}
+            <div class="relative z-10 p-6 md:p-10">
                 <div id="ruta-descargas" class="hidden border-b pb-8 flex flex-wrap gap-4 mb-8">
                     <a id="ruta-pdf-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-verde-bosque text-white font-bold py-3 px-6 rounded-xl hover:bg-verde-cerceta transition">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

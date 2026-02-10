@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             poisList.innerHTML = '';
             pois.forEach((poi) => {
                 const card = document.createElement('a');
-                card.href = `/puntos-de-interes/${encodeURIComponent(poi.slug || '')}`;
+                card.href = `/destinos/${encodeURIComponent(poi.slug || '')}`;
                 card.className = 'block p-4 bg-white rounded-xl border border-gray-100 hover:border-verde-bosque transition';
                 const img = poi.image_preview ? `<img src="${poi.image_preview}" alt="${(poi.name || '').replace(/"/g, '&quot;')}" class="w-full h-32 object-cover rounded-lg mb-2">` : '';
                 card.innerHTML = `${img}<h3 class="font-bold text-verde-bosque">${(poi.name || '').replace(/</g, '&lt;')}</h3>`;

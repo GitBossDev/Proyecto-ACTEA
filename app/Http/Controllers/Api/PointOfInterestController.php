@@ -75,6 +75,7 @@ class PointOfInterestController extends Controller
                         'per_page' => $pointsOfInterest->perPage(),
                         'current_page' => $pointsOfInterest->currentPage(),
                         'last_page' => $pointsOfInterest->lastPage(),
+                        'links' => $pointsOfInterest->linkCollection()->toArray(),
                     ],
                 ]);
 

@@ -231,7 +231,7 @@ Object.assign(window.faqManager, {
                         if (questionBtn && answerDiv) {
                             questionBtn.addEventListener('click', () => {
                                 const isExpanded = questionBtn.getAttribute('aria-expanded') === 'true';
-                                
+
                                 if (isExpanded) {
                                     // Contraer
                                     questionBtn.setAttribute('aria-expanded', 'false');
@@ -258,7 +258,7 @@ Object.assign(window.faqManager, {
             this._log('error', 'faqManager.renderCategories error:', err);
         }
     }
-,
+    ,
     // Sanitiza HTML basico para evitar scripts/eventos peligrosos
     sanitizeHtml(html) {
         const template = document.createElement('template');
