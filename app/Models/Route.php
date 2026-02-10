@@ -192,7 +192,7 @@ class Route extends Model
     {
         return $this->resources()
             ->wherePivot('type', 'gpx')
-            ->where('resources.type', 'document')
+            ->where('resources.type', 'gpx')
             ->first();
     }
 

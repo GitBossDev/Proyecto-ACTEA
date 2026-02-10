@@ -103,24 +103,33 @@ CLASES PRINCIPALES:
     <!-- card-element => Contenedor principal de la tarjeta. -->
     <article class="card-element group bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl cursor-pointer flex flex-col h-full">
         <div class="relative aspect-video overflow-hidden">
-            <!-- card-img => Imagen de la tarjeta -->
-            <img class="card-img w-full h-full object-cover" src="" alt="">
+            <!-- card-img => Imagen de la tarjeta con hover -->
+            <img class="card-img w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="" alt="">
         </div>
 
-        <div class="p-8 flex flex-col flex-grow">
-            <!-- card-title => Titulo tarjeta (line-clamp-3 para cortar en 3 lineas) -->
-            <h3 class="card-title font-titulos text-4xl font-bold text-verde-bosque mb-4 line-clamp-2"></h3>
-            <!-- card-date span => Fecha -->
-            <div class="card-date flex items-center text-gray-400 text-xm mb-4 italic">
-                <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="p-6 flex flex-col flex-grow">
+            <!-- card-title => Titulo tarjeta (line-clamp-1 para una sola línea) -->
+            <h3 class="card-title font-titulos text-4xl font-bold text-gray-800 mb-3 line-clamp-1 group-hover:text-verde-bosque transition-colors"></h3>
+            
+            <!-- card-date span => Fecha con estilo -->
+            <div class="card-date flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-lg text-sm text-gray-500 mb-4 w-fit">
+                <svg class="w-4 h-4 text-verde-bosque" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="2" />
                 </svg>
-                <span></span>
+                <span class="font-medium"></span>
             </div>
+            
             <!-- card-excerpt => Extracto / subtítulo -->
             <div class="relative overflow-hidden max-h-20 md:max-h-24 mb-6">
                 <p class="card-excerpt text-negro-profundo text-cuerpo text-base text-justify leading-relaxed font-body"></p>
                 <div class="absolute inset-x-0 bottom-0 h-10 md:h-12 bg-gradient-to-t from-white/90 to-transparent pointer-events-none"></div>
+            </div>
+            
+            <!-- Botón Ver Detalles -->
+            <div class="mt-auto">
+                <a href="#" class="card-link block w-full text-center bg-verde-bosque text-white font-bold py-3 px-6 rounded-full uppercase tracking-wide text-xs md:text-sm transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">
+                    Ver Detalles
+                </a>
             </div>
         </div>
     </article>

@@ -25,9 +25,9 @@
         - absolute inset-0 flex ... justify-center items-center: Centra el texto sobre la imagen.
         - brightness-75: Oscurece ligeramente la imagen para que el texto blanco destaque.
     --}}
-    <div class="relative w-full h-64 rounded-xl overflow-hidden mb-8 shadow-lg">
+    <div class="relative w-full h-96 rounded-xl overflow-hidden mb-8 shadow-lg">
         <!-- Hero — Imagen principal de la página -->
-        <img src="{{ asset('assets/img/herofaq.jpg') }}" alt="Preguntas Frecuentes - Alto Campoo" class="w-full h-full object-cover brightness-75">
+        <img src="{{ asset('assets/img/heronovedades.jpg') }}" alt="Novedades Alto Campoo" class="w-full h-full object-cover brightness-75">
         <div class="absolute inset-0 flex flex-col justify-center items-center text-white">
             <!-- Hero — Título principal de la página -->
             <h1 class="font-titulos text-4xl md:text-5xl font-bold uppercase tracking-wider drop-shadow-md">

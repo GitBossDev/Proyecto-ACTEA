@@ -358,13 +358,31 @@ Object.assign(window.newsManager, {
                     }
                 }
 
-                // Navegacion al click
+                // Navegacion al click y enlace del botón Ver Detalles
                 const cardEl = clone.querySelector('.card-element');
-                if (cardEl && item.slug) {
-                    cardEl.style.cursor = 'pointer';
-                    cardEl.addEventListener('click', () => {
-                        window.location.href = `/novedades/${encodeURIComponent(item.slug)}`;
-                    });
+                const cardLink = clone.querySelector('.card-link');
+                
+                if (item.slug) {
+                    const newsUrl = `/novedades/${encodeURIComponent(item.slug)}`;
+                    
+                    // Enlace en el botón Ver Detalles
+                    if (cardLink) {
+                        cardLink.href = newsUrl;
+                        // Prevenir la propagación del click para que no active el click de la tarjeta
+                        cardLink.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                        });
+                    }
+                    
+                    // Click en la tarjeta completa
+                    if (cardEl) {
+                        cardEl.style.cursor = 'pointer';
+                        cardEl.addEventListener('click', (e) => {
+                            // No navegar si se hizo click en el botón
+                            if (e.target.closest('.card-link')) return;
+                            window.location.href = newsUrl;
+                        });
+                    }
                 }
 
                 this.container.appendChild(clone);

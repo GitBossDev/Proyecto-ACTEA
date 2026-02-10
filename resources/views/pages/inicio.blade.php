@@ -109,12 +109,12 @@ visibles en md+, aparecen al hacer hover en el grupo).
         <h2 class="text-4xl md:text-5xl font-titulos font-bold text-verde-bosque uppercase mb-2">
             Rutas Destacadas
         </h2>
-        <p class="text-gray-500 text-lg font-medium max-w-2xl mx-auto">
+        <p class="text-gray-500 text-lg font-cuerpo max-w-2xl mx-auto">
             Nuestra selección de senderos para esta temporada
         </p>
     </div>
 
-    <div class="container mx-auto relative max-w-7xl px-0 md:px-16 group">
+    <div class="container mx-auto relative max-w-7xl px-0 md:px-16">
 
         <button id="btn-prev"
             class="absolute left-0 top-1/2 -translate-y-1/2 z-20 
@@ -123,7 +123,7 @@ visibles en md+, aparecen al hacer hover en el grupo).
                        bg-white text-verde-bosque shadow-md hover:shadow-xl
                        border border-gray-100
                        transition-all duration-300 ease-out
-                       opacity-0 group-hover:opacity-100 disabled:opacity-0
+                       opacity-100 disabled:opacity-30
                        hover:bg-verde-bosque hover:text-white
                        focus:outline-none"
             aria-label="Ruta anterior">
@@ -150,7 +150,7 @@ visibles en md+, aparecen al hacer hover en el grupo).
                        bg-white text-verde-bosque shadow-md hover:shadow-xl
                        border border-gray-100
                        transition-all duration-300 ease-out
-                       opacity-0 group-hover:opacity-100 disabled:opacity-0
+                       opacity-100 disabled:opacity-30
                        hover:bg-verde-bosque hover:text-white
                        focus:outline-none"
             aria-label="Ruta siguiente">
@@ -173,11 +173,13 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
 --}}
 <section id="novedades" class="py-20 bg-gris-claro">
     <div class="container mx-auto px-4">
-        <div class="text-center mb-12">
-            <span class="text-verde-bosque font-bold uppercase tracking-widest text-sm">Actualidad</span>
-            <h2 class="text-4xl font-titulos font-bold text-verde-bosque uppercase mt-2">
-                Últimas <span class="text-verde-claro">Novedades</span>
+        <div class="container mx-auto px-4 text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-titulos font-bold text-verde-bosque uppercase mb-2">
+                Últimas Novedades
             </h2>
+            <p class="text-gray-500 text-lg font-cuerpo max-w-2xl mx-auto">
+                Mantente informado sobre las últimas noticias de Alto Campoo 
+            </p>
         </div>
 
         {{-- Noticia 1 --}}
@@ -243,7 +245,7 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
                         class="w-full px-6 py-4 rounded-lg bg-white text-negro-profundo placeholder-gray-500 border-2 border-white/30 focus:border-verde-claro focus:outline-none focus:ring-4 focus:ring-verde-claro/50 transition">
                 </div>
 
-                <button type="submit" class="w-full bg-verde-bosque text-white hover:bg-white hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 shadow-xl flex items-center justify-center gap-2 uppercase tracking-wide border-2 border-verde-bosque">
+                <button type="submit" class="w-full bg-transparent border-2 border-white text-white hover:bg-white hover:text-verde-bosque font-bold py-4 px-10 rounded-full transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                     </svg>
@@ -259,9 +261,14 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
 
 <section id="otras-actividades" class="py-20 bg-white">
     <div class="container mx-auto px-4 text-center">
-        <h2 class="text-4xl font-titulos font-bold text-verde-bosque uppercase mb-12">
-            Más que montaña
-        </h2>
+        <div class="container mx-auto px-4 text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-titulos font-bold text-verde-bosque uppercase mb-2">
+                Actividades de turismo rural
+            </h2>
+            <p class="text-gray-500 text-lg font-cuerpo max-w-2xl mx-auto">
+                Descubre las actividades y experiencias en el entorno de Alto Campoo
+            </p>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 

@@ -13,13 +13,14 @@
 
 @php
 $duracionFormateada = $ruta->duration_minutes
-    ? (floor($ruta->duration_minutes / 60) . 'h ' . ($ruta->duration_minutes % 60) . 'm')
-    : 'N/A';
+? (floor($ruta->duration_minutes / 60) . 'h ' . ($ruta->duration_minutes % 60) . 'm')
+: 'N/A';
 $imagenUrl = $ruta->main_image_preview_url ?? $ruta->main_image_url ?? asset('assets/img/herorutas.jpg');
 $dificultad = ucfirst($ruta->difficulty ?? 'Media');
 @endphp
 
-<div {{ $attributes->merge(['class' => 'group relative flex flex-col w-full bg-white shadow-md hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300 transform hover:-translate-y-1 border border-gray-100']) }}>
+<div {{ $attributes->merge(['class' => 'group relative flex flex-col w-full bg-white shadow-md hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 cursor-pointer']) }}
+    onclick="window.location.href='{{ route('rutas.show', $ruta->slug) }}'">
 
     {{-- IMAGEN & BADGE DE DIFICULTAD --}}
     <figure class="h-56 overflow-hidden relative">
@@ -41,7 +42,7 @@ $dificultad = ucfirst($ruta->difficulty ?? 'Media');
     <div class="p-6 flex flex-col flex-grow">
 
         {{-- Título --}}
-        <h2 class="text-xl font-bold text-gray-800 mb-3 line-clamp-1 group-hover:text-verde-bosque transition-colors">
+        <h2 class="font-titulos text-3xl font-bold text-gray-800 mb-3 line-clamp-1 group-hover:text-verde-bosque transition-colors">
             {{ $ruta->name }}
         </h2>
 
@@ -68,9 +69,12 @@ $dificultad = ucfirst($ruta->difficulty ?? 'Media');
         </div>
 
         {{-- Descripción --}}
-        <p class="text-sm text-gray-500 line-clamp-2 mb-6 flex-grow leading-relaxed">
-            {{ \Illuminate\Support\Str::limit(strip_tags($ruta->description ?? ''), 90) }}
-        </p>
+        <div class="relative overflow-hidden max-h-20 md:max-h-24 mb-6 flex-grow">
+            <p class="text-sm text-gray-500 line-clamp-2 mb-6 flex-grow leading-relaxed">
+                {{ \Illuminate\Support\Str::limit(strip_tags($ruta->description ?? ''), 90) }}
+            </p>
+            <div class="absolute inset-x-0 bottom-0 h-10 md:h-12 bg-gradient-to-t from-white/90 to-transparent pointer-events-none"></div>
+        </div>
 
         {{-- Botón Estilo "Píldora" (Adaptado del ejemplo) --}}
         <div class="mt-auto">
