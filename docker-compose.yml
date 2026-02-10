@@ -49,7 +49,7 @@ services:
       LDAP_URL: "ldap://openldap:389/dc=actea,dc=local?uid?sub?(objectClass=*)"
       LDAP_BIND_DN: "cn=admin,dc=actea,dc=local"
       # Asegúrate que coincida con LDAP_ADMIN_PASSWORD:
-      LDAP_BIND_PASSWORD: "admin_password"
+      LDAP_BIND_PASSWORD: '${LDAP_ADMIN_PASSWORD}'
 
     depends_on:
       mysql:
