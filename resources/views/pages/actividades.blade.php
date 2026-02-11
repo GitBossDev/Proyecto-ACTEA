@@ -33,30 +33,9 @@
         </div>
     </div>
 
-
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
-    SECCIÓN 2: BREADCRUMB DE NAVEGACIÓN
-    ═══════════════════════════════════════════════════════════════════════════════
-
-    Descripción: Breadcrumb que se muestra cuando se está viendo una categoría específica.
-    Permite volver al listado de todas las categorías.
-    --}}
-    <div id="breadcrumb-container" class="mb-6 hidden">
-        <button id="breadcrumb-back" 
-                class="inline-flex items-center gap-2 text-verde-bosque hover:text-verde-cerceta font-bold transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-            </svg>
-            <span>Volver a Categorías</span>
-        </button>
-        <h2 id="breadcrumb-title" class="mt-2 text-2xl md:text-3xl font-titulos font-bold text-negro-profundo uppercase tracking-wide"></h2>
-    </div>
-
-
-    {{--
-    ═══════════════════════════════════════════════════════════════════════════════
-    SECCIÓN 3: SUBCATEGORÍAS DE ACTIVIDADES
+    SECCIÓN 2: SUBCATEGORÍAS DE ACTIVIDADES
     ═══════════════════════════════════════════════════════════════════════════════
 
     Descripción: Vista principal que muestra las subcategorías de actividades.

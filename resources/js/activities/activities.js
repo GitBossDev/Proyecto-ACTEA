@@ -112,7 +112,7 @@ window.activitiesManager = {
     createCategoryCardForInicio(category) {
         const article = document.createElement('a');
         article.href = `/actividades/${encodeURIComponent(category.slug)}`;
-        article.className = 'actividad-inicio-card group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro';
+        article.className = 'actividad-inicio-card group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md';
         article.setAttribute('aria-label', `Descubre ${category.name}`);
 
         const imageUrl = this.categoryImages[category.slug] || this.placeholderSvg;
@@ -152,13 +152,6 @@ window.activitiesManager = {
 
         // Cargar categorías desde la API
         await this.loadCategories(subcategoriasContainer, loadingIndicator);
-
-        // Configurar botón de volver para navegar a la URL base
-        if (breadcrumbBack) {
-            breadcrumbBack.addEventListener('click', () => {
-                window.location.href = '/actividades';
-            });
-        }
 
         // Si hay una categoría inicial (desde la URL), cargarla automáticamente
         if (window.initialCategory && this.categoriesData) {
