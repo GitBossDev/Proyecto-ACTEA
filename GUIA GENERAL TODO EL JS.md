@@ -7,11 +7,14 @@ Este documento describe **cada carpeta y archivo JS** del front: con qué rutas 
 ## Índice
 
 1. [Scripts globales (raíz de `resources/js`)](#1-scripts-globales-raíz-de-resourcesjs)
-2. [Carpeta `activities/`](#2-carpeta-activities)
-3. [Carpeta `news/`](#3-carpeta-news)
-4. [Carpeta `faq/`](#4-carpeta-faq)
-5. [Carpeta `destinos/`](#5-carpeta-destinos)
-6. [Carpeta `trails/`](#6-carpeta-trails)
+2. [Carrusel de rutas destacadas (`carrousel-rutas.js`)](#2-carrusel-de-rutas-destacadas-carrousel-rutasjs)
+3. [Carpeta `activities/`](#3-carpeta-activities)
+4. [Carpeta `news/`](#4-carpeta-news)
+5. [Carpeta `faq/`](#5-carpeta-faq)
+6. [Carpeta `destinos/`](#6-carpeta-destinos)
+7. [Carpeta `trails/`](#7-carpeta-trails)
+8. [Referencias Vite y mapas](#referencias-vite-y-mapas-evitar-errores-como-mapa-faltante)
+9. [Resumen de rutas API y controladores](#resumen-de-rutas-api-y-controladores)
 
 ---
 
@@ -100,7 +103,30 @@ Eventos: click en abrir → `openMenu`; click en cerrar o click en el backdrop (
 
 ---
 
-## 2. Carpeta `activities/`
+## 2. Carrusel de rutas destacadas (`carrousel-rutas.js`)
+
+**Ubicación:** `resources/js/carrousel-rutas.js`  
+**Página:** Solo inicio (`inicio.blade.php`).
+
+**Rutas:**
+- **GET /api/routes/featured** — Top 5 rutas más visitadas (orden: `views_count` DESC, `name` ASC). Controlador: `RouteController::featured`. Resource: `RouteFeaturedResource` → `id`, `name`, `slug`, `duration_minutes`, `distance_km`, `difficulty`, `description`, `image_preview`.
+- **POST /rutas/{slug}/view** — Ruta **web** (no API). Registra una visita por sesión. Controlador: `RouteViewController::incrementarVisitas`. Nombre de ruta: `rutas.view`. La respuesta JSON (`counted`, etc.) es solo para consumo técnico; no se muestra en el front.
+
+**Objeto global:** `window.carrouselRutasManager`
+
+**IDs del DOM:** `carousel-track`, `ruta-destacada-card-template`. Los botones `btn-prev` y `btn-next` los maneja `carrousel.js`.
+
+**Funciones:**
+- **getApiBaseURL()** — Misma lógica que en news/faq/destinos (apiConfig u origin + `/api`).
+- **fetchFromAPI(endpoint, params)** — GET con timeout, reintentos; devuelve `{ ok, data }` o `{ ok, error }`.
+- **formatearDuracion(minutos)** — Devuelve "Xh Ym" o "Xh".
+- **registrarVisita(slug)** — POST a `/rutas/{slug}/view` con `credentials: 'same-origin'` y cabecera CSRF; no muestra mensajes al usuario.
+- **renderCards(rutas)** — Vacía `#carousel-track`, clona el template por cada ruta, rellena imagen, nombre, dificultad, duración, distancia, descripción y enlace. Al hacer click en la carta o en "Ver Detalles": llama a `registrarVisita(slug)` y navega a `/rutas/{slug}`.
+- **init()** — Si existen track y template, llama a `fetchFromAPI('/api/routes/featured')` y luego `renderCards(list)` con los datos; si no hay datos, no muestra mensaje.
+
+---
+
+## 3. Carpeta `activities/`
 
 **Archivo:** `resources/js/activities/activities.js`  
 **Páginas:** listado `/actividades`, detalle `/actividades/{slug}` (Blade: `actividades.blade.php`, `actividad.blade.php`).
@@ -156,7 +182,7 @@ Para **detalle** (p. ej. si se apunta a `OtherActivityController`):
 
 ---
 
-## 3. Carpeta `news/`
+## 4. Carpeta `news/`
 
 ### 3.1 `news.js` – Listado de noticias
 
@@ -255,7 +281,7 @@ return NewsListResource::collection($news)->additional(['meta' => [...]]);
 
 ---
 
-## 4. Carpeta `faq/`
+## 5. Carpeta `faq/`
 
 **Archivo:** `resources/js/faq/faq.js`  
 **Página:** Información / FAQs (donde exista `#faq-categories-container`).
@@ -316,7 +342,7 @@ return NewsListResource::collection($news)->additional(['meta' => [...]]);
 
 ---
 
-## 5. Carpeta `destinos/`
+## 6. Carpeta `destinos/`
 
 Corresponde a **puntos de interés** (POI). Rutas API: prefijo `/api/points-of-interest`.
 
@@ -363,11 +389,33 @@ Corresponde a **puntos de interés** (POI). Rutas API: prefijo `/api/points-of-i
 
 **Función `render(data)`:** Rellena imagen, título, descripción. Si hay `audio_url` muestra reproductor; si hay `youtube_url` extrae video ID y genera iframe de embed. Lista `related_routes` con tarjetas que enlazan a `/rutas/{slug}`. Si hay rutas y existe `window.mapaDestinoRutas.iniciar`, muestra el mapa y llama a `mapaDestinoRutas.iniciar('destino-map', routeIds)`. Oculta loading y muestra detail.
 
-**Nota:** En `vite.config.js` aparece `mapaDestinoRutas.js`; el archivo real es `mapaDetalleRuta.js`. El detalle de destino espera un objeto global `mapaDestinoRutas` con `iniciar(containerId, routeIds)` (puede ser otro módulo o el mismo con otro nombre de exportación).
+---
+
+### 5.3 `mapaDestinoRutas.js` – Mapa de rutas asociadas al destino
+
+**Ubicación:** `resources/js/destinos/mapaDestinoRutas.js`
+
+**Rutas API:** `GET /api/routes/{id}/modal` (una petición por cada ID de ruta asociada).
+
+**Controlador:** `RouteController::showModal(Request $request, int $id)` — devuelve nombre, slug, imagen, distancia, duración, dificultad, `gpx_url`, coordenadas de inicio.
+
+**Qué hace:** En la página de detalle de un destino (`/destinos/{slug}`), si el POI tiene `related_routes`, destino-detail.js muestra el bloque del mapa y llama a `mapaDestinoRutas.iniciar('destino-map', routeIds)`. Este módulo:
+
+- Crea un mapa Leaflet en `#destino-map` (centro Alto Campoo).
+- Para cada ID en `routeIds` pide `GET /api/routes/{id}/modal` y cachea el resultado.
+- Coloca un marcador en el inicio de cada ruta (color por dificultad: verde/rojo/negro).
+- Al hacer click en un marcador: dibuja el track GPX de esa ruta en el mapa, hace `fitBounds` al track y muestra la tarjeta `#destino-ruta-tarjeta` (imagen, título, dificultad, duración, distancia, botón "Ver detalle completo" a `/rutas/{slug}`).
+- El botón cerrar (#btn-cerrar-destino-tarjeta) quita la capa GPX y oculta la tarjeta.
+
+**Objeto global:** `window.mapaDestinoRutas = { iniciar(containerId, routeIds) }`.
+
+**IDs del DOM:** `destino-map`, `destino-ruta-tarjeta`, `destino-tarjeta-img`, `btn-cerrar-destino-tarjeta`, `destino-tarjeta-titulo`, `destino-tarjeta-dificultad`, `destino-tarjeta-duracion`, `destino-tarjeta-distancia`, `btn-ver-detalle-destino-ruta`.
+
+**Dependencias:** Leaflet (`L`) y `L.GPX` cargados en el layout (igual que map.js y mapaDetalleRuta.js).
 
 ---
 
-## 6. Carpeta `trails/`
+## 7. Carpeta `trails/`
 
 Todo lo relacionado con **rutas de senderismo**: mapa de rutas, modal en marcador, página de detalle de ruta y mapa de detalle con GPX.
 
@@ -423,11 +471,11 @@ Todo lo relacionado con **rutas de senderismo**: mapa de rutas, modal en marcado
 - Ruta por slug, publicada, con resources y pointsOfInterest.
 - Devuelve `RouteDetailResource`: `id`, `name`, `slug`, `start_latitude`, `start_longitude`, `description`, `image` (url, preview_url), `distance_km`, `duration_minutes`, `difficulty`, `elevation_positive`, `elevation_negative`, `max_altitude`, `min_altitude`, `pdf_url`, `gpx_url`, `google_maps_url`, `views_count`, `points_of_interest` (lista con slug, name, image_preview), `meta`.
 
-**IDs del DOM:** `ruta-page` (data-slug), `ruta-loading`, `ruta-detail`, `ruta-titulo`, `ruta-imagen`, `ruta-distancia`, `ruta-duracion`, `ruta-dificultad`, `ruta-elevacion-wrap`, `ruta-elevacion`, `ruta-descripcion`, `ruta-descargas`, `ruta-pdf-link`, `ruta-gpx-link`, `ruta-pois`, `ruta-pois-list`, `ruta-detail-map-wrap`, `ruta-detail-map`.
+**IDs del DOM:** `ruta-page` (data-slug), `ruta-loading`, `ruta-detail`, `ruta-titulo`, `ruta-imagen`, `ruta-distancia`, `ruta-duracion`, `ruta-dificultad`, `ruta-elevacion-wrap`, `ruta-elevacion`, `ruta-descripcion`, `ruta-descargas`, `ruta-pdf-link`, `ruta-gpx-link`, `ruta-como-llegar`, `ruta-pois`, `ruta-pois-list`, `ruta-detail-map-wrap`, `ruta-detail-map`.
 
 **Flujo:** Lee slug → `fetch(\`/api/routes/${slug}\`)` → si OK, `render(json.data || json)`.
 
-**Función `render(data)`:** Rellena título, imagen, distancia, duración (con `formatDuration`), dificultad, elevación (si existe), descripción HTML, enlaces PDF y GPX (y muestra/oculta bloque descargas). Pinta puntos de interés como enlaces a `/destinos/{slug}`. Oculta loading y muestra detail. Si hay `gpx_url` y `#ruta-detail-map-wrap`, muestra el mapa y llama a `iniciarMapaDetalleRuta(gpxUrl, startLatitude, startLongitude)` importado de `mapaDetalleRuta.js`.
+**Función `render(data)`:** Rellena título, imagen, distancia, duración (con `formatDuration`), dificultad, elevación (si existe), descripción HTML, enlaces PDF y GPX (y muestra/oculta bloque descargas). Si hay `google_maps_url` o `start_latitude`/`start_longitude`, rellena el enlace **"Cómo llegar"** (`#ruta-como-llegar`) con esa URL o con `https://www.google.com/maps/dir/?api=1&destination=lat,lng` y muestra el botón. Pinta puntos de interés como enlaces a `/destinos/{slug}`. Oculta loading y muestra detail. Si hay `gpx_url` y `#ruta-detail-map-wrap`, muestra el mapa y llama a `iniciarMapaDetalleRuta(gpxUrl, startLatitude, startLongitude)` importado de `mapaDetalleRuta.js`.
 
 ---
 
@@ -450,6 +498,37 @@ Todo lo relacionado con **rutas de senderismo**: mapa de rutas, modal en marcado
 
 ---
 
+## Referencias Vite y mapas (evitar errores como “mapa faltante”)
+
+### Diferencia entre los dos módulos de mapa
+
+| Módulo | Ubicación | ¿Entry en vite.config? | Uso |
+|--------|-----------|------------------------|-----|
+| **mapaDetalleRuta.js** | `resources/js/trails/` | **No** (se empaqueta dentro de route-detail.js) | Página **/rutas/{slug}**: un solo track GPX + ubicación del usuario con flecha. Lo importa `route-detail.js` con `import { iniciarMapaDetalleRuta } from './mapaDetalleRuta.js'`. |
+| **mapaDestinoRutas.js** | `resources/js/destinos/` | **Sí** (entry propio) | Página **/destinos/{slug}**: varias rutas del POI, marcadores, click → track GPX + tarjeta. Lo usa `destino-detail.js` vía `window.mapaDestinoRutas.iniciar()`. Debe cargarse **antes** que destino-detail.js en el Blade. |
+
+Si en una vista usas `@vite(['...'])`, ese path debe existir como **entry** en `vite.config.js` (input del plugin Laravel). Los archivos que solo se importan desde otro JS (como mapaDetalleRuta.js) no van como entry.
+
+### Tabla: vista → @vite() → entry en vite.config.js
+
+| Vista (Blade) | @vite(...) | Entrada en vite.config.js |
+|---------------|-------------|----------------------------|
+| layouts/app.blade.php | app.css, app.js | ✅ resources/css/app.css, resources/js/app.js |
+| pages/inicio.blade.php | carrousel-rutas.js | ✅ resources/js/carrousel-rutas.js |
+| pages/rutas.blade.php | trails/map.js | ✅ resources/js/trails/map.js |
+| pages/ruta-detalle.blade.php | trails/route-detail.js | ✅ resources/js/trails/route-detail.js (incluye mapaDetalleRuta.js) |
+| pages/destinos.blade.php | destinos/destinos.js | ✅ resources/js/destinos/destinos.js |
+| pages/destinos-detalle.blade.php | destinos/mapaDestinoRutas.js, destinos/destino-detail.js | ✅ ambos en vite.config (orden: mapaDestinoRutas primero) |
+| pages/novedades.blade.php | news/news.js | ✅ resources/js/news/news.js |
+| pages/noticia.blade.php | news/news.js, news/news-detail.js | ✅ news.js, news-detail.js |
+| pages/informacion.blade.php | faq/faq.js | ✅ resources/js/faq/faq.js |
+| pages/actividades.blade.php | activities/activities.js | ✅ resources/js/activities/activities.js |
+| pages/actividad.blade.php | activities/activities.js | ✅ mismo entry |
+
+Al añadir una nueva página que use `@vite([...])`, hay que añadir ese mismo path en el array `input` de `vite.config.js` para que el build y el manifest sean correctos.
+
+---
+
 ## Resumen de rutas API y controladores
 
 | JS / Página           | Ruta(s) API                          | Controlador (método)        |
@@ -461,6 +540,8 @@ Todo lo relacionado con **rutas de senderismo**: mapa de rutas, modal en marcado
 | faq.js                | GET /api/faqs?lang                  | FaqController::index        |
 | destinos.js           | GET /api/points-of-interest?page&per_page | PointOfInterestController::index |
 | destino-detail.js     | GET /api/points-of-interest/{slug}  | PointOfInterestController::show   |
+| carrousel-rutas.js    | GET /api/routes/featured; POST /rutas/{slug}/view (web) | RouteController::featured; RouteViewController::incrementarVisitas |
+| mapaDestinoRutas.js   | GET /api/routes/{id}/modal (por cada ruta) | RouteController::showModal  |
 | map.js                | GET /api/routes, GET /api/routes/{id}/modal | RouteController::index, showModal |
 | route-detail.js       | GET /api/routes/{slug}              | RouteController::show       |
 | mapaDetalleRuta.js    | (no API; recibe gpx_url)            | —                           |

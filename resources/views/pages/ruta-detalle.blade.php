@@ -52,6 +52,13 @@
                         </svg>
                         Descargar GPX
                     </a>
+                    <a id="ruta-como-llegar" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 bg-verde-cerceta text-white font-bold py-3 px-6 rounded-xl hover:bg-verde-bosque transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Cómo llegar
+                    </a>
                 </div>
 
                 <div id="ruta-stats" class="flex flex-wrap gap-6 justify-between mb-8 p-6 bg-gray-50 rounded-xl border border-gray-100">

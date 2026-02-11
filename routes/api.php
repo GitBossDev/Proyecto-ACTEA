@@ -57,9 +57,6 @@ Route::prefix('routes')->name('routes.')->group(function () {
     
     // GET /api/routes/{slug} - Detalle completo de ruta (por slug)
     Route::get('/{slug}', [RouteController::class, 'show'])->name('show');
-    
-    // POST /api/routes/{slug}/view - Incrementar contador de visitas
-    Route::post('/{slug}/view', [RouteController::class, 'incrementView'])->name('view');
 });
 
 // Rutas de Puntos de Interés

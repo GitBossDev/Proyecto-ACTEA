@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const descargasEl = document.getElementById('ruta-descargas');
     const pdfLink = document.getElementById('ruta-pdf-link');
     const gpxLink = document.getElementById('ruta-gpx-link');
+    const comoLlegarLink = document.getElementById('ruta-como-llegar');
     const poisSection = document.getElementById('ruta-pois');
     const poisList = document.getElementById('ruta-pois-list');
 
@@ -95,6 +96,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             hasDescargas = true;
         } else if (gpxLink) {
             gpxLink.classList.add('hidden');
+        }
+        if (comoLlegarLink) {
+            const lat = data.start_latitude;
+            const lng = data.start_longitude;
+            const mapsUrl = data.google_maps_url
+                || (lat != null && lng != null ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` : null);
+            if (mapsUrl) {
+                comoLlegarLink.href = mapsUrl;
+                comoLlegarLink.classList.remove('hidden');
+                hasDescargas = true;
+            } else {
+                comoLlegarLink.classList.add('hidden');
+            }
         }
         if (descargasEl) {
             descargasEl.classList.toggle('hidden', !hasDescargas);

@@ -53,9 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', updateButtons);
     };
 
-    // Inicializar carrusel de rutas destacadas
+    // Carrusel de rutas destacadas (inicio). Las tarjetas las inyecta carrousel-rutas.js.
     initCarousel('carousel-track', 'btn-prev', 'btn-next');
-    
-    // Inicializar carrusel de noticias/novedades
-    initCarousel('carousel-news-track', 'btn-news-prev', 'btn-news-next');
 });

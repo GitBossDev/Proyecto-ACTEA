@@ -243,56 +243,6 @@ class RouteController extends Controller
     }
 
     /**
-     * Incrementar contador de visitas de una ruta
-     * 
-     * Endpoint: POST /api/routes/{slug}/view
-     * 
-     * Incrementa en 1 el contador views_count de la ruta.
-     * No requiere autenticación. Sin distinción de idiomas.
-     * 
-     * @param string $slug Slug de la ruta
-     * @return JsonResponse
-     */
-    public function incrementView(string $slug): JsonResponse
-    {
-        try {
-            // Buscar ruta publicada por slug
-            $route = Route::where('slug', $slug)
-                ->published()
-                ->first();
-
-            if (!$route) {
-                return response()->json([
-                    'message' => 'Ruta no encontrada',
-                    'error' => 'NOT_FOUND',
-                ], 404);
-            }
-
-            // Incrementar contador de visitas
-            $route->increment('views_count');
-
-            return response()->json([
-                'message' => 'Visita registrada exitosamente',
-                'data' => [
-                    'slug' => $route->slug,
-                    'views_count' => $route->fresh()->views_count,
-                ],
-            ], 200);
-
-        } catch (\Exception $e) {
-            \Log::error('Error al incrementar visitas de ruta: ' . $e->getMessage(), [
-                'slug' => $slug,
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            return response()->json([
-                'message' => 'Error al registrar visita',
-                'error' => 'INTERNAL_ERROR',
-            ], 500);
-        }
-    }
-
-    /**
      * Top 5 rutas más visitadas para carrusel destacado
      * 
      * Endpoint: GET /api/routes/featured
@@ -316,20 +266,37 @@ class RouteController extends Controller
 
             $lang = $validated['lang'] ?? 'es';
 
-            // Obtener top 5 rutas más visitadas
-            $query = Route::published()
-                ->with(['resources'])
-                ->orderBy('views_count', 'desc')
-                ->orderBy('name', 'asc')
-                ->limit(5);
-
+            // Base query con filtros comunes
+            $baseQuery = Route::published()->with(['resources']);
+            
             // Filtrar por idioma disponible
             if ($lang === 'en') {
-                $query->whereNotNull('description_en')
-                      ->where('description_en', '!=', '');
+                $baseQuery->whereNotNull('description_en')
+                          ->where('description_en', '!=', '');
             }
 
-            $routes = $query->get();
+            // Obtener top rutas más visitadas (hasta 5)
+            $topRoutes = (clone $baseQuery)
+                ->orderBy('views_count', 'desc')
+                ->orderBy('name', 'asc')
+                ->limit(5)
+                ->get();
+
+            // Si hay menos de 5, completar con otras rutas ordenadas alfabéticamente
+            if ($topRoutes->count() < 5) {
+                $needed = 5 - $topRoutes->count();
+                $excludedIds = $topRoutes->pluck('id')->toArray();
+                
+                $additionalRoutes = (clone $baseQuery)
+                    ->whereNotIn('id', $excludedIds)
+                    ->orderBy('name', 'asc')
+                    ->limit($needed)
+                    ->get();
+                
+                $routes = $topRoutes->merge($additionalRoutes);
+            } else {
+                $routes = $topRoutes;
+            }
 
             return response()->json([
                 'data' => \App\Http\Resources\RouteFeaturedResource::collection($routes),

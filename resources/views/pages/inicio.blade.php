@@ -99,11 +99,9 @@
 ═══════════════════════════════════════════════════════════════════════════════
 SECCIÓN: RUTAS DESTACADAS (carrusel horizontal)
 ═══════════════════════════════════════════════════════════════════════════════
-Las rutas vienen de HomeController ($rutasDestacadas, modelo Route). Cada carta
-es el componente <x-cartaRuta :ruta="$ruta" />. El scroll horizontal usa
-scrollbar-hide (app.css) para ocultar la barra en PC; en móvil se desliza con
-el dedo. Los botones btn-prev/btn-next son manejados por carrousel.js (solo
-visibles en md+, aparecen al hacer hover en el grupo).
+Las rutas se cargan por JS desde GET /api/routes/featured (carrousel-rutas.js).
+El track se rellena clonando #ruta-destacada-card-template. Scroll: scrollbar-hide
+(app.css); botones btn-prev/btn-next manejados por carrousel.js.
 --}}
 <section id="carrusel-rutas" class="py-20 bg-white relative">
 
@@ -134,15 +132,8 @@ visibles en md+, aparecen al hacer hover en el grupo).
             </svg>
         </button>
 
-        {{-- Contenedor desplazable: scrollbar-hide oculta la barra (definido en app.css); carrousel.js usa este id para scroll por botones. --}}
         <div id="carousel-track" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth py-8 px-4 scrollbar-hide">
-
-            @foreach($rutasDestacadas as $ruta)
-            <div class="snap-center shrink-0 w-[300px] md:w-[350px]">
-                <x-cartaRuta :ruta="$ruta" />
-            </div>
-            @endforeach
-
+            {{-- Las tarjetas se inyectan por carrousel-rutas.js --}}
         </div>
 
         <button id="btn-next"
@@ -163,6 +154,48 @@ visibles en md+, aparecen al hacer hover en el grupo).
 
     </div>
 </section>
+
+{{-- Template para cada carta del carrusel (misma estructura/clases que el antiguo componente cartaRuta). --}}
+<template id="ruta-destacada-card-template">
+    <div class="group relative flex flex-col w-full bg-white shadow-md hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 cursor-pointer ruta-destacada-card">
+        <figure class="h-56 overflow-hidden relative">
+            <img src="" alt="" class="ruta-destacada-img w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+            <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-verde-bosque text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1 border border-gray-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="currentColor" viewBox="0 -960 960 960">
+                    <path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z" />
+                </svg>
+                <span class="ruta-destacada-dificultad"></span>
+            </div>
+        </figure>
+        <div class="p-6 flex flex-col flex-grow">
+            <h2 class="font-titulos text-3xl font-bold mb-3 line-clamp-1 text-verde-bosque ruta-destacada-name"></h2>
+            <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                <div class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-verde-bosque" fill="currentColor" viewBox="0 -960 960 960">
+                        <path d="M480-120q-74 0-139.5-28.5T226-226q-49-49-77.5-114.5T120-480q0-44 10-85.5t29-78q19-36.5 45.5-68T264-768l272 272-56 56-216-216q-30 36-47 80.5T200-480q0 116 82 198t198 82q116 0 198-82t82-198q0-107-68.5-184.5T520-756v76h-80v-160h40q74 0 139.5 28.5T734-734q49 49 77.5 114.5T840-480q0 74-28.5 139.5T734-226q-49 49-114.5 77.5T480-120ZM280-440q-17 0-28.5-11.5T240-480q0-17 11.5-28.5T280-520q17 0 28.5 11.5T320-480q0 17-11.5 28.5T280-440Zm200 200q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm200-200q-17 0-28.5-11.5T640-480q0-17 11.5-28.5T680-520q17 0 28.5 11.5T720-480q0 17-11.5 28.5T680-440Z" />
+                    </svg>
+                    <span class="font-medium ruta-destacada-duracion"></span>
+                </div>
+                <div class="w-px h-4 bg-gray-300"></div>
+                <div class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-verde-bosque" fill="currentColor" viewBox="0 -960 960 960">
+                        <path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z" />
+                    </svg>
+                    <span class="font-medium ruta-destacada-distancia"></span>
+                </div>
+            </div>
+            <div class="relative overflow-hidden max-h-20 md:max-h-24 mb-6 flex-grow">
+                <p class="text-sm text-gray-500 line-clamp-2 mb-6 flex-grow leading-relaxed ruta-destacada-descripcion"></p>
+                <div class="absolute inset-x-0 bottom-0 h-10 md:h-12 bg-gradient-to-t from-white/90 to-transparent pointer-events-none"></div>
+            </div>
+            <div class="mt-auto">
+                <a href="#" class="ruta-destacada-link block w-full text-center bg-verde-bosque text-white font-bold py-3 px-6 rounded-full uppercase tracking-wide text-xs md:text-sm transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">
+                    Ver Detalles
+                </a>
+            </div>
+        </div>
+    </div>
+</template>
 
 {{--
 ═══════════════════════════════════════════════════════════════════════════════
@@ -436,3 +469,7 @@ idéntico a novedades.blade.php. Los botones prev/next usan IDs únicos
 </section>
 
 @endsection
+
+@push('scripts')
+@vite(['resources/js/carrousel-rutas.js'])
+@endpush

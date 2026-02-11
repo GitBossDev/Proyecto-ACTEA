@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\RutaController;
+use App\Http\Controllers\RouteViewController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\HomeController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Incrementar visita de ruta (una vez por sesión). Respuesta JSON solo para consumo técnico.
+Route::post('/rutas/{slug}/view', [RouteViewController::class, 'incrementarVisitas'])->name('rutas.view');
 
 Route::get('/novedades', function () {
     return view('pages.novedades');
