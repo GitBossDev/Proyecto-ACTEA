@@ -53,7 +53,8 @@
     async function fetchModalRuta(id) {
         if (cacheModal[id]) return cacheModal[id];
         try {
-            const res = await fetch(`/api/routes/${id}/modal`);
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+            const res = await fetch(`/api/routes/${id}/modal?lang=` + encodeURIComponent(lang));
             if (!res.ok) return null;
             const json = await res.json();
             const data = json.data || null;
@@ -118,7 +119,8 @@
 
         const elBtn = document.getElementById('btn-ver-detalle-destino-ruta');
         if (elBtn) {
-            elBtn.href = modal.slug ? `/rutas/${encodeURIComponent(modal.slug)}` : '#';
+            const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+            elBtn.href = modal.slug ? base + '/rutas/' + encodeURIComponent(modal.slug) : '#';
             elBtn.style.display = modal.slug ? '' : 'none';
         }
 

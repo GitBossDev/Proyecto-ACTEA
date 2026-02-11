@@ -1,3 +1,19 @@
+{{--
+═══════════════════════════════════════════════════════════════════════════════
+PROPS (PROPIEDADES) DEL COMPONENTE
+═══════════════════════════════════════════════════════════════════════════════
+
+Qué es @props y basePath aquí:
+    Igual que en el header, este componente recibe la prop "basePath" desde el
+    layout con <x-footer :basePath="$basePath" />. basePath vale '' en español
+    y '/en' en inglés. Se usa en todos los enlaces del footer (Inicio, Rutas,
+    Destinos, Novedades, Actividades, Información, Contacto) para que apunten
+    a /en/... cuando estamos en la versión en inglés. También usamos $basePath
+    para mostrar el texto del enlace en un idioma u otro (ej. "Links" vs "Enlaces").
+CÓMO MODIFICAR: si en el layout cambias el nombre de la prop, declara aquí
+@props(['nombreNuevo' => '']) y sustituye $basePath por $nombreNuevo en todo el archivo.
+--}}
+@props(['basePath' => ''])
 <!-- 
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                        COMPONENTE: FOOTER PRINCIPAL                           ║
@@ -57,20 +73,20 @@ CÓMO MODIFICAR:
 
             <!-- SUBSECCIÓN 2: Enlaces Rápidos -->
             <div class="flex flex-col space-y-4">
-                <p class="text-xl uppercase tracking-wider font-bold">Enlaces</p>
+                <p class="text-xl uppercase tracking-wider font-bold">{{ $basePath ? 'Links' : 'Enlaces' }}</p>
                 <ul class="flex flex-col space-y-2 text-sm font-bold uppercase tracking-wider">
-                    <li><a href="/" class="hover:text-verde-claro transition-colors">Inicio</a></li>
-                    <li><a href="/rutas" class="hover:text-verde-claro transition-colors">Rutas</a></li>
-                    <li><a href="/destinos" class="hover:text-verde-claro transition-colors">Destinos</a></li>
-                    <li><a href="/novedades" class="hover:text-verde-claro transition-colors">Novedades</a></li>
-                    <li><a href="/actividades" class="hover:text-verde-claro transition-colors">Actividades</a></li>
-                    <li><a href="/informacion" class="hover:text-verde-claro transition-colors">Información</a></li>
+                    <li><a href="{{ $basePath }}/" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Home' : 'Inicio' }}</a></li>
+                    <li><a href="{{ $basePath }}/rutas" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Trails' : 'Rutas' }}</a></li>
+                    <li><a href="{{ $basePath }}/destinos" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Destinations' : 'Destinos' }}</a></li>
+                    <li><a href="{{ $basePath }}/novedades" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'News' : 'Novedades' }}</a></li>
+                    <li><a href="{{ $basePath }}/actividades" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Activities' : 'Actividades' }}</a></li>
+                    <li><a href="{{ $basePath }}/informacion" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Information' : 'Información' }}</a></li>
                 </ul>
             </div>
 
             <!-- SUBSECCIÓN 3: Datos de Contacto con Iconos -->
             <div class="flex flex-col space-y-4">
-                <p class="text-xl uppercase tracking-wider font-bold">Contacto</p>
+                <p class="text-xl uppercase tracking-wider font-bold">{{ $basePath ? 'Contact' : 'Contacto' }}</p>
                 <div class="text-sm space-y-3 font-cuerpo ">
                     <!-- Email -->
                     <p class="flex items-center space-x-3">
@@ -110,7 +126,7 @@ CÓMO MODIFICAR:
                                 <path d="M480-400q33 0 56.5-23.5T560-480q0-33-23.5-56.5T480-560q-33 0-56.5 23.5T400-480q0 33 23.5 56.5T480-400ZM320-240h320v-23q0-24-13-44t-36-30q-26-11-53.5-17t-57.5-6q-30 0-57.5 6T369-337q-23 10-36 30t-13 44v23ZM720-80H240q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80Zm0-80v-446L526-800H240v640h480Zm-480 0v-640 640Z"/>
                             </svg>
                         </span>
-                        <a href="/informacion#contacto" class="hover:text-verde-claro transition-colors">Contacto</a>
+                        <a href="{{ $basePath }}/informacion#contacto" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Contact' : 'Contacto' }}</a>
                     </p>
                 </div>
             </div>
@@ -119,11 +135,9 @@ CÓMO MODIFICAR:
             <div class="flex flex-col space-y-4">
                 <p class="text-xl uppercase tracking-wider font-bold">Legal</p>
                 <ul class="flex flex-col space-y-2 text-sm font-bold uppercase tracking-wider">
-                    <li><a href="https://cantur.com/aviso-legal/" class="hover:text-verde-claro transition-colors">Aviso Legal</a></li>
-                    <li><a href="https://cantur.com/politica-de-privacidad/" class="hover:text-verde-claro transition-colors">Política de Privacidad</a></li>
-                    <!-- Política de Cookies enlaza a la misma página que Política de Privacidad debido a que es en esta donde se encuentra la política de cookies
-                     pero al no tener un id propio en esta sección no es posible afinar más el enlace -->
-                    <li><a href="https://cantur.com/politica-de-privacidad/" class="hover:text-verde-claro transition-colors">Política de Cookies</a></li>
+                    <li><a href="https://cantur.com/aviso-legal/" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Legal Notice' : 'Aviso Legal' }}</a></li>
+                    <li><a href="https://cantur.com/politica-de-privacidad/" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Privacy Policy' : 'Política de Privacidad' }}</a></li>
+                    <li><a href="https://cantur.com/politica-de-privacidad/" class="hover:text-verde-claro transition-colors">{{ $basePath ? 'Cookie Policy' : 'Política de Cookies' }}</a></li>
                 </ul>
             </div>
         </div>

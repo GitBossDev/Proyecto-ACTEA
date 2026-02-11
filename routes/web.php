@@ -176,6 +176,45 @@ Route::get('/minio-proxy/{path}', function (string $path) {
 Route::get('/rutas', [RutaController::class, 'index'])->name('rutas.index');
 Route::get('/rutas/{slug}', [RutaController::class, 'show'])->name('rutas.show');
 
+// ========== English version: same structure under /en, views in pages.en.* ==========
+Route::prefix('en')->group(function () {
+    Route::get('/', function () {
+        $noticiasRecientes = \App\Models\News::published()->recent()->with(['resources'])->limit(3)->get();
+        return view('pages.en.inicio', compact('noticiasRecientes'));
+    })->name('en.home');
+    Route::post('/rutas/{slug}/view', [RouteViewController::class, 'incrementarVisitas'])->name('en.rutas.view');
+    Route::get('/novedades', function () {
+        return view('pages.en.novedades');
+    })->name('en.novedades.index');
+    Route::get('/novedades/{slug}', function (string $slug) {
+        return view('pages.en.noticia', ['slug' => $slug]);
+    })->name('en.novedades.show');
+    Route::get('/actividades', function () {
+        return view('pages.en.actividades');
+    })->name('en.actividades.index');
+    Route::get('/actividades/{category}', function (string $category) {
+        return view('pages.en.actividades', ['category' => $category]);
+    })->name('en.actividades.category');
+    Route::get('/actividades/{category}/{slug}', function (string $category, string $slug) {
+        return view('pages.en.actividad', ['category' => $category, 'slug' => $slug]);
+    })->name('en.actividades.show');
+    Route::get('/informacion', function () {
+        return view('pages.en.informacion');
+    })->name('en.informacion');
+    Route::get('/destinos', function () {
+        return view('pages.en.destinos');
+    })->name('en.destinos.index');
+    Route::get('/destinos/{slug}', function (string $slug) {
+        return view('pages.en.destinos-detalle', ['slug' => $slug]);
+    })->name('en.destinos.show');
+    Route::get('/rutas', function () {
+        return view('pages.en.rutas');
+    })->name('en.rutas.index');
+    Route::get('/rutas/{slug}', function (string $slug) {
+        return view('pages.en.ruta-detalle', ['slug' => $slug]);
+    })->name('en.rutas.show');
+});
+
 /**
  * Debug: Simular upload completo
  */

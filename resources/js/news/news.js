@@ -223,7 +223,8 @@ Object.assign(window.newsManager, {
         this.isLoading = true;
 
         try {
-            const response = await this.fetchFromAPI('/api/news', { page });
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+            const response = await this.fetchFromAPI('/api/news', { page, lang });
 
             if (!response.ok) {
                 throw response.error;
@@ -363,7 +364,8 @@ Object.assign(window.newsManager, {
                 const cardLink = clone.querySelector('.card-link');
 
                 if (item.slug) {
-                    const newsUrl = `/novedades/${encodeURIComponent(item.slug)}`;
+                    const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+                    const newsUrl = base + '/novedades/' + encodeURIComponent(item.slug);
 
                     // Enlace en el botón Ver Detalles
                     if (cardLink) {

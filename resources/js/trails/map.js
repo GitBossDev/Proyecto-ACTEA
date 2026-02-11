@@ -66,7 +66,8 @@ function iniciarMapa() {
  */
 async function cargarRutas() {
     try {
-        const respuesta = await fetch('/api/routes');
+        const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+        const respuesta = await fetch('/api/routes?lang=' + encodeURIComponent(lang));
         if (!respuesta.ok) {
             throw new Error('Error al cargar rutas');
         }
@@ -115,7 +116,8 @@ const iconosMarcadorPorDificultad = {
  */
 async function fetchModalRuta(id) {
     try {
-        const res = await fetch(`/api/routes/${id}/modal`);
+        const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+        const res = await fetch(`/api/routes/${id}/modal?lang=` + encodeURIComponent(lang));
         if (!res.ok) return null;
         const json = await res.json();
         return json.data || null;
@@ -234,7 +236,8 @@ function abrirTarjetaRuta(modal, listItem) {
 
     const elBtnDetalle = document.getElementById('btn-ver-detalle-ruta');
     if (elBtnDetalle) {
-        elBtnDetalle.href = slug ? `/rutas/${encodeURIComponent(slug)}` : '#';
+        const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+        elBtnDetalle.href = slug ? base + '/rutas/' + encodeURIComponent(slug) : '#';
         elBtnDetalle.style.display = slug ? '' : 'none';
     }
 

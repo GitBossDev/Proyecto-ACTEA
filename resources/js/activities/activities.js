@@ -58,7 +58,8 @@ window.activitiesManager = {
 
     async loadCategoriesForInicio(container, loadingIndicator) {
         try {
-            const response = await fetch(`${this.apiBaseUrl}/activity-categories`);
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+            const response = await fetch(`${this.apiBaseUrl}/activity-categories?lang=` + encodeURIComponent(lang));
             
             if (!response.ok) {
                 throw new Error('No se pudieron cargar las categorías');
@@ -110,8 +111,9 @@ window.activitiesManager = {
     },
 
     createCategoryCardForInicio(category) {
+        const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
         const article = document.createElement('a');
-        article.href = `/actividades/${encodeURIComponent(category.slug)}`;
+        article.href = base + '/actividades/' + encodeURIComponent(category.slug);
         article.className = 'actividad-inicio-card group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md';
         article.setAttribute('aria-label', `Descubre ${category.name}`);
 
@@ -174,7 +176,8 @@ window.activitiesManager = {
 
     async loadCategories(container, loadingIndicator) {
         try {
-            const response = await fetch(`${this.apiBaseUrl}/activity-categories`);
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+            const response = await fetch(`${this.apiBaseUrl}/activity-categories?lang=` + encodeURIComponent(lang));
             
             if (!response.ok) {
                 throw new Error('No se pudieron cargar las categorías');
@@ -257,8 +260,9 @@ window.activitiesManager = {
         }
 
         // Evento click - Navegar a la URL de la categoría
+        const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
         article.addEventListener('click', () => {
-            window.location.href = `/actividades/${encodeURIComponent(category.slug)}`;
+            window.location.href = base + '/actividades/' + encodeURIComponent(category.slug);
         });
 
         return article;
@@ -300,7 +304,8 @@ window.activitiesManager = {
         const loadingPlaceholder = document.getElementById('actividades-loading-placeholder');
         
         try {
-            const response = await fetch(`${this.apiBaseUrl}/activity-categories/${encodeURIComponent(categorySlug)}`);
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+            const response = await fetch(`${this.apiBaseUrl}/activity-categories/${encodeURIComponent(categorySlug)}?lang=` + encodeURIComponent(lang));
             
             if (!response.ok) {
                 throw new Error('No se pudieron cargar las actividades');
@@ -340,8 +345,8 @@ window.activitiesManager = {
     },
 
     showSubcategorias(elements) {
-        // Ya no se usa directamente, se navega a /actividades
-        window.location.href = '/actividades';
+        const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+        window.location.href = base + '/actividades';
     },
 
     renderList(items, container, template) {
@@ -382,7 +387,8 @@ window.activitiesManager = {
                     this._log('warn', 'activitiesManager: no se pudo guardar el detalle en sessionStorage');
                 }
                 // Nueva URL con categoría incluida
-                window.location.href = `/actividades/${encodeURIComponent(this.currentSubcategoria)}/${encodeURIComponent(item.slug)}`;
+                const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+                window.location.href = base + '/actividades/' + encodeURIComponent(this.currentSubcategoria) + '/' + encodeURIComponent(item.slug);
             });
 
             container.appendChild(clone);
@@ -401,7 +407,8 @@ window.activitiesManager = {
 
         // Intentamos fetch a la API
         try {
-            const res = await fetch(`${this.apiBaseUrl}/other-activities/${encodeURIComponent(slug)}`);
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+            const res = await fetch(`${this.apiBaseUrl}/other-activities/${encodeURIComponent(slug)}?lang=` + encodeURIComponent(lang));
             if (res.ok) {
                 const json = await res.json();
                 const activityData = json.data;

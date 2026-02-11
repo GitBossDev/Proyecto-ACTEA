@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     const card = clone.querySelector('.destino-ruta-card');
                     const img = clone.querySelector('.destino-ruta-img');
                     const name = clone.querySelector('.destino-ruta-name');
-                    if (card) card.href = '/rutas/' + encodeURIComponent(r.slug || '');
+                    if (card) card.href = (typeof window.appBasePath === 'string' ? window.appBasePath : '') + '/rutas/' + encodeURIComponent(r.slug || '');
                     if (img) {
                         img.src = r.preview_image || '';
                         img.alt = r.name || '';
@@ -127,7 +127,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     try {
-        const res = await fetch('/api/points-of-interest/' + encodeURIComponent(slug), {
+        const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+        const res = await fetch('/api/points-of-interest/' + encodeURIComponent(slug) + '?lang=' + encodeURIComponent(lang), {
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         });
 

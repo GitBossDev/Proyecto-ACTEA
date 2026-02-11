@@ -48,13 +48,6 @@
         </div>
     </div>
 
-    {{--  Flecha animada para el hero, comentada debido a problemas 
-    <div class="hidden sm:block absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white">
-        <svg class="w-8 h-8 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-        </svg>
-    </div>
-    --}}
 </section>
 <section id="seccion-clima" class="py-12 bg-white border-b border-gray-100" data-iconos-clima="{{ asset('assets/weather-icons-2.0.0/production/fill/darksky') }}">
     <div class="container mx-auto px-4">
@@ -213,7 +206,7 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
                 Últimas Novedades
             </h2>
             <p class="text-gray-500 text-lg font-cuerpo max-w-2xl mx-auto">
-                Mantente informado sobre las últimas noticias de Alto Campoo 
+                Mantente informado sobre las últimas noticias de Alto Campoo
             </p>
         </div>
 
@@ -224,14 +217,14 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
                 <img src="{{ $noticiaPrincipal->main_image_url ? $noticiaPrincipal->main_image_url : 'https://placehold.co/800x600/004441/FFF?text=Actea+News' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="{{ $noticiaPrincipal->title }}">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-8 flex flex-col justify-end">
                     <h3 class="font-titulos text-4xl font-bold text-white mb-2 line-clamp-2 group-hover:text-verde-claro transition-colors leading-tight">{{ $noticiaPrincipal->title }}</h3>
-                    
+
                     <div class="flex items-center gap-1 bg-gray-50/90 px-2 py-1 rounded-lg text-xs text-gray-700 mb-3 w-fit">
                         <svg class="w-3 h-3 text-verde-bosque" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="2" />
                         </svg>
                         <span class="font-medium">{{ $noticiaPrincipal->published_at?->format('d M Y') }}</span>
                     </div>
-                    
+
                     <p class="text-gray-200 text-sm text-justify leading-relaxed line-clamp-2">{{ \Illuminate\Support\Str::limit(strip_tags($noticiaPrincipal->content), 140) }}</p>
                 </div>
             </article>
@@ -241,34 +234,27 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
                 @foreach($noticiasRecientes->slice(1) as $noticia)
                 <article class="group bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl cursor-pointer flex flex-col h-full" onclick="window.location.href='{{ route('novedades.show', $noticia->slug) }}'">
                     <div class="relative h-32 overflow-hidden">
-                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-                             src="{{ $noticia->main_image_url ?? $noticia->main_image_preview_url ?? 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Sin+imagen' }}" 
-                             alt="{{ $noticia->title }}"
-                             loading="lazy">
+                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                            src="{{ $noticia->main_image_url ?? $noticia->main_image_preview_url ?? 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Sin+imagen' }}"
+                            alt="{{ $noticia->title }}"
+                            loading="lazy">
                     </div>
 
                     <div class="p-4 flex flex-col flex-grow">
                         <h3 class="font-titulos text-4xl font-bold text-gray-800 mb-2 line-clamp-1 group-hover:text-verde-bosque transition-colors leading-tight">
                             {{ $noticia->title }}
                         </h3>
-                        
+
                         <div class="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg text-xs text-gray-500 mb-3 w-fit">
                             <svg class="w-3 h-3 text-verde-bosque" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="2" />
                             </svg>
                             <span class="font-medium">{{ $noticia->published_at?->format('d M Y') }}</span>
                         </div>
-                        
-                        <!-- <div class="relative overflow-hidden max-h-12 mb-3">
-                            <p class="text-negro-profundo font-cuerpo text-lg text-justify leading-relaxed">
-                                {{ \Illuminate\Support\Str::limit(strip_tags($noticia->content ?? $noticia->excerpt ?? ''), 80) }}
-                            </p>
-                            <div class="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white/90 to-transparent pointer-events-none"></div>
-                        </div> -->
- 
+
                         <div class="mt-auto">
-                            <a href="{{ route('novedades.show', $noticia->slug) }}" 
-                               class="block w-full text-center bg-verde-bosque text-white font-bold py-2 px-4 rounded-full uppercase tracking-wide text-xs transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">
+                            <a href="{{ route('novedades.show', $noticia->slug) }}"
+                                class="block w-full text-center bg-verde-bosque text-white font-bold py-2 px-4 rounded-full uppercase tracking-wide text-xs transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">
                                 Ver Detalles
                             </a>
                         </div>
@@ -346,10 +332,30 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
 
 @endsection
 
-@push('scripts')
-@vite(['resources/js/carrousel-rutas.js'])
-@endpush
 {{--
-Carga del módulo de actividades para renderizar las categorías dinámicamente.
+===============================================================================
+SCRIPTS ESPECIFICOS DE LA PAGINA DE INICIO
+===============================================================================
+
+Motivo de usar una pila de scripts:
+    - Este archivo define solo la pagina de inicio.
+    - El layout general renderiza una zona final para scripts por pagina.
+    - Al empujar scripts a esa pila, se cargan al final del documento y no se
+      mezclan con otras vistas.
+
+Scripts incluidos:
+    1) carrousel-rutas.js
+       Consume el endpoint de rutas destacadas, construye tarjetas en el carrusel
+       y enlaza cada tarjeta con su detalle.
+
+    2) activities.js
+       Rellena el bloque de actividades con categorias dinamicas y aplica la
+       logica de render de tarjetas en esta home.
+
+Ventaja:
+    - Mantiene desacoplada la logica de inicio respecto al layout global.
+    - Evita duplicaciones al compartir el mismo patron en la version en ingles.
 --}}
-@vite(['resources/js/activities/activities.js'])
+@push('scripts')
+    @vite(['resources/js/carrousel-rutas.js', 'resources/js/activities/activities.js'])
+@endpush

@@ -135,9 +135,11 @@ Object.assign(window.destinosManager, {
         if (this.isLoading) return;
         this.isLoading = true;
         try {
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
             const response = await this.fetchFromAPI('/api/points-of-interest', {
                 page,
                 per_page: this.DESTINOS_POR_PAGINA,
+                lang,
             });
             if (!response.ok) throw response.error;
             const { list, meta } = this.normalizeListResponse(response.data);
@@ -189,7 +191,8 @@ Object.assign(window.destinosManager, {
             const link = clone.querySelector('.destino-link');
             const card = clone.querySelector('.destino-card');
             if (item.slug) {
-                const href = '/destinos/' + encodeURIComponent(item.slug);
+                const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+                const href = base + '/destinos/' + encodeURIComponent(item.slug);
                 if (link) {
                     link.href = href;
                     link.addEventListener('click', (e) => e.stopPropagation());

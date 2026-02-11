@@ -1,3 +1,39 @@
+{{--
+═══════════════════════════════════════════════════════════════════════════════
+PROPS (PROPIEDADES) DEL COMPONENTE
+═══════════════════════════════════════════════════════════════════════════════
+
+Qué es @props:
+    En Blade, los "componentes" pueden recibir datos desde la vista que los usa.
+    Esas datos se llaman "props" (propiedades). La directiva @props(['basePath' => ''])
+    declara que este componente acepta una prop llamada "basePath". El valor por
+    defecto es '' (cadena vacía): si el padre no pasa :basePath="algo", entonces
+    $basePath dentro de este archivo será ''.
+
+Quién pasa la prop:
+    El layout (app.blade.php) incluye este header con <x-header :basePath="$basePath" />.
+    Ahí, $basePath es una variable PHP del layout que vale '' cuando la página está
+    en español y '/en' cuando está en la versión en inglés (según la URL). Laravel
+    "inyecta" ese valor en el componente, y dentro de este archivo podemos usar
+    {{ $basePath }} en cualquier sitio.
+
+Qué hace basePath aquí:
+    - En cada enlace del menú (Inicio, Rutas, Destinos, etc.) usamos href="{{ $basePath }}/",
+      href="{{ $basePath }}/rutas", etc. Así, en español ($basePath = '') los enlaces
+      son /, /rutas, /destinos... y en inglés ($basePath = '/en') son /en, /en/rutas,
+      /en/destinos... De este modo el usuario no "salta" de idioma al hacer clic.
+    - También usamos $basePath para mostrar el texto del menú en un idioma u otro
+      (ej. {{ $basePath ? 'Home' : 'Inicio' }}) y para la clase "activa" del enlace
+      actual (request()->is($basePath ? 'en' : '/') para la home, etc.).
+
+CÓMO MODIFICAR:
+    - Si en el layout pasas otra prop (ej. :prefijo="$basePath"): cambia aquí a
+      @props(['prefijo' => '']) y en todo el archivo sustituye $basePath por $prefijo.
+    - Si añades un tercer idioma: el layout tendría que pasar una prop con el prefijo
+      correcto (ej. '/fr') y aquí seguirías usando {{ $basePath }}/rutas; solo cambiaría
+      el valor que llega desde el layout.
+--}}
+@props(['basePath' => ''])
 <!-- 
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                        COMPONENTE: HEADER PRINCIPAL                           ║
@@ -69,10 +105,10 @@ CÓMO MODIFICAR:
             - object-contain: Mantiene la proporción visual de la imagen.
         -->
         <div class="flex items-center flex-none shrink-0">
-            <a href="/" class="ajax-link transition-transform hover:scale-105 active:scale-95">
+            <a href="{{ $basePath }}/" class="ajax-link transition-transform hover:scale-105 active:scale-95">
 
                 <img src="{{ asset('assets/icons/logotipoheader.png') }}"
-                    alt="Inicio - Alto Campoo"
+                    alt="{{ $basePath ? 'Home - Alto Campoo' : 'Inicio - Alto Campoo' }}"
                     class="h-10 md:h-12 xl:h-14 w-auto max-h-16 object-contain select-none">
             </a>
         </div>
@@ -102,12 +138,12 @@ CÓMO MODIFICAR:
                 Cada enlace tiene una clase dinámica de Blade:
                 Si la URL actual coincide, se pone de color 'verde-claro' y muestra el borde inferior.
             -->
-            <li><a href="/" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('/') ? 'border-verde-claro text-verde-claro' : '' }}">Inicio</a></li>
-            <li><a href="/rutas" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('rutas') ? 'border-verde-claro text-verde-claro' : '' }}">Rutas</a></li>
-            <li><a href="/destinos" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('destinos') ? 'border-verde-claro text-verde-claro' : '' }}">Destinos</a></li>
-            <li><a href="/novedades" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('novedades') ? 'border-verde-claro text-verde-claro' : '' }}">Novedades</a></li>
-            <li><a href="/actividades" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('actividades') ? 'border-verde-claro text-verde-claro' : '' }}">Actividades</a></li>
-            <li><a href="/informacion" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is('informacion') ? 'border-verde-claro text-verde-claro' : '' }}">Información</a></li>
+            <li><a href="{{ $basePath }}/" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is($basePath ? 'en' : '/') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Home' : 'Inicio' }}</a></li>
+            <li><a href="{{ $basePath }}/rutas" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is($basePath ? 'en/rutas' : 'rutas') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Trails' : 'Rutas' }}</a></li>
+            <li><a href="{{ $basePath }}/destinos" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is($basePath ? 'en/destinos' : 'destinos') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Destinations' : 'Destinos' }}</a></li>
+            <li><a href="{{ $basePath }}/novedades" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is($basePath ? 'en/novedades' : 'novedades') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'News' : 'Novedades' }}</a></li>
+            <li><a href="{{ $basePath }}/actividades" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is($basePath ? 'en/actividades' : 'actividades') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Activities' : 'Actividades' }}</a></li>
+            <li><a href="{{ $basePath }}/informacion" class="ajax-link py-0 border-b-2 border-transparent hover:border-verde-claro transition-all {{ request()->is($basePath ? 'en/informacion' : 'informacion') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Information' : 'Información' }}</a></li>
         </ul>
 
         <!-- 
@@ -116,10 +152,23 @@ CÓMO MODIFICAR:
         ═══════════════════════════════════════════════════════════════════════
 
         Descripción: Contenedor derecho para el selector de idioma y el botón hamburguesa.
+
+        Selector de idioma (<select id="idioma">):
+            - La lógica no está aquí: está en el layout (app.blade.php), en un script
+              dentro del <head> que se ejecuta en DOMContentLoaded. Ese script:
+              (1) Pone el valor del select a 'es' o 'en' según window.appLocale (que
+                  a su vez viene de la URL: si estamos en /en o /en/..., appLocale = 'en').
+              (2) Al cambiar el select, redirige a la misma página en el otro idioma
+                  (ej. de /en/rutas a /rutas o de /rutas a /en/rutas).
+            - No se usa localStorage ni sesión en el navegador: la "persistencia" es
+              que los enlaces del menú ya usan $basePath, así que al estar en /en
+              todos los enlaces son /en/... y el usuario se mantiene en inglés.
+        CÓMO MODIFICAR: para cambiar estilos del select, edita las clases. Para cambiar
+        la lógica (ej. añadir más idiomas), edita el script en app.blade.php.
         -->
         <div class="flex items-center flex-none justify-end space-x-4 lg:space-x-8">
 
-            <!-- Selector de Idioma: Estilo limpio sin bordes molestos -->
+            <!-- Selector de Idioma. ID "idioma" usado por el script del layout para sincronizar y redirigir. -->
             <div class="flex items-center font-bold text-sm">
                 <select name="idioma" id="idioma" class="bg-transparent text-white border-none focus:ring-0 cursor-pointer outline-none uppercase p-0">
                     <option value="es" class="text-black">ES</option>
@@ -164,13 +213,13 @@ CÓMO MODIFICAR:
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
-            <nav class="flex flex-col space-y-4" aria-label="Menú de navegación móvil">
-                <a href="/" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('/') ? 'border-verde-claro text-verde-claro' : '' }}">Inicio</a>
-                <a href="/rutas" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('rutas') ? 'border-verde-claro text-verde-claro' : '' }}">Rutas</a>
-                <a href="/destinos" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('destinos') ? 'border-verde-claro text-verde-claro' : '' }}">Destinos</a>
-                <a href="/novedades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('novedades') ? 'border-verde-claro text-verde-claro' : '' }}">Novedades</a>
-                <a href="/actividades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('actividades') ? 'border-verde-claro text-verde-claro' : '' }}">Actividades</a>
-                <a href="/informacion" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is('informacion') ? 'border-verde-claro text-verde-claro' : '' }}">Información</a>
+            <nav class="flex flex-col space-y-4" aria-label="{{ $basePath ? 'Mobile navigation menu' : 'Menú de navegación móvil' }}">
+                <a href="{{ $basePath }}/" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is($basePath ? 'en' : '/') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Home' : 'Inicio' }}</a>
+                <a href="{{ $basePath }}/rutas" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is($basePath ? 'en/rutas' : 'rutas') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Trails' : 'Rutas' }}</a>
+                <a href="{{ $basePath }}/destinos" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is($basePath ? 'en/destinos' : 'destinos') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Destinations' : 'Destinos' }}</a>
+                <a href="{{ $basePath }}/novedades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is($basePath ? 'en/novedades' : 'novedades') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'News' : 'Novedades' }}</a>
+                <a href="{{ $basePath }}/actividades" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is($basePath ? 'en/actividades' : 'actividades') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Activities' : 'Actividades' }}</a>
+                <a href="{{ $basePath }}/informacion" class="text-blanco-nieve font-bold uppercase text-sm py-3 px-4 border-l-4 border-transparent hover:border-verde-claro hover:text-verde-claro transition-all {{ request()->is($basePath ? 'en/informacion' : 'informacion') ? 'border-verde-claro text-verde-claro' : '' }}">{{ $basePath ? 'Information' : 'Información' }}</a>
             </nav>
         </div>
     </div>

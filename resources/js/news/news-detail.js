@@ -91,7 +91,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
-        const res = await fetch(`/api/news/${encodeURIComponent(slug)}`);
+        const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+        const res = await fetch(`/api/news/${encodeURIComponent(slug)}?lang=` + encodeURIComponent(lang));
 
         if (res.ok) {
             const json = await res.json();

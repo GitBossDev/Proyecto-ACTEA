@@ -71,9 +71,10 @@ Object.assign(window.carrouselRutasManager, {
     },
 
     async registrarVisita(slug) {
+        const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
-            await fetch('/rutas/' + encodeURIComponent(slug) + '/view', {
+            await fetch(base + '/rutas/' + encodeURIComponent(slug) + '/view', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {
@@ -110,7 +111,8 @@ Object.assign(window.carrouselRutasManager, {
             const link = clone.querySelector('.ruta-destacada-link');
 
             const slug = ruta.slug || '';
-            const urlRuta = slug ? '/rutas/' + encodeURIComponent(slug) : '#';
+            const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+            const urlRuta = slug ? base + '/rutas/' + encodeURIComponent(slug) : '#';
 
             if (img) {
                 img.src = ruta.image_preview || placeholderImg;
@@ -158,7 +160,8 @@ Object.assign(window.carrouselRutasManager, {
         if (!track || !template) return;
 
         const run = async () => {
-            const response = await this.fetchFromAPI('/api/routes/featured');
+            const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+            const response = await this.fetchFromAPI('/api/routes/featured', { lang });
             if (!response.ok) return;
             const list = Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
             this.renderCards(list);

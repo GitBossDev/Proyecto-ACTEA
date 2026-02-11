@@ -121,7 +121,9 @@ CLASES PRINCIPALES:
                     <img id="tarjeta-img" src="" alt="Imagen Ruta" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                     <button id="btn-cerrar-tarjeta" type="button" class="absolute top-1.5 right-1.5 p-1.5 bg-white/90 hover:bg-white rounded-full text-gray-700 transition-colors cursor-pointer shadow" aria-label="Cerrar tarjeta">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
                     </button>
                     <h3 id="tarjeta-titulo" class="absolute bottom-2 left-3 right-10 text-base md:text-lg lg:text-xl font-titulos font-bold text-white uppercase drop-shadow-md line-clamp-2"></h3>
                 </div>

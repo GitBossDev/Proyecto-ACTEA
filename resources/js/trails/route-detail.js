@@ -119,7 +119,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             poisList.innerHTML = '';
             pois.forEach((poi) => {
                 const card = document.createElement('a');
-                card.href = '/destinos/' + encodeURIComponent(poi.slug || '');
+                const base = typeof window.appBasePath === 'string' ? window.appBasePath : '';
+                card.href = base + '/destinos/' + encodeURIComponent(poi.slug || '');
                 card.className = 'block group bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col h-full';
                 const imgHtml = poi.image_preview 
                     ? `<div class="relative aspect-video overflow-hidden"><img src="${poi.image_preview}" alt="${(poi.name || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"></div>` 
@@ -148,7 +149,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     /* Petición a la API; en éxito se pasa json.data (o json) a render; en error se muestra mensaje en #ruta-loading. */
     try {
-        const res = await fetch(`/api/routes/${encodeURIComponent(slug)}`);
+        const lang = typeof window.appLocale === 'string' ? window.appLocale : 'es';
+        const res = await fetch(`/api/routes/${encodeURIComponent(slug)}?lang=` + encodeURIComponent(lang));
         if (res.ok) {
             const json = await res.json();
             render(json.data || json);
