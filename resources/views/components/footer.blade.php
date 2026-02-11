@@ -64,6 +64,7 @@ CÓMO MODIFICAR:
                     <li><a href="/destinos" class="hover:text-verde-claro transition-colors">Destinos</a></li>
                     <li><a href="/novedades" class="hover:text-verde-claro transition-colors">Novedades</a></li>
                     <li><a href="/actividades" class="hover:text-verde-claro transition-colors">Actividades</a></li>
+                    <li><a href="/informacion" class="hover:text-verde-claro transition-colors">Información</a></li>
                 </ul>
             </div>
 
@@ -101,6 +102,16 @@ CÓMO MODIFICAR:
                         </span>
                         <a href="https://maps.app.goo.gl/bA8SmMNN1vd9C5vq9" class="hover:underline">Alto Campoo, Cantabria</a>
                     </p>
+                    <!-- Enlace al formulario de contacto -->
+                    <p class="flex items-center space-x-3 leading-relaxed">
+                        <span class="text-verde-claro">
+                            <!-- SVG Contact Page -->
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true">
+                                <path d="M480-400q33 0 56.5-23.5T560-480q0-33-23.5-56.5T480-560q-33 0-56.5 23.5T400-480q0 33 23.5 56.5T480-400ZM320-240h320v-23q0-24-13-44t-36-30q-26-11-53.5-17t-57.5-6q-30 0-57.5 6T369-337q-23 10-36 30t-13 44v23ZM720-80H240q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80Zm0-80v-446L526-800H240v640h480Zm-480 0v-640 640Z"/>
+                            </svg>
+                        </span>
+                        <a href="/informacion#contacto" class="hover:text-verde-claro transition-colors">Contacto</a>
+                    </p>
                 </div>
             </div>
 
@@ -108,9 +119,11 @@ CÓMO MODIFICAR:
             <div class="flex flex-col space-y-4">
                 <p class="text-xl uppercase tracking-wider font-bold">Legal</p>
                 <ul class="flex flex-col space-y-2 text-sm font-bold uppercase tracking-wider">
-                    <li><a href="/aviso-legal" class="hover:text-verde-claro transition-colors">Aviso Legal</a></li>
-                    <li><a href="/privacidad" class="hover:text-verde-claro transition-colors">Política de Privacidad</a></li>
-                    <li><a href="/cookies" class="hover:text-verde-claro transition-colors">Política de Cookies</a></li>
+                    <li><a href="https://cantur.com/aviso-legal/" class="hover:text-verde-claro transition-colors">Aviso Legal</a></li>
+                    <li><a href="https://cantur.com/politica-de-privacidad/" class="hover:text-verde-claro transition-colors">Política de Privacidad</a></li>
+                    <!-- Política de Cookies enlaza a la misma página que Política de Privacidad debido a que es en esta donde se encuentra la política de cookies
+                     pero al no tener un id propio en esta sección no es posible afinar más el enlace -->
+                    <li><a href="https://cantur.com/politica-de-privacidad/" class="hover:text-verde-claro transition-colors">Política de Cookies</a></li>
                 </ul>
             </div>
         </div>

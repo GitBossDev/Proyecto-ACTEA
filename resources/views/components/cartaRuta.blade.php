@@ -42,7 +42,7 @@ $dificultad = ucfirst($ruta->difficulty ?? 'Media');
     <div class="p-6 flex flex-col flex-grow">
 
         {{-- Título --}}
-        <h2 class="font-titulos text-3xl font-bold text-gray-800 mb-3 line-clamp-1 group-hover:text-verde-bosque transition-colors">
+        <h2 class="font-titulos text-3xl font-bold mb-3 line-clamp-1 text-verde-bosque">
             {{ $ruta->name }}
         </h2>
 

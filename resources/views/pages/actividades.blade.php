@@ -2,7 +2,7 @@
 
 @section('content')
 
-<section id="otras-actividades" class="container mx-auto px-4 md:px-8 py-8">
+<section id="otras-actividades" class="container mx-auto px-4 md:px-8 py-8 pb-16">
 
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
@@ -21,9 +21,9 @@
     <div class="relative w-full h-96 rounded-xl overflow-hidden mb-8 shadow-lg">
         <!-- Hero — Imagen principal de la página -->
         <img src="{{ asset('assets/img/heroactividades.jpg') }}" alt="Actividades Alto Campoo" class="w-full h-full object-cover brightness-75">
-        <div class="absolute inset-0 flex flex-col justify-center items-center text-white">
+        <div class="absolute inset-0 flex flex-col justify-center items-center text-white px-4">
             <!-- Hero — Título principal de la página -->
-            <h1 class="font-titulos text-4xl md:text-5xl font-bold uppercase tracking-wider drop-shadow-md text-center max-w-xl">
+            <h1 class="font-titulos text-4xl md:text-5xl font-bold uppercase tracking-wider drop-shadow-md text-center">
                 Actividades de Turismo Rural
             </h1>
             <!-- Hero — Subtítulo / descripción breve -->
@@ -36,19 +36,48 @@
 
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
-    SECCIÓN 2: TARJETA DE ACTIVIDAD
+    SECCIÓN 2: NAVEGACIÓN DE MIGAS DE PAN
     ═══════════════════════════════════════════════════════════════════════════════
 
-    Descripción: Tarjeta desplegada dinamicamente.
-    Muestra: imagen y título de la actividad
-
-    IDs USADOS POR ACTIVITIES.JS:
-        - actividades-container: Contenedor principal donde se inyectan las tarjetas.
-    CLASES PRINCIPALES:
-        - grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10: Grid responsive para las tarjetas.
+    Descripción: Navegación por migas de pan para volver a la vista de subcategorías
     --}}
-    {{-- CONTENEDOR DINÁMICO (Donde el JS inyectará las tarjetas) --}}
-    <div id="actividades-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div id="breadcrumb-container" class="mb-6 hidden">
+        <button id="breadcrumb-back" class="inline-flex items-center gap-2 text-verde-bosque hover:text-verde-cerceta font-semibold transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+            </svg>
+            <span>Volver a Categorías</span>
+        </button>
+        <h2 id="breadcrumb-title" class="text-2xl font-titulos font-bold text-verde-bosque mt-4"></h2>
+    </div>
+
+    {{--
+    ═══════════════════════════════════════════════════════════════════════════════
+    SECCIÓN 3: SUBCATEGORÍAS DE ACTIVIDADES
+    ═══════════════════════════════════════════════════════════════════════════════
+
+    Descripción: Vista principal que muestra las subcategorías de actividades.
+    Las categorías se cargan dinámicamente desde la API.
+    Cada subcategoría es una tarjeta clickable que llevará a las actividades específicas.
+    --}}
+    <div id="subcategorias-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Las categorías se cargarán dinámicamente desde la API -->
+        <div class="col-span-full text-center py-20" id="subcategorias-loading">
+            <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-verde-bosque"></div>
+            <p class="mt-4 text-gray-600">Cargando categorías...</p>
+        </div>
+    </div>
+
+    {{--
+    ═══════════════════════════════════════════════════════════════════════════════
+    SECCIÓN 4: TARJETAS DE ACTIVIDADES
+    ═══════════════════════════════════════════════════════════════════════════════
+
+    Descripción: Contenedor de actividades que se muestra cuando se selecciona una subcategoría.
+    IDs USADOS POR ACTIVITIES.JS:
+        - actividades-container: Contenedor principal donde se inyectan las tarjetas de actividades.
+    --}}
+    <div id="actividades-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 hidden">
         <div class="col-span-full text-center py-20 hidden" id="actividades-loading-placeholder">
             <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-verde-bosque"></div>
         </div>
@@ -56,19 +85,11 @@
 
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
-    SECCIÓN 3: PAGINACIÓN
+    SECCIÓN 5: PAGINACIÓN
     ═══════════════════════════════════════════════════════════════════════════════
 
-    Descripción: Paginación dinámica para navegar entre páginas de noticias.
-    Muestra: botones de paginación generados por news.js
-
-    IDs USADOS POR NEWS.JS:
-        - paginacion-container: Contenedor de los botones de paginación.
-    CLASES PRINCIPALES:
-        - flex justify-center gap-2 py-8 mb-8: Contenedor centrado con espacio entre botones.
+    Descripción: Paginación dinámica para navegar entre páginas de actividades.
     --}}
-    {{-- PAGINACIÓN --}}
-    <!-- Paginación — Contenedor donde JS inyecta los botones de paginación -->
     <div id="actividades-paginacion" class="flex justify-center gap-2 py-8 mb-8"></div>
 
 </section>
@@ -76,7 +97,7 @@
 
 {{--
 ═══════════════════════════════════════════════════════════════════════════════
-SECCIÓN 4: TEMPLATE DE TARJETA
+SECCIÓN 6: TEMPLATE DE TARJETA
 ═══════════════════════════════════════════════════════════════════════════════
 
 Descripción: Template de tarjeta desplegada dinamicamente.
@@ -92,11 +113,11 @@ CLASES PRINCIPALES:
 <template id="actividad-card-template">
     <article class="actividad-card group relative rounded-xl overflow-hidden cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro">
         <div class="relative aspect-[3/2] overflow-hidden">
-            <img class="actividad-img w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" src="" alt="">
+            <img class="actividad-img w-full h-full object-cover transition duration-500 group-hover:scale-110" src="" alt="">
 
             <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
 
-                <h3 class="actividad-title text-white text-[clamp(1rem,3vw,1.5rem)] font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition"></h3>
+                <h3 class="actividad-title text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition"></h3>
             </div>
         </div>
     </article>
