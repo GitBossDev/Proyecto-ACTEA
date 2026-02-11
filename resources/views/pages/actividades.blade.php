@@ -36,20 +36,23 @@
 
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
-    SECCIÓN 2: NAVEGACIÓN DE MIGAS DE PAN
+    SECCIÓN 2: BREADCRUMB DE NAVEGACIÓN
     ═══════════════════════════════════════════════════════════════════════════════
 
-    Descripción: Navegación por migas de pan para volver a la vista de subcategorías
+    Descripción: Breadcrumb que se muestra cuando se está viendo una categoría específica.
+    Permite volver al listado de todas las categorías.
     --}}
     <div id="breadcrumb-container" class="mb-6 hidden">
-        <button id="breadcrumb-back" class="inline-flex items-center gap-2 text-verde-bosque hover:text-verde-cerceta font-semibold transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+        <button id="breadcrumb-back" 
+                class="inline-flex items-center gap-2 text-verde-bosque hover:text-verde-cerceta font-bold transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
             </svg>
             <span>Volver a Categorías</span>
         </button>
-        <h2 id="breadcrumb-title" class="text-2xl font-titulos font-bold text-verde-bosque mt-4"></h2>
+        <h2 id="breadcrumb-title" class="mt-2 text-2xl md:text-3xl font-titulos font-bold text-negro-profundo uppercase tracking-wide"></h2>
     </div>
+
 
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
@@ -70,7 +73,7 @@
 
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
-    SECCIÓN 4: TARJETAS DE ACTIVIDADES
+    SECCIÓN 3: TARJETAS DE ACTIVIDADES
     ═══════════════════════════════════════════════════════════════════════════════
 
     Descripción: Contenedor de actividades que se muestra cuando se selecciona una subcategoría.
@@ -83,21 +86,32 @@
         </div>
     </div>
 
+
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
-    SECCIÓN 5: PAGINACIÓN
+    SECCIÓN 4: PAGINACIÓN
     ═══════════════════════════════════════════════════════════════════════════════
 
     Descripción: Paginación dinámica para navegar entre páginas de actividades.
     --}}
     <div id="actividades-paginacion" class="flex justify-center gap-2 py-8 mb-8"></div>
 
+
+
+    {{-- Pequeña línea de crédito a Unsplash por las imágenes de stock --}}
+
+    <!-- <div class="text-sm text-gray-500 mt-4 text-center">
+        Imágenes de stock de <a href="https://unsplash.com/" target="_blank" class="text-verde-bosque hover:underline">Unsplash</a>
+    </div>   -->
+
+
+
 </section>
 
 
 {{--
 ═══════════════════════════════════════════════════════════════════════════════
-SECCIÓN 6: TEMPLATE DE TARJETA
+SECCIÓN 5: TEMPLATE DE TARJETA
 ═══════════════════════════════════════════════════════════════════════════════
 
 Descripción: Template de tarjeta desplegada dinamicamente.
@@ -124,6 +138,15 @@ CLASES PRINCIPALES:
 </template>
 
 @endsection
+
+{{--
+Pasar la categoría inicial al JavaScript si existe
+--}}
+@if(isset($category))
+<script>
+    window.initialCategory = @json($category);
+</script>
+@endif
 
 {{--
 Carga del módulo de actividades.

@@ -115,7 +115,7 @@ CLASES PRINCIPALES:
         #tarjeta-duracion, #tarjeta-distancia, #tarjeta-descripcion, #btn-cerrar-tarjeta,
         #btn-ver-detalle-ruta (href a /rutas/{slug}).
         --}}
-        <div id="ruta-tarjeta" class="absolute top-4 right-4 z-[1000] hidden w-72 max-w-[90vw]" aria-labelledby="tarjeta-titulo" role="dialog" aria-modal="true">
+        <div id="ruta-tarjeta" class="absolute top-4 right-4 z-[1000] hidden w-72 md:w-80 lg:w-96 max-w-[90vw]" aria-labelledby="tarjeta-titulo" role="dialog" aria-modal="true">
             <div class="overflow-hidden rounded-xl bg-white shadow-2xl border border-gray-200">
                 <div class="relative h-28 bg-gray-200">
                     <img id="tarjeta-img" src="" alt="Imagen Ruta" class="w-full h-full object-cover">
@@ -123,10 +123,10 @@ CLASES PRINCIPALES:
                     <button id="btn-cerrar-tarjeta" type="button" class="absolute top-1.5 right-1.5 p-1.5 bg-white/90 hover:bg-white rounded-full text-gray-700 transition-colors cursor-pointer shadow" aria-label="Cerrar tarjeta">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
-                    <h3 id="tarjeta-titulo" class="absolute bottom-2 left-3 right-10 text-sm font-titulos font-bold text-white uppercase drop-shadow-md line-clamp-2"></h3>
+                    <h3 id="tarjeta-titulo" class="absolute bottom-2 left-3 right-10 text-base md:text-lg lg:text-xl font-titulos font-bold text-white uppercase drop-shadow-md line-clamp-2"></h3>
                 </div>
                 <div class="px-3 py-3">
-                    <div class="flex justify-between items-center text-[11px] text-gray-600 mb-2 bg-gray-50 px-2 py-2 rounded-lg gap-1">
+                    <div class="flex justify-between items-center text-[12px] text-gray-600 mb-2 bg-gray-50 px-2 py-2 rounded-lg gap-1">
                         <div class="flex flex-col items-center flex-1">
                             <span id="tarjeta-dificultad" class="font-bold uppercase tracking-wide"></span>
                         </div>
@@ -139,11 +139,41 @@ CLASES PRINCIPALES:
                             <span id="tarjeta-distancia" class="font-bold uppercase tracking-wide"></span>
                         </div>
                     </div>
-                    <p id="tarjeta-descripcion" class="text-gray-500 mb-2 text-[11px] leading-snug line-clamp-1"></p>
+                    <p id="tarjeta-descripcion" class="text-gray-500 mb-2 text-[12px] leading-snug line-clamp-1"></p>
                     <a id="btn-ver-detalle-ruta" href="#" class="block w-full bg-verde-bosque hover:bg-white hover:text-verde-bosque text-white font-bold py-2 px-3 rounded-lg transition-all text-center uppercase tracking-wider text-xs shadow-md hover:shadow-lg border-2 border-verde-bosque">
                         Ver Detalle Completo
                     </a>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    {{--
+    ═══════════════════════════════════════════════════════════════════════════
+    SECCIÓN 4: LEYENDA DE DIFICULTAD
+    ═══════════════════════════════════════════════════════════════════════════
+
+    Descripción: Leyenda que explica los colores de las rutas según su dificultad.
+    --}}
+    <div class="mt-6 bg-white p-4 rounded-lg shadow-md border border-gray-200">
+        <h2 class="text-verde-bosque font-titulos text-2xl mb-4 uppercase font-bold border-b border-gray-200 pb-2">
+            Leyenda de Dificultad
+        </h2>
+        <div class="flex flex-wrap gap-6 justify-center md:justify-start p-4 rounded-lg">
+            <div class="flex items-center gap-2">
+                <!-- En un primer momento, los círculos de la leyenda tenían el borde en blanco para asemejarse a los de el mapa de Rutas
+                 sin embargo, no resultaba especialmente fácil de comprender debido al fonod así que dejo las líneas libres comentadas -->
+                <!-- <div class="w-8 h-8 rounded-full bg-verde-montania border-2 border-white shadow-lg"></div> -->
+                <div class="w-8 h-8 rounded-full bg-verde-montania"></div>
+                <span class="block text-verde-bosque font-bold text-sm uppercase tracking-wide">Fácil</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-yellow-500"></div>
+                <span class="block text-verde-bosque font-bold text-sm uppercase tracking-wide">Normal</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-red-500"></div>
+                <span class="block text-verde-bosque font-bold text-sm uppercase tracking-wide">Difícil</span>
             </div>
         </div>
     </div>

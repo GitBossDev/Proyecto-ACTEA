@@ -334,35 +334,12 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
             </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Descubre la gastronomía de Alto Campoo">
-                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop" alt="Plato de gastronomía local" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
-                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Gastronomía</h3>
-                </div>
-            </a>
-
-            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Explora la cultura y patrimonio románico">
-                <img src="https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop" alt="Arquitectura románica" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
-                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Cultura</h3>
-                </div>
-            </a>
-
-            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Visita el observatorio astronómico">
-                <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&h=800&fit=crop" alt="Cielo estrellado y observatorio" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
-                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Observatorio</h3>
-                </div>
-            </a>
-
-            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Encuentra alojamientos rurales">
-                <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop" alt="Casa rural con encanto" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
-                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Alojamiento</h3>
-                </div>
-            </a>
+        {{-- Contenedor dinámico de categorías de actividades --}}
+        <div id="inicio-actividades-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="col-span-full text-center py-20" id="inicio-actividades-loading">
+                <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-verde-bosque"></div>
+                <p class="mt-4 text-gray-600">Cargando categorías...</p>
+            </div>
         </div>
     </div>
 </section>
@@ -372,3 +349,7 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
 @push('scripts')
 @vite(['resources/js/carrousel-rutas.js'])
 @endpush
+{{--
+Carga del módulo de actividades para renderizar las categorías dinámicamente.
+--}}
+@vite(['resources/js/activities/activities.js'])

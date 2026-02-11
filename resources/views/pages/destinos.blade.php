@@ -27,7 +27,7 @@
         - brightness-75: Oscurece ligeramente la imagen para que el texto blanco destaque.
     --}}
     <div class="relative w-full h-96 rounded-xl overflow-hidden mb-8 shadow-lg">
-        <img src="{{ asset('assets/img/heronovedades.jpg') }}" alt="Destinos Alto Campoo" class="w-full h-full object-cover brightness-75">
+        <img src="{{ asset('assets/img/herodestinos.jpg') }}" alt="Destinos Alto Campoo" class="w-full h-full object-cover brightness-75">
         <div class="absolute inset-0 flex flex-col justify-center items-center text-white">
             <h1 class="font-titulos text-4xl md:text-5xl font-bold uppercase tracking-wider drop-shadow-md">
                 Destinos

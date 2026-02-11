@@ -28,6 +28,12 @@ window.activitiesManager = {
     // Inicializador que detecta si estamos en listado o en detalle
     init() {
         document.addEventListener('DOMContentLoaded', () => {
+            // Página de inicio - Categorías
+            const inicioContainer = document.getElementById('inicio-actividades-container');
+            if (inicioContainer) {
+                this.initInicio();
+            }
+
             // Listado
             const listContainer = document.getElementById('actividades-container');
             if (listContainer) {
@@ -40,6 +46,98 @@ window.activitiesManager = {
                 this.initDetail(detailPage.dataset.slug);
             }
         });
+    },
+
+    async initInicio() {
+        const container = document.getElementById('inicio-actividades-container');
+        const loadingIndicator = document.getElementById('inicio-actividades-loading');
+
+        // Cargar categorías desde la API
+        await this.loadCategoriesForInicio(container, loadingIndicator);
+    },
+
+    async loadCategoriesForInicio(container, loadingIndicator) {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/activity-categories`);
+            
+            if (!response.ok) {
+                throw new Error('No se pudieron cargar las categorías');
+            }
+
+            const json = await response.json();
+            const categories = json.data;
+            
+            this.renderCategoriesForInicio(container, loadingIndicator, categories);
+
+        } catch (error) {
+            this._log('error', 'Error al cargar categorías para inicio:', error);
+            
+            // Si falla, ocultar el loading y mostrar mensaje de error
+            if (loadingIndicator) {
+                loadingIndicator.classList.add('hidden');
+            }
+            
+            const empty = document.createElement('div');
+            empty.className = 'col-span-full text-center py-12 text-gray-500';
+            empty.textContent = 'No hay categorías disponibles.';
+            container.appendChild(empty);
+        }
+    },
+
+    renderCategoriesForInicio(container, loadingIndicator, categories) {
+        // Ocultar loading
+        if (loadingIndicator) {
+            loadingIndicator.classList.add('hidden');
+        }
+
+        // Limpiar contenedor
+        const categoriasExistentes = container.querySelectorAll('.actividad-inicio-card');
+        categoriasExistentes.forEach(card => card.remove());
+
+        if (!categories || categories.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'col-span-full text-center py-12 text-gray-500';
+            empty.textContent = 'No hay categorías disponibles.';
+            container.appendChild(empty);
+            return;
+        }
+
+        // Renderizar cada categoría
+        categories.forEach(category => {
+            const card = this.createCategoryCardForInicio(category);
+            container.appendChild(card);
+        });
+    },
+
+    createCategoryCardForInicio(category) {
+        const article = document.createElement('a');
+        article.href = `/actividades/${encodeURIComponent(category.slug)}`;
+        article.className = 'actividad-inicio-card group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro';
+        article.setAttribute('aria-label', `Descubre ${category.name}`);
+
+        const imageUrl = this.categoryImages[category.slug] || this.placeholderSvg;
+
+        article.innerHTML = `
+            <img src="${imageUrl}" 
+                 alt="${category.name}" 
+                 class="w-full h-full object-cover transition duration-500 group-hover:scale-110" 
+                 loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
+                <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">
+                    ${category.name}
+                </h3>
+            </div>
+        `;
+
+        // Configurar manejo de error de imagen
+        const img = article.querySelector('img');
+        if (img) {
+            img.addEventListener('error', () => {
+                img.src = this.placeholderSvg;
+            }, { once: true });
+        }
+
+        return article;
     },
 
     async initList() {
@@ -55,16 +153,29 @@ window.activitiesManager = {
         // Cargar categorías desde la API
         await this.loadCategories(subcategoriasContainer, loadingIndicator);
 
-        // Configurar botón de volver
+        // Configurar botón de volver para navegar a la URL base
         if (breadcrumbBack) {
             breadcrumbBack.addEventListener('click', () => {
-                this.showSubcategorias({
-                    subcategoriasContainer,
-                    actividadesContainer,
-                    breadcrumbContainer,
-                    pagContainer
-                });
+                window.location.href = '/actividades';
             });
+        }
+
+        // Si hay una categoría inicial (desde la URL), cargarla automáticamente
+        if (window.initialCategory && this.categoriesData) {
+            const category = this.categoriesData.find(cat => cat.slug === window.initialCategory);
+            if (category) {
+                // Esperar un tick para que el DOM esté listo
+                setTimeout(() => {
+                    this.showActivitiesBySubcategoria(category.slug, category.name, {
+                        subcategoriasContainer,
+                        actividadesContainer,
+                        breadcrumbContainer,
+                        breadcrumbTitle,
+                        template,
+                        pagContainer
+                    });
+                }, 0);
+            }
         }
     },
 
@@ -127,14 +238,14 @@ window.activitiesManager = {
         article.dataset.subcategoria = category.slug;
         article.dataset.categoryName = category.name;
 
-        const imageUrl = this.categoryImages[category.slug] || '/assets/img/heroactividades.jpg';
+        const imageUrl = this.categoryImages[category.slug] || this.placeholderSvg;
 
         article.innerHTML = `
             <div class="relative aspect-[3/2] overflow-hidden">
                 <img class="w-full h-full object-cover transition duration-500 group-hover:scale-110" 
                      src="${imageUrl}" 
                      alt="${category.name}"
-                     onerror="this.src='/assets/img/heroactividades.jpg'">
+                     loading="lazy">
                 
                 <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
                     <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">
@@ -144,16 +255,17 @@ window.activitiesManager = {
             </div>
         `;
 
-        // Evento click
+        // Configurar manejo de error de imagen
+        const img = article.querySelector('img');
+        if (img) {
+            img.addEventListener('error', () => {
+                img.src = this.placeholderSvg;
+            }, { once: true });
+        }
+
+        // Evento click - Navegar a la URL de la categoría
         article.addEventListener('click', () => {
-            this.showActivitiesBySubcategoria(category.slug, category.name, {
-                subcategoriasContainer: document.getElementById('subcategorias-container'),
-                actividadesContainer: document.getElementById('actividades-container'),
-                breadcrumbContainer: document.getElementById('breadcrumb-container'),
-                breadcrumbTitle: document.getElementById('breadcrumb-title'),
-                template: document.getElementById('actividad-card-template'),
-                pagContainer: document.getElementById('actividades-paginacion')
-            });
+            window.location.href = `/actividades/${encodeURIComponent(category.slug)}`;
         });
 
         return article;
@@ -235,22 +347,8 @@ window.activitiesManager = {
     },
 
     showSubcategorias(elements) {
-        const { subcategoriasContainer, actividadesContainer, breadcrumbContainer, pagContainer } = elements;
-        
-        this.currentSubcategoria = null;
-        
-        // Mostrar subcategorías y ocultar actividades
-        if (subcategoriasContainer) subcategoriasContainer.classList.remove('hidden');
-        if (actividadesContainer) actividadesContainer.classList.add('hidden');
-        
-        // Ocultar breadcrumb
-        if (breadcrumbContainer) breadcrumbContainer.classList.add('hidden');
-        
-        // Limpiar paginación
-        if (pagContainer) pagContainer.innerHTML = '';
-        
-        // Scroll suave al inicio de la sección
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Ya no se usa directamente, se navega a /actividades
+        window.location.href = '/actividades';
     },
 
     renderList(items, container, template) {
@@ -290,7 +388,8 @@ window.activitiesManager = {
                 } catch (e) {
                     this._log('warn', 'activitiesManager: no se pudo guardar el detalle en sessionStorage');
                 }
-                window.location.href = `/actividades/${encodeURIComponent(item.slug)}`;
+                // Nueva URL con categoría incluida
+                window.location.href = `/actividades/${encodeURIComponent(this.currentSubcategoria)}/${encodeURIComponent(item.slug)}`;
             });
 
             container.appendChild(clone);

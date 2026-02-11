@@ -109,7 +109,7 @@ CLASES PRINCIPALES:
 
         <div class="p-6 flex flex-col flex-grow">
             <!-- card-title => Titulo tarjeta (line-clamp-1 para una sola línea) -->
-            <h3 class="card-title font-titulos text-4xl font-bold text-gray-800 mb-3 line-clamp-1 group-hover:text-verde-bosque transition-colors"></h3>
+            <h3 class="card-title font-titulos text-4xl font-bold mb-3 line-clamp-1 text-verde-bosque"></h3>
             
             <!-- card-date span => Fecha con estilo -->
             <div class="card-date flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-lg text-sm text-gray-500 mb-4 w-fit">

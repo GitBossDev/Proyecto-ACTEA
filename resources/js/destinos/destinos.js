@@ -260,11 +260,13 @@ Object.assign(window.destinosManager, {
             btn.textContent = labelText;
             const isActive = link.active;
             const isDisabled = !link.url && link.page == null;
-            btn.className = isActive
-                ? 'px-4 py-2 rounded-lg font-bold transition-all bg-verde-bosque text-white'
-                : isDisabled
-                    ? 'px-4 py-2 rounded-lg font-bold transition-all bg-gray-100 text-gray-300 cursor-not-allowed'
-                    : 'px-4 py-2 rounded-lg font-bold transition-all bg-white text-gray-600 border border-gray-300 hover:bg-gray-50 active:scale-95';
+            btn.className = `px-4 py-2 rounded-lg font-bold transition-all uppercase shadow-sm ${
+                isActive 
+                    ? 'bg-verde-bosque text-white border border-verde-bosque' 
+                    : isDisabled
+                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed border border-gray-300'
+                    : 'bg-gray-100 text-verde-bosque border border-gray-300 hover:bg-verde-bosque hover:text-white active:transform active:scale-95'
+            }`;
 
             if (isDisabled) btn.disabled = true;
             else if (link.page != null) {

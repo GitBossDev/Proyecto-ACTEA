@@ -4,7 +4,7 @@
 
 <section class="container mx-auto px-4 md:px-8 py-8 pb-16">
 
-    <div id="actividad-page" data-slug="{{ $slug }}" class="max-w-4xl mx-auto">
+    <div id="actividad-page" data-slug="{{ $slug }}" data-category="{{ $category ?? '' }}" class="max-w-4xl mx-auto">
         <div id="actividad-loading" class="text-center py-20">
             <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-verde-bosque"></div>
         </div>

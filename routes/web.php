@@ -20,14 +20,19 @@ Route::get('/novedades/{slug}', function (string $slug) {
     return view('pages.noticia', ['slug' => $slug]);
 })->name('novedades.show');
 
-// Página listado de actividades
+// Página listado de actividades (todas las categorías)
 Route::get('/actividades', function () {
     return view('pages.actividades');
-});
+})->name('actividades.index');
 
-// Página detalle de actividad por slug
-Route::get('/actividades/{slug}', function (string $slug) {
-    return view('pages.actividad', ['slug' => $slug]);
+// Página listado de actividades filtradas por categoría
+Route::get('/actividades/{category}', function (string $category) {
+    return view('pages.actividades', ['category' => $category]);
+})->name('actividades.category');
+
+// Página detalle de actividad por categoría y slug
+Route::get('/actividades/{category}/{slug}', function (string $category, string $slug) {
+    return view('pages.actividad', ['category' => $category, 'slug' => $slug]);
 })->name('actividades.show');
 
 Route::get('/informacion', function () {
