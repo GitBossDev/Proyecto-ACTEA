@@ -40,7 +40,7 @@
             {{-- relative z-10: contenido por encima del mapa al hacer scroll (Leaflet usa z-index altos). --}}
             <div class="relative z-10 p-6 md:p-10">
                 <div id="ruta-descargas" class="hidden border-b pb-8 flex flex-wrap gap-4 mb-8">
-                    <a id="ruta-pdf-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-verde-bosque text-white font-bold py-3 px-6 rounded-xl hover:bg-verde-cerceta transition">
+                    <a id="ruta-pdf-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-verde-bosque text-white hover:bg-white hover:text-verde-bosque font-bold py-3 px-6 rounded-xl transition border-2 border-verde-bosque">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
@@ -83,7 +83,7 @@
                 <div id="ruta-descripcion" class="prose max-w-none text-negro-profundo font-cuerpo leading-relaxed mb-12 text-base md:text-lg"></div>
 
                 <div id="ruta-pois" class="hidden border-t pt-8 mt-8">
-                    <h2 class="font-titulos text-2xl text-verde-bosque uppercase mb-4">Puntos de interés</h2>
+                    <h2 class="font-titulos font-bold text-3xl text-verde-bosque uppercase mb-4">Puntos de interés</h2>
                     <div id="ruta-pois-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
                 </div>
             </div>
