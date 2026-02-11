@@ -25,198 +25,6 @@ window.activitiesManager = {
         'cultura': '/assets/img/cultura.jpg'
     },
 
-    // Datos organizados por subcategoría
-    mockDataBySubcategoria: {
-        'comercio-local': [
-            {
-                id: 1,
-                title: 'Tienda de Productos Locales',
-                slug: 'tienda-productos-locales',
-                excerpt: 'Productos artesanales y locales de Cantabria.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-10T10:00:00+00:00',
-                subcategoria: 'comercio-local'
-            },
-            {
-                id: 2,
-                title: 'Mercado de Abastos',
-                slug: 'mercado-abastos',
-                excerpt: 'Mercado tradicional con productos frescos de la zona.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-12T10:00:00+00:00',
-                subcategoria: 'comercio-local'
-            }
-        ],
-        'alojamiento': [
-            {
-                id: 3,
-                title: 'Casa Rural El Roble',
-                slug: 'casa-rural-el-roble',
-                excerpt: 'Acogedora casa rural en plena naturaleza.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-08T10:00:00+00:00',
-                subcategoria: 'alojamiento'
-            },
-            {
-                id: 4,
-                title: 'Hotel Rural La Montaña',
-                slug: 'hotel-rural-montana',
-                excerpt: 'Hotel con vistas espectaculares a la montaña.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-05T10:00:00+00:00',
-                subcategoria: 'alojamiento'
-            }
-        ],
-        'gastronomia': [
-            {
-                id: 5,
-                title: 'Restaurante El Valle',
-                slug: 'restaurante-el-valle',
-                excerpt: 'Cocina tradicional cántabra con productos de temporada.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-15T10:00:00+00:00',
-                subcategoria: 'gastronomia'
-            },
-            {
-                id: 6,
-                title: 'Quesería Artesanal',
-                slug: 'queseria-artesanal',
-                excerpt: 'Quesos elaborados con leche de vacas de la región.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-18T10:00:00+00:00',
-                subcategoria: 'gastronomia'
-            }
-        ],
-        'cultura': [
-            {
-                id: 7,
-                title: 'Museo Etnográfico',
-                slug: 'museo-etnografico',
-                excerpt: 'Descubre la historia y tradiciones de la región.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-20T10:00:00+00:00',
-                subcategoria: 'cultura'
-            },
-            {
-                id: 8,
-                title: 'Iglesia Románica de San Pedro',
-                slug: 'iglesia-romanica-san-pedro',
-                excerpt: 'Joya del románico rural del siglo XII.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1478738073861-1f47afb4fff9?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1478738073861-1f47afb4fff9?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-22T10:00:00+00:00',
-                subcategoria: 'cultura'
-            }
-        ]
-    },
-
-    // Mock para compatibilidad con código existente (deprecated, usar mockDataBySubcategoria)
-    mockListResponse: {
-        data: [],
-        meta: { links: [] }
-    },
-
-    mockDetailResponse: {
-        data: {
-            id: 1,
-            title: 'Tienda de Productos Locales',
-            slug: 'tienda-productos-locales',
-            content: '<p>Tienda especializada en productos artesanales y locales de Cantabria.</p><p>Encontrarás quesos, embutidos, miel, conservas y otros productos típicos de la región.</p>',
-            images: ['/assets/img/ruta1index.jpg', '/assets/img/ruta3index.jpg'],
-            published_at: '2026-01-10T10:00:00+00:00'
-        }
-    },
-
-    mockDetailsBySlug: {
-        'tienda-productos-locales': {
-            id: 1,
-            title: 'Tienda de Productos Locales',
-            slug: 'tienda-productos-locales',
-            content: '<p>Tienda especializada en productos artesanales y locales de Cantabria.</p><p>Encontrarás quesos, embutidos, miel, conservas y otros productos típicos de la región.</p>',
-            images: ['/assets/img/ruta1index.jpg'],
-            published_at: '2026-01-10T10:00:00+00:00'
-        },
-        'mercado-abastos': {
-            id: 2,
-            title: 'Mercado de Abastos',
-            slug: 'mercado-abastos',
-            content: '<p>Mercado tradicional con productos frescos de la zona.</p><p>Pescado, carne, verduras y frutas de temporada directamente de los productores.</p>',
-            images: ['/assets/img/ruta2index.jpg'],
-            published_at: '2026-01-12T10:00:00+00:00'
-        },
-        'casa-rural-el-roble': {
-            id: 3,
-            title: 'Casa Rural El Roble',
-            slug: 'casa-rural-el-roble',
-            content: '<p>Acogedora casa rural en plena naturaleza, perfecta para desconectar.</p><p>Capacidad para 6 personas, chimenea, jardín y vistas a la montaña.</p>',
-            images: ['/assets/img/ruta3index.jpg'],
-            published_at: '2026-01-08T10:00:00+00:00'
-        },
-        'hotel-rural-montana': {
-            id: 4,
-            title: 'Hotel Rural La Montaña',
-            slug: 'hotel-rural-montana',
-            content: '<p>Hotel con vistas espectaculares a la montaña.</p><p>Habitaciones confortables, restaurante con cocina local y spa.</p>',
-            images: ['/assets/img/ruta4index.jpg'],
-            published_at: '2026-01-05T10:00:00+00:00'
-        },
-        'restaurante-el-valle': {
-            id: 5,
-            title: 'Restaurante El Valle',
-            slug: 'restaurante-el-valle',
-            content: '<p>Cocina tradicional cántabra con productos de temporada.</p><p>Especialidad en cocidos, guisos de caza y postres caseros.</p>',
-            images: ['/assets/img/ruta1index.jpg'],
-            published_at: '2026-01-15T10:00:00+00:00'
-        },
-        'queseria-artesanal': {
-            id: 6,
-            title: 'Quesería Artesanal',
-            slug: 'queseria-artesanal',
-            content: '<p>Quesos elaborados con leche de vacas de la región.</p><p>Visitas guiadas y degustación de sus distintas variedades de queso.</p>',
-            images: ['/assets/img/ruta2index.jpg'],
-            published_at: '2026-01-18T10:00:00+00:00'
-        },
-        'museo-etnografico': {
-            id: 7,
-            title: 'Museo Etnográfico',
-            slug: 'museo-etnografico',
-            content: '<p>Descubre la historia y tradiciones de la región.</p><p>Colección de herramientas agrícolas, trajes típicos y objetos cotidianos de antaño.</p>',
-            images: ['/assets/img/ruta3index.jpg'],
-            published_at: '2026-01-20T10:00:00+00:00'
-        },
-        'iglesia-romanica-san-pedro': {
-            id: 8,
-            title: 'Iglesia Románica de San Pedro',
-            slug: 'iglesia-romanica-san-pedro',
-            content: '<p>Joya del románico rural del siglo XII.</p><p>Destaca por sus capiteles decorados y su ábside semicircular. Horario de visitas: 10:00 - 14:00 y 16:00 - 19:00.</p>',
-            images: ['/assets/img/ruta4index.jpg'],
-            published_at: '2026-01-22T10:00:00+00:00'
-        }
-    },
-
     // Inicializador que detecta si estamos en listado o en detalle
     init() {
         document.addEventListener('DOMContentLoaded', () => {
@@ -283,12 +91,9 @@ window.activitiesManager = {
     },
 
     getMockCategories() {
-        return [
-            { id: 1, name: 'Negocios locales', slug: 'negocios-locales', order: 1 },
-            { id: 2, name: 'Donde alojarse', slug: 'donde-alojarse', order: 2 },
-            { id: 3, name: 'Gastronomía', slug: 'gastronomia', order: 3 },
-            { id: 4, name: 'Cultura', slug: 'cultura', order: 4 }
-        ];
+        // Las categorías se cargan dinámicamente desde la API
+        this._log('warn', 'getMockCategories: La API no está disponible. No se pueden mostrar categorías.');
+        return [];
     },
 
     renderCategories(container, loadingIndicator) {
@@ -418,9 +223,8 @@ window.activitiesManager = {
         } catch (error) {
             this._log('error', 'Error al cargar actividades:', error);
             
-            // Fallback a mock si falla la API
-            const mockActivities = this.mockDataBySubcategoria[categorySlug] || [];
-            this.renderList(mockActivities, container, template);
+            // Si falla la API, mostrar mensaje de error
+            this.renderList([], container, template);
         } finally {
             // Ocultar loading
             if (loadingPlaceholder) loadingPlaceholder.classList.add('hidden');
@@ -542,10 +346,10 @@ window.activitiesManager = {
             // ignore and fallback
         }
 
-        // Fallback a mock
+        // Fallback a datos cacheados o mostrar error
         const cached = this.getCachedDetail(slug);
         const fallback = this.getMockDetailBySlug(slug);
-        const merged = this.mergeDetailData(cached, fallback) || this.mockDetailResponse.data;
+        const merged = this.mergeDetailData(cached, fallback);
 
         this.renderDetail(merged, {
             heroImg,
@@ -562,8 +366,9 @@ window.activitiesManager = {
     },
 
     getMockDetailBySlug(slug) {
-        if (!slug) return null;
-        return this.mockDetailsBySlug[slug] || null;
+        // Los detalles se cargan dinámicamente desde la API
+        this._log('warn', 'getMockDetailBySlug: La API no está disponible para el slug:', slug);
+        return null;
     },
 
     getCachedDetail(slug) {
