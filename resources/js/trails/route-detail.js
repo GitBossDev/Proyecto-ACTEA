@@ -119,10 +119,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             poisList.innerHTML = '';
             pois.forEach((poi) => {
                 const card = document.createElement('a');
-                card.href = `/destinos/${encodeURIComponent(poi.slug || '')}`;
-                card.className = 'block p-4 bg-white rounded-xl border border-gray-100 hover:border-verde-bosque transition';
-                const img = poi.image_preview ? `<img src="${poi.image_preview}" alt="${(poi.name || '').replace(/"/g, '&quot;')}" class="w-full h-32 object-cover rounded-lg mb-2">` : '';
-                card.innerHTML = `${img}<h3 class="font-bold text-verde-bosque">${(poi.name || '').replace(/</g, '&lt;')}</h3>`;
+                card.href = '/destinos/' + encodeURIComponent(poi.slug || '');
+                card.className = 'block group bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col h-full';
+                const imgHtml = poi.image_preview 
+                    ? `<div class="relative aspect-video overflow-hidden"><img src="${poi.image_preview}" alt="${(poi.name || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"></div>` 
+                    : '';
+                card.innerHTML = `${imgHtml}<div class="p-6 flex flex-col flex-grow"><h3 class="font-titulos text-3xl font-bold text-verde-bosque mb-3 line-clamp-2">${(poi.name || '').replace(/</g, '&lt;')}</h3><div class="mt-auto"><span class="block w-full text-center bg-verde-bosque text-white font-bold py-3 px-6 rounded-full uppercase tracking-wide text-xs md:text-sm transition-all duration-300 shadow-md hover:shadow-lg border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">Ver destino completo</span></div></div>`;
                 poisList.appendChild(card);
             });
             poisSection.classList.remove('hidden');

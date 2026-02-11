@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             link.setAttribute('aria-label', `Descargar PDF: ${pdf.filename || 'Documento'}`);
-            link.className = 'inline-flex items-center gap-2 bg-verde-bosque text-white font-bold py-3 px-6 rounded-xl hover:bg-verde-cerceta transition';
+            link.className = 'inline-flex items-center gap-2 bg-verde-bosque text-white hover:bg-white hover:text-verde-bosque font-bold py-3 px-6 rounded-xl transition border-2 border-verde-bosque';
 
             const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             icon.setAttribute('class', 'w-5 h-5');

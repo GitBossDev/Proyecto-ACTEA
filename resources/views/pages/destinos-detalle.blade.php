@@ -55,13 +55,13 @@
 
                 {{-- Bloque de audio: solo visible si la API devuelve audio_url. --}}
                 <div id="destino-audio-wrap" class="hidden mb-8">
-                    <h3 class="font-titulos text-xl text-verde-bosque uppercase mb-2">Audio</h3>
+                    <h3 class="font-titulos font-bold text-3xl text-verde-bosque uppercase mb-2">Audio</h3>
                     <audio id="destino-audio" controls class="w-full max-w-md"></audio>
                 </div>
 
                 {{-- Bloque de vídeo YouTube: solo visible si la API devuelve youtube_url. --}}
                 <div id="destino-youtube-wrap" class="hidden mb-8">
-                    <h3 class="font-titulos text-xl text-verde-bosque uppercase mb-2">Vídeo</h3>
+                    <h3 class="font-titulos font-bold text-3xl text-verde-bosque uppercase mb-2">Vídeo</h3>
                     <div id="destino-youtube-embed" class="aspect-video max-w-2xl rounded-xl overflow-hidden"></div>
                 </div>
 
@@ -75,7 +75,7 @@
                 IDs: destino-map-wrap, destino-map.
                 --}}
                 <div id="destino-map-wrap" class="relative z-0 hidden w-full my-8">
-                    <h2 class="font-titulos text-2xl text-verde-bosque uppercase mb-4">Mapa de rutas</h2>
+                    <h2 class="font-titulos font-bold text-3xl text-verde-bosque uppercase mb-4">Mapa de rutas</h2>
                     <div class="relative rounded-xl overflow-hidden shadow-lg border border-gray-200">
                         <div id="destino-map" class="w-full h-[400px] md:h-[500px]" aria-label="Mapa de rutas del destino"></div>
                         {{-- Tarjeta de preview de ruta: se muestra al hacer click en el marcador de inicio (mapaDestinoRutas.js). --}}
@@ -116,7 +116,7 @@
                 relative z-10: queda por encima del mapa al hacer scroll (Leaflet usa z-index altos).
                 --}}
                 <div id="destino-rutas-wrap" class="relative z-10 border-t pt-8 mt-8">
-                    <h2 class="font-titulos text-2xl text-verde-bosque uppercase mb-4">Rutas que pasan por este destino</h2>
+                    <h2 class="font-titulos font-bold text-3xl text-verde-bosque uppercase mb-4">Rutas que pasan por este destino</h2>
                     <div id="destino-rutas-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
                     <p id="destino-rutas-empty" class="hidden text-gray-500">Ninguna ruta asociada por el momento.</p>
                 </div>
@@ -136,13 +136,17 @@ Muestra imagen, nombre y enlace a la página de la ruta (/rutas/{slug}).
 CLASES que el JS rellena: .destino-ruta-img, .destino-ruta-name; el enlace .destino-ruta-card tiene href.
 --}}
 <template id="destino-ruta-card-template">
-    <a href="#" class="destino-ruta-card block group bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg hover:border-verde-claro transition-all">
-        <div class="aspect-video overflow-hidden">
-            <img class="destino-ruta-img w-full h-full object-cover group-hover:scale-105 transition duration-300" src="" alt="">
+    <a href="#" class="destino-ruta-card block group bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col h-full">
+        <div class="relative aspect-video overflow-hidden">
+            <img class="destino-ruta-img w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="" alt="">
         </div>
-        <div class="p-4">
-            <h3 class="destino-ruta-name font-bold text-lg text-verde-bosque group-hover:text-verde-cerceta"></h3>
-            <span class="text-sm text-gray-500">Ver ruta completa</span>
+        <div class="p-6 flex flex-col flex-grow">
+            <h3 class="destino-ruta-name font-titulos text-3xl font-bold text-verde-bosque mb-3 line-clamp-2"></h3>
+            <div class="mt-auto">
+                <span class="block w-full text-center bg-verde-bosque text-white font-bold py-3 px-6 rounded-full uppercase tracking-wide text-xs md:text-sm transition-all duration-300 shadow-md hover:shadow-lg border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">
+                    Ver ruta completa
+                </span>
+            </div>
         </div>
     </a>
 </template>

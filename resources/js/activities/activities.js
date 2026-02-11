@@ -398,8 +398,6 @@ window.activitiesManager = {
         const contentEl = document.getElementById('actividad-contenido');
         const fechaWrapper = document.getElementById('actividad-fecha-wrapper');
         const fechaEl = document.getElementById('actividad-fecha-texto');
-        const pdfContainer = document.getElementById('actividad-pdf-container');
-        const pdfLinks = document.getElementById('actividad-pdf-links');
 
         // Intentamos fetch a la API
         try {
@@ -426,9 +424,7 @@ window.activitiesManager = {
                     loading,
                     detail,
                     fechaWrapper,
-                    fechaEl,
-                    pdfContainer,
-                    pdfLinks
+                    fechaEl
                 });
                 return;
             }
@@ -451,9 +447,7 @@ window.activitiesManager = {
             loading,
             detail,
             fechaWrapper,
-            fechaEl,
-            pdfContainer,
-            pdfLinks
+            fechaEl
         });
     },
 
@@ -492,9 +486,7 @@ window.activitiesManager = {
             loading,
             detail,
             fechaWrapper,
-            fechaEl,
-            pdfContainer,
-            pdfLinks
+            fechaEl
         } = els;
         if (!data) {
             if (loading) loading.innerHTML = '<p class="text-red-500 font-bold">No se encontró la actividad.</p>';
@@ -531,28 +523,6 @@ window.activitiesManager = {
         } else {
             contentEl.innerHTML = data.content || '';
             if (data.content) this._log('warn', 'activitiesManager: HTML insertado sin sanitizar. Considera usar DOMPurify.');
-        }
-
-        if (pdfContainer && pdfLinks) {
-            while (pdfLinks.firstChild) pdfLinks.removeChild(pdfLinks.firstChild);
-            let pdfs = data.pdfs || data.pdf || [];
-            if (!Array.isArray(pdfs)) pdfs = [pdfs];
-
-            const validPdfs = pdfs.filter(pdf => pdf && (pdf.url || pdf.link));
-            if (validPdfs.length > 0) {
-                validPdfs.forEach(pdf => {
-                    const link = document.createElement('a');
-                    link.href = pdf.url || pdf.link;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    link.className = 'block w-full bg-verde-bosque text-white font-bold py-3 px-6 rounded-xl text-center hover:bg-verde-cerceta transition';
-                    link.textContent = pdf.filename || pdf.name || 'Descargar documento';
-                    pdfLinks.appendChild(link);
-                });
-                pdfContainer.classList.remove('hidden');
-            } else {
-                pdfContainer.classList.add('hidden');
-            }
         }
 
         if (loading) loading.classList.add('hidden');
