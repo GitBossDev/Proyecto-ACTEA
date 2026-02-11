@@ -14,7 +14,7 @@
 
 @section('content')
 
-<section class="container mx-auto px-4 md:px-8">
+<section class="container mx-auto px-4 md:px-8 py-8 pb-16">
 
     {{-- Contenedor principal: data-slug es leído por route-detail.js para la petición a la API. --}}
     <div id="ruta-page" data-slug="{{ $slug }}" class="max-w-4xl mx-auto">

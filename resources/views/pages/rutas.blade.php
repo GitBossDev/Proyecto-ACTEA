@@ -26,7 +26,7 @@ CLASES PRINCIPALES:
     - absolute inset-0 flex ... justify-center items-center: Centra el texto sobre la imagen.
     - brightness-75: Oscurece ligeramente la imagen para que el texto blanco destaque.
 --}}
-<section class="container mx-auto px-4 md:px-8 py-8">
+<section class="container mx-auto px-4 md:px-8 py-8 pb-16">
 
     <div class="relative w-full h-96 rounded-xl overflow-hidden mb-8 shadow-lg">
         <img src="{{ asset('assets/img/herorutas.jpg') }}" alt="Imagen de fondo de rutas" class="w-full h-full object-cover brightness-75">

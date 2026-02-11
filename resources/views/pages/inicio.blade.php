@@ -48,11 +48,13 @@
         </div>
     </div>
 
-    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white">
+    {{--  Flecha animada para el hero, comentada debido a problemas 
+    <div class="hidden sm:block absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white">
         <svg class="w-8 h-8 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
         </svg>
     </div>
+    --}}
 </section>
 <section id="seccion-clima" class="py-12 bg-white border-b border-gray-100" data-iconos-clima="{{ asset('assets/weather-icons-2.0.0/production/fill/darksky') }}">
     <div class="container mx-auto px-4">
@@ -164,7 +166,7 @@ visibles en md+, aparecen al hacer hover en el grupo).
 
 {{--
 ═══════════════════════════════════════════════════════════════════════════════
-SECCION: NOVEDADES
+SECCION: NOVEDADES (VERSIÓN ANTIGUA - COMENTADA)
 ═══════════════════════════════════════════════════════════════════════════════
 Datos desde HomeController: $noticiasRecientes (coleccion News).
 - Muestra las tres noticias más recientes
@@ -182,31 +184,60 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
             </p>
         </div>
 
-        {{-- Noticia 1 --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             @if($noticiasRecientes->isNotEmpty())
             @php($noticiaPrincipal = $noticiasRecientes->first())
-            <article class="md:col-span-2 group relative h-[450px] rounded-2xl overflow-hidden shadow-lg cursor-pointer">
+            <article class="md:col-span-2 group relative h-full rounded-2xl overflow-hidden shadow-lg cursor-pointer" onclick="window.location.href='{{ route('novedades.show', $noticiaPrincipal->slug) }}'">
                 <img src="{{ $noticiaPrincipal->main_image_url ? $noticiaPrincipal->main_image_url : 'https://placehold.co/800x600/004441/FFF?text=Actea+News' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="{{ $noticiaPrincipal->title }}">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-8 flex flex-col justify-end">
-                    <span class="bg-verde-claro text-verde-bosque text-xs font-bold px-3 py-1 rounded w-fit mb-3">{{ $noticiaPrincipal->published_at?->format('d M Y') }}</span>
-                    <h3 class="text-white text-3xl font-bold mb-3 group-hover:text-verde-claro transition">{{ $noticiaPrincipal->title }}</h3>
-                    <p class="text-gray-300 line-clamp-2">{{ \Illuminate\Support\Str::limit(strip_tags($noticiaPrincipal->content), 140) }}</p>
+                    <h3 class="font-titulos text-4xl font-bold text-white mb-2 line-clamp-2 group-hover:text-verde-claro transition-colors leading-tight">{{ $noticiaPrincipal->title }}</h3>
+                    
+                    <div class="flex items-center gap-1 bg-gray-50/90 px-2 py-1 rounded-lg text-xs text-gray-700 mb-3 w-fit">
+                        <svg class="w-3 h-3 text-verde-bosque" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="2" />
+                        </svg>
+                        <span class="font-medium">{{ $noticiaPrincipal->published_at?->format('d M Y') }}</span>
+                    </div>
+                    
+                    <p class="text-gray-200 text-sm text-justify leading-relaxed line-clamp-2">{{ \Illuminate\Support\Str::limit(strip_tags($noticiaPrincipal->content), 140) }}</p>
                 </div>
             </article>
             @endif
 
-            {{-- Noticias 2 y 3 --}}
-            <div class="flex flex-col gap-6">
+            <div class="flex flex-col gap-4">
                 @foreach($noticiasRecientes->slice(1) as $noticia)
-                <article class="flex-1 bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col border border-gray-100 group">
-                    <div class="h-32 overflow-hidden relative">
-                        <img src="{{ $noticia->main_image_preview_url ?? $noticia->main_image_url ?? 'https://placehold.co/400x300/e5e7eb/1f1f1f?text=Noticia' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="{{ $noticia->title }}">
+                <article class="group bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl cursor-pointer flex flex-col h-full" onclick="window.location.href='{{ route('novedades.show', $noticia->slug) }}'">
+                    <div class="relative h-32 overflow-hidden">
+                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                             src="{{ $noticia->main_image_url ?? $noticia->main_image_preview_url ?? 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Sin+imagen' }}" 
+                             alt="{{ $noticia->title }}"
+                             loading="lazy">
                     </div>
-                    <div class="p-5 flex flex-col justify-between flex-grow">
-                        <div>
-                            <span class="text-xs font-bold text-gray-400 uppercase">{{ $noticia->published_at?->format('d M Y') }}</span>
-                            <h4 class="text-lg font-bold text-verde-bosque mt-1 leading-tight group-hover:text-verde-claro transition">{{ $noticia->title }}</h4>
+
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="font-titulos text-4xl font-bold text-gray-800 mb-2 line-clamp-2 group-hover:text-verde-bosque transition-colors leading-tight">
+                            {{ $noticia->title }}
+                        </h3>
+                        
+                        <div class="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg text-xs text-gray-500 mb-3 w-fit">
+                            <svg class="w-3 h-3 text-verde-bosque" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="2" />
+                            </svg>
+                            <span class="font-medium">{{ $noticia->published_at?->format('d M Y') }}</span>
+                        </div>
+                        
+                        <div class="relative overflow-hidden max-h-12 mb-3">
+                            <p class="text-negro-profundo font-cuerpo text-lg text-justify leading-relaxed">
+                                {{ \Illuminate\Support\Str::limit(strip_tags($noticia->content ?? $noticia->excerpt ?? ''), 80) }}
+                            </p>
+                            <div class="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white/90 to-transparent pointer-events-none"></div>
+                        </div>
+ 
+                        <div class="mt-auto">
+                            <a href="{{ route('novedades.show', $noticia->slug) }}" 
+                               class="block w-full text-center bg-verde-bosque text-white font-bold py-2 px-4 rounded-full uppercase tracking-wide text-xs transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">
+                                Ver Detalles
+                            </a>
                         </div>
                     </div>
                 </article>
@@ -215,6 +246,107 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
         </div>
     </div>
 </section>
+{{--
+═══════════════════════════════════════════════════════════════════════════════
+SECCION: NOVEDADES (CARRUSEL HORIZONTAL)
+═══════════════════════════════════════════════════════════════════════════════
+Datos desde HomeController: $noticiasRecientes (coleccion News, 5 noticias).
+Carrusel horizontal similar al de rutas destacadas, con diseño de tarjetas
+idéntico a novedades.blade.php. Los botones prev/next usan IDs únicos
+(btn-news-prev, btn-news-next) y el track usa carousel-news-track.
+<section id="carrusel-novedades" class="py-20 bg-gris-claro relative">
+
+    <div class="container mx-auto px-4 text-center mb-12">
+        <h2 class="text-4xl md:text-5xl font-titulos font-bold text-verde-bosque uppercase mb-2">
+            Últimas Novedades
+        </h2>
+        <p class="text-gray-500 text-lg font-cuerpo max-w-2xl mx-auto">
+            Mantente informado sobre las últimas noticias de Alto Campoo
+        </p>
+    </div>
+
+    <div class="container mx-auto relative max-w-7xl px-0 md:px-16">
+
+        <button id="btn-news-prev"
+            class="absolute left-0 top-1/2 -translate-y-1/2 z-20 
+                       hidden md:flex items-center justify-center
+                       w-12 h-[90%] max-h-[420px]
+                       bg-white text-verde-bosque shadow-md hover:shadow-xl
+                       border border-gray-100
+                       transition-all duration-300 ease-out
+                       opacity-100 disabled:opacity-30
+                       hover:bg-verde-bosque hover:text-white
+                       focus:outline-none"
+            aria-label="Noticia anterior">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+        </button>
+
+        <div id="carousel-news-track" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth py-8 px-4 scrollbar-hide">
+
+            @foreach($noticiasRecientes as $noticia)
+            <div class="snap-center shrink-0 w-[300px] md:w-[350px]">
+                <article class="group bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl cursor-pointer flex flex-col h-full" onclick="window.location.href='{{ route('novedades.show', $noticia->slug) }}'">
+                    <div class="relative aspect-video overflow-hidden">
+                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                             src="{{ $noticia->main_image_preview_url ?? $noticia->main_image_url ?? 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Sin+imagen' }}" 
+                             alt="{{ $noticia->title }}"
+                             loading="lazy">
+                    </div>
+
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-titulos text-4xl font-bold text-gray-800 mb-3 line-clamp-1 group-hover:text-verde-bosque transition-colors">
+                            {{ $noticia->title }}
+                        </h3>
+                        
+                        <div class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-lg text-sm text-gray-500 mb-4 w-fit">
+                            <svg class="w-4 h-4 text-verde-bosque" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="2" />
+                            </svg>
+                            <span class="font-medium">{{ $noticia->published_at?->format('d M Y') }}</span>
+                        </div>
+                        
+                        <div class="relative overflow-hidden max-h-20 md:max-h-24 mb-6">
+                            <p class="text-negro-profundo text-base text-justify leading-relaxed">
+                                {{ \Illuminate\Support\Str::limit(strip_tags($noticia->content ?? $noticia->excerpt ?? ''), 150) }}
+                            </p>
+                            <div class="absolute inset-x-0 bottom-0 h-10 md:h-12 bg-gradient-to-t from-white/90 to-transparent pointer-events-none"></div>
+                        </div>
+                        
+                        <div class="mt-auto">
+                            <a href="{{ route('novedades.show', $noticia->slug) }}" 
+                               onclick="event.stopPropagation();"
+                               class="block w-full text-center bg-verde-bosque text-white font-bold py-3 px-6 rounded-full uppercase tracking-wide text-xs md:text-sm transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] border-2 border-verde-bosque hover:bg-white hover:text-verde-bosque">
+                                Ver Detalles
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            @endforeach
+
+        </div>
+
+        <button id="btn-news-next"
+            class="absolute right-0 top-1/2 -translate-y-1/2 z-20 
+                       hidden md:flex items-center justify-center
+                       w-12 h-[90%] max-h-[420px]
+                       bg-white text-verde-bosque shadow-md hover:shadow-xl
+                       border border-gray-100
+                       transition-all duration-300 ease-out
+                       opacity-100 disabled:opacity-30
+                       hover:bg-verde-bosque hover:text-white
+                       focus:outline-none"
+            aria-label="Noticia siguiente">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </button>
+
+    </div>
+</section>
+--}}
 
 <section id="newsletter" class="py-20 bg-verde-bosque text-white relative overflow-hidden" aria-labelledby="newsletter-heading">
     <svg class="absolute top-0 left-0 w-full h-full text-white opacity-5" fill="currentColor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -272,31 +404,31 @@ Datos desde HomeController: $noticiasRecientes (coleccion News).
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-            <a href="#" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Descubre la gastronomía de Alto Campoo">
-                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop" alt="Plato de gastronomía local" class="w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 to-transparent flex items-end justify-center pb-8">
-                    <h3 class="text-white text-xl font-bold uppercase tracking-wider group-hover:text-verde-claro transition">Gastronomía</h3>
+            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Descubre la gastronomía de Alto Campoo">
+                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop" alt="Plato de gastronomía local" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
+                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Gastronomía</h3>
                 </div>
             </a>
 
-            <a href="#" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Explora la cultura y patrimonio románico">
-                <img src="https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop" alt="Arquitectura románica" class="w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 to-transparent flex items-end justify-center pb-8">
-                    <h3 class="text-white text-xl font-bold uppercase tracking-wider group-hover:text-verde-claro transition">Cultura</h3>
+            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Explora la cultura y patrimonio románico">
+                <img src="https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop" alt="Arquitectura románica" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
+                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Cultura</h3>
                 </div>
             </a>
 
-            <a href="#" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Visita el observatorio astronómico">
-                <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&h=800&fit=crop" alt="Cielo estrellado y observatorio" class="w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 to-transparent flex items-end justify-center pb-8">
-                    <h3 class="text-white text-xl font-bold uppercase tracking-wider group-hover:text-verde-claro transition">Observatorio</h3>
+            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Visita el observatorio astronómico">
+                <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&h=800&fit=crop" alt="Cielo estrellado y observatorio" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
+                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Observatorio</h3>
                 </div>
             </a>
 
-            <a href="#" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Encuentra alojamientos rurales">
-                <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop" alt="Casa rural con encanto" class="w-full h-full object-cover transition duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 to-transparent flex items-end justify-center pb-8">
-                    <h3 class="text-white text-xl font-bold uppercase tracking-wider group-hover:text-verde-claro transition">Alojamiento</h3>
+            <a href="/actividades" class="group relative rounded-xl overflow-hidden aspect-[3/2] cursor-pointer shadow-md focus:outline-none focus:ring-4 focus:ring-verde-claro" aria-label="Encuentra alojamientos rurales">
+                <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop" alt="Casa rural con encanto" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
+                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">Alojamiento</h3>
                 </div>
             </a>
         </div>

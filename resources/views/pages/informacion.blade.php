@@ -9,7 +9,7 @@
 
 @section('content')
 
-<section class="container mx-auto px-4 md:px-8 py-8">
+<section class="container mx-auto px-4 md:px-8 py-8 pb-16">
 
     {{--
     ═══════════════════════════════════════════════════════════════════════════════
@@ -126,10 +126,10 @@ CLASES PRINCIPALES:
     </article>
 </template>
 
-<section class="max-w-3xl mx-auto px-4 py-12">
+<section id="contacto" class="max-w-3xl mx-auto px-4 py-12">
     <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 md:p-12">
 
-        <h2 class="text-3xl md:text-4xl font-bold text-verde-bosque mb-8 text-center">
+        <h2 class="text-3xl md:text-5xl font-bold font-titulos text-verde-bosque mb-8 text-center">
             Envíanos un mensaje
         </h2>
 

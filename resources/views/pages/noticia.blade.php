@@ -3,7 +3,7 @@
 @section('content')
 
 {{-- py controla el padding vertical, en caso de querer separar la sección y el header, añadirlo. Ej: py-8 --}}
-<section class="container mx-auto px-4 md:px-8">
+<section class="container mx-auto px-4 md:px-8 py-8 pb-16">
 
     {{-- Contenedor de carga / detalle --}}
     <div id="noticia-page" data-slug="{{ $slug }}" class="max-w-4xl mx-auto">
@@ -41,5 +41,7 @@
 
 @endsection
 
-{{-- Cargamos news.js para disponer del mock de JSON en entorno pruebas --}}
-@vite(['resources/js/news/news.js', 'resources/js/news/news-detail.js'])
+{{--
+Carga del módulo de detalle de noticias
+--}}
+@vite(['resources/js/news/news-detail.js'])

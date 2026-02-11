@@ -1,9 +1,13 @@
 /**
  * activities.js - Listado y detalle de Actividades (API con fallback a mocks)
+ * Ahora incluye navegación por subcategorías cargadas dinámicamente desde la API
  */
 
 window.activitiesManager = {
     debug: false,
+    currentSubcategoria: null,
+    categoriesData: null,
+    apiBaseUrl: '/api',
     _log(type, ...args) {
         try { if (this.debug && window.console && typeof window.console[type] === 'function') window.console[type](...args); } catch (e) { }
     },
@@ -13,100 +17,203 @@ window.activitiesManager = {
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     })(),
 
-    // Mocks de ejemplo
-    mockListResponse: {
-        data: [
+    // Mapeo de imágenes para las categorías (placeholders locales)
+    categoryImages: {
+        'negocios-locales': '/assets/img/comercio-local.jpg',
+        'donde-alojarse': '/assets/img/alojamiento.jpg',
+        'gastronomia': '/assets/img/gastronomia.jpg',
+        'cultura': '/assets/img/cultura.jpg'
+    },
+
+    // Datos organizados por subcategoría
+    mockDataBySubcategoria: {
+        'comercio-local': [
             {
                 id: 1,
-                title: 'Gastronomía',
-                slug: 'gastronomia',
-                excerpt: 'Prueba la increíble gastronomía local de Cantabria.',
+                title: 'Tienda de Productos Locales',
+                slug: 'tienda-productos-locales',
+                excerpt: 'Productos artesanales y locales de Cantabria.',
                 image: {
-                    url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop'
+                    url: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=600&h=800&fit=crop'
                 },
-                published_at: '2026-01-10T10:00:00+00:00'
+                published_at: '2026-01-10T10:00:00+00:00',
+                subcategoria: 'comercio-local'
             },
             {
                 id: 2,
-                title: 'Cultura',
-                slug: 'cultura',
-                excerpt: 'Experiencia la única e inolvidable cultura de Cantabria.',
+                title: 'Mercado de Abastos',
+                slug: 'mercado-abastos',
+                excerpt: 'Mercado tradicional con productos frescos de la zona.',
                 image: {
-                    url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop'
+                    url: 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=600&h=800&fit=crop'
                 },
-                published_at: '2025-01-15T09:00:00+00:00'
-            },
+                published_at: '2026-01-12T10:00:00+00:00',
+                subcategoria: 'comercio-local'
+            }
+        ],
+        'alojamiento': [
             {
                 id: 3,
-                title: 'Observatorio',
-                slug: 'observacion-aves-braña',
-                excerpt: 'Actividad ideal para amantes de la ornitología.',
-                image: {
-                    url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&h=800&fit=crop',
-                    preview_url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&h=800&fit=crop'
-                },
-                published_at: '2026-01-15T09:00:00+00:00'
-            },
-            {
-                id: 4,
-                title: 'Alojamiento',
-                slug: 'alojamiento',
-                excerpt: 'Casas rurales y hoteles para una estancia relajante.',
+                title: 'Casa Rural El Roble',
+                slug: 'casa-rural-el-roble',
+                excerpt: 'Acogedora casa rural en plena naturaleza.',
                 image: {
                     url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop',
                     preview_url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&h=800&fit=crop'
                 },
-                published_at: '2024-01-20T12:00:00+00:00'
+                published_at: '2026-01-08T10:00:00+00:00',
+                subcategoria: 'alojamiento'
+            },
+            {
+                id: 4,
+                title: 'Hotel Rural La Montaña',
+                slug: 'hotel-rural-montana',
+                excerpt: 'Hotel con vistas espectaculares a la montaña.',
+                image: {
+                    url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=800&fit=crop'
+                },
+                published_at: '2026-01-05T10:00:00+00:00',
+                subcategoria: 'alojamiento'
             }
         ],
+        'gastronomia': [
+            {
+                id: 5,
+                title: 'Restaurante El Valle',
+                slug: 'restaurante-el-valle',
+                excerpt: 'Cocina tradicional cántabra con productos de temporada.',
+                image: {
+                    url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=800&fit=crop'
+                },
+                published_at: '2026-01-15T10:00:00+00:00',
+                subcategoria: 'gastronomia'
+            },
+            {
+                id: 6,
+                title: 'Quesería Artesanal',
+                slug: 'queseria-artesanal',
+                excerpt: 'Quesos elaborados con leche de vacas de la región.',
+                image: {
+                    url: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=600&h=800&fit=crop'
+                },
+                published_at: '2026-01-18T10:00:00+00:00',
+                subcategoria: 'gastronomia'
+            }
+        ],
+        'cultura': [
+            {
+                id: 7,
+                title: 'Museo Etnográfico',
+                slug: 'museo-etnografico',
+                excerpt: 'Descubre la historia y tradiciones de la región.',
+                image: {
+                    url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop'
+                },
+                published_at: '2026-01-20T10:00:00+00:00',
+                subcategoria: 'cultura'
+            },
+            {
+                id: 8,
+                title: 'Iglesia Románica de San Pedro',
+                slug: 'iglesia-romanica-san-pedro',
+                excerpt: 'Joya del románico rural del siglo XII.',
+                image: {
+                    url: 'https://images.unsplash.com/photo-1478738073861-1f47afb4fff9?w=600&h=800&fit=crop',
+                    preview_url: 'https://images.unsplash.com/photo-1478738073861-1f47afb4fff9?w=600&h=800&fit=crop'
+                },
+                published_at: '2026-01-22T10:00:00+00:00',
+                subcategoria: 'cultura'
+            }
+        ]
+    },
+
+    // Mock para compatibilidad con código existente (deprecated, usar mockDataBySubcategoria)
+    mockListResponse: {
+        data: [],
         meta: { links: [] }
     },
 
     mockDetailResponse: {
         data: {
             id: 1,
-            title: 'Ruta guiada por el valle del Híjar',
-            slug: 'ruta-valle-hijar',
-            content: '<p>Salida desde el pueblo, recorrido por sendas tradicionales y paradas en miradores. Ideal para toda la familia.</p><p>Duración aproximada: 3 horas. Dificultad: baja.</p>',
+            title: 'Tienda de Productos Locales',
+            slug: 'tienda-productos-locales',
+            content: '<p>Tienda especializada en productos artesanales y locales de Cantabria.</p><p>Encontrarás quesos, embutidos, miel, conservas y otros productos típicos de la región.</p>',
             images: ['/assets/img/ruta1index.jpg', '/assets/img/ruta3index.jpg'],
             published_at: '2026-01-10T10:00:00+00:00'
         }
     },
 
     mockDetailsBySlug: {
-        gastronomia: {
+        'tienda-productos-locales': {
             id: 1,
-            title: 'Gastronomía Local',
-            slug: 'gastronomia',
-            content: '<p>Productos de km 0, quesos artesanos y cocina tradicional con toques contemporáneos. Recorre mercados y fogones locales.</p>',
-            images: ['/assets/img/ruta1index.jpg', '/assets/img/ruta3index.jpg'],
+            title: 'Tienda de Productos Locales',
+            slug: 'tienda-productos-locales',
+            content: '<p>Tienda especializada en productos artesanales y locales de Cantabria.</p><p>Encontrarás quesos, embutidos, miel, conservas y otros productos típicos de la región.</p>',
+            images: ['/assets/img/ruta1index.jpg'],
             published_at: '2026-01-10T10:00:00+00:00'
         },
-        cultura: {
+        'mercado-abastos': {
             id: 2,
-            title: 'Cultura y Patrimonio',
-            slug: 'cultura',
-            content: '<p>Descubre museos, arquitectura popular y tradiciones vivas. Una inmersión en la historia del territorio.</p>',
-            images: ['/assets/img/ruta2index.jpg', '/assets/img/ruta4index.jpg'],
-            published_at: '2025-01-15T09:00:00+00:00'
+            title: 'Mercado de Abastos',
+            slug: 'mercado-abastos',
+            content: '<p>Mercado tradicional con productos frescos de la zona.</p><p>Pescado, carne, verduras y frutas de temporada directamente de los productores.</p>',
+            images: ['/assets/img/ruta2index.jpg'],
+            published_at: '2026-01-12T10:00:00+00:00'
         },
-        'observacion-aves-braña': {
+        'casa-rural-el-roble': {
             id: 3,
-            title: 'Observación de Aves en la Braña',
-            slug: 'observacion-aves-braña',
-            content: '<p>Ruta suave con puntos de avistamiento, guías especializados y recomendaciones de fotografía de naturaleza.</p>',
-            images: ['/assets/img/ruta3index.jpg', '/assets/img/ruta1index.jpg'],
-            published_at: '2026-01-15T09:00:00+00:00'
+            title: 'Casa Rural El Roble',
+            slug: 'casa-rural-el-roble',
+            content: '<p>Acogedora casa rural en plena naturaleza, perfecta para desconectar.</p><p>Capacidad para 6 personas, chimenea, jardín y vistas a la montaña.</p>',
+            images: ['/assets/img/ruta3index.jpg'],
+            published_at: '2026-01-08T10:00:00+00:00'
         },
-        alojamiento: {
+        'hotel-rural-montana': {
             id: 4,
-            title: 'Alojamiento Rural',
-            slug: 'alojamiento',
-            content: '<p>Selección de casas rurales y hoteles con encanto para una estancia relajante y cercana a la montaña.</p>',
-            images: ['/assets/img/ruta4index.jpg', '/assets/img/ruta2index.jpg'],
-            published_at: '2024-01-20T12:00:00+00:00'
+            title: 'Hotel Rural La Montaña',
+            slug: 'hotel-rural-montana',
+            content: '<p>Hotel con vistas espectaculares a la montaña.</p><p>Habitaciones confortables, restaurante con cocina local y spa.</p>',
+            images: ['/assets/img/ruta4index.jpg'],
+            published_at: '2026-01-05T10:00:00+00:00'
+        },
+        'restaurante-el-valle': {
+            id: 5,
+            title: 'Restaurante El Valle',
+            slug: 'restaurante-el-valle',
+            content: '<p>Cocina tradicional cántabra con productos de temporada.</p><p>Especialidad en cocidos, guisos de caza y postres caseros.</p>',
+            images: ['/assets/img/ruta1index.jpg'],
+            published_at: '2026-01-15T10:00:00+00:00'
+        },
+        'queseria-artesanal': {
+            id: 6,
+            title: 'Quesería Artesanal',
+            slug: 'queseria-artesanal',
+            content: '<p>Quesos elaborados con leche de vacas de la región.</p><p>Visitas guiadas y degustación de sus distintas variedades de queso.</p>',
+            images: ['/assets/img/ruta2index.jpg'],
+            published_at: '2026-01-18T10:00:00+00:00'
+        },
+        'museo-etnografico': {
+            id: 7,
+            title: 'Museo Etnográfico',
+            slug: 'museo-etnografico',
+            content: '<p>Descubre la historia y tradiciones de la región.</p><p>Colección de herramientas agrícolas, trajes típicos y objetos cotidianos de antaño.</p>',
+            images: ['/assets/img/ruta3index.jpg'],
+            published_at: '2026-01-20T10:00:00+00:00'
+        },
+        'iglesia-romanica-san-pedro': {
+            id: 8,
+            title: 'Iglesia Románica de San Pedro',
+            slug: 'iglesia-romanica-san-pedro',
+            content: '<p>Joya del románico rural del siglo XII.</p><p>Destaca por sus capiteles decorados y su ábside semicircular. Horario de visitas: 10:00 - 14:00 y 16:00 - 19:00.</p>',
+            images: ['/assets/img/ruta4index.jpg'],
+            published_at: '2026-01-22T10:00:00+00:00'
         }
     },
 
@@ -127,15 +234,219 @@ window.activitiesManager = {
         });
     },
 
-    initList() {
-        const container = document.getElementById('actividades-container');
+    async initList() {
+        const subcategoriasContainer = document.getElementById('subcategorias-container');
+        const loadingIndicator = document.getElementById('subcategorias-loading');
+        const actividadesContainer = document.getElementById('actividades-container');
+        const breadcrumbContainer = document.getElementById('breadcrumb-container');
+        const breadcrumbBack = document.getElementById('breadcrumb-back');
+        const breadcrumbTitle = document.getElementById('breadcrumb-title');
         const template = document.getElementById('actividad-card-template');
         const pagContainer = document.getElementById('actividades-paginacion');
 
-        // Renderea inmediatamente usando el mock (no hay API implementada por defecto)
-        this.renderList(this.mockListResponse.data, container, template);
-        // Paginación simple: mock no tiene múltiples páginas
+        // Cargar categorías desde la API
+        await this.loadCategories(subcategoriasContainer, loadingIndicator);
+
+        // Configurar botón de volver
+        if (breadcrumbBack) {
+            breadcrumbBack.addEventListener('click', () => {
+                this.showSubcategorias({
+                    subcategoriasContainer,
+                    actividadesContainer,
+                    breadcrumbContainer,
+                    pagContainer
+                });
+            });
+        }
+    },
+
+    async loadCategories(container, loadingIndicator) {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/activity-categories`);
+            
+            if (!response.ok) {
+                throw new Error('No se pudieron cargar las categorías');
+            }
+
+            const json = await response.json();
+            this.categoriesData = json.data;
+            
+            this.renderCategories(container, loadingIndicator);
+
+        } catch (error) {
+            this._log('error', 'Error al cargar categorías:', error);
+            
+            // Fallback a datos mock si falla la API
+            this.categoriesData = this.getMockCategories();
+            this.renderCategories(container, loadingIndicator);
+        }
+    },
+
+    getMockCategories() {
+        return [
+            { id: 1, name: 'Negocios locales', slug: 'negocios-locales', order: 1 },
+            { id: 2, name: 'Donde alojarse', slug: 'donde-alojarse', order: 2 },
+            { id: 3, name: 'Gastronomía', slug: 'gastronomia', order: 3 },
+            { id: 4, name: 'Cultura', slug: 'cultura', order: 4 }
+        ];
+    },
+
+    renderCategories(container, loadingIndicator) {
+        // Ocultar loading
+        if (loadingIndicator) {
+            loadingIndicator.classList.add('hidden');
+        }
+
+        // Limpiar contenedor
+        const categoriasExistentes = container.querySelectorAll('.subcategoria-card');
+        categoriasExistentes.forEach(card => card.remove());
+
+        if (!this.categoriesData || this.categoriesData.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'col-span-full text-center py-12 text-gray-500';
+            empty.textContent = 'No hay categorías disponibles.';
+            container.appendChild(empty);
+            return;
+        }
+
+        // Renderizar cada categoría
+        this.categoriesData.forEach(category => {
+            const card = this.createCategoryCard(category);
+            container.appendChild(card);
+        });
+    },
+
+    createCategoryCard(category) {
+        const article = document.createElement('article');
+        article.className = 'subcategoria-card group relative rounded-xl overflow-hidden cursor-pointer shadow-md hover:shadow-xl transition-shadow';
+        article.dataset.subcategoria = category.slug;
+        article.dataset.categoryName = category.name;
+
+        const imageUrl = this.categoryImages[category.slug] || '/assets/img/heroactividades.jpg';
+
+        article.innerHTML = `
+            <div class="relative aspect-[3/2] overflow-hidden">
+                <img class="w-full h-full object-cover transition duration-500 group-hover:scale-110" 
+                     src="${imageUrl}" 
+                     alt="${category.name}"
+                     onerror="this.src='/assets/img/heroactividades.jpg'">
+                
+                <div class="absolute inset-0 bg-gradient-to-t from-negro-profundo/90 via-negro-profundo/50 to-transparent flex items-end justify-center pb-4">
+                    <h3 class="text-white text-xl md:text-2xl font-titulos font-bold uppercase tracking-wide text-center max-w-[90%] leading-snug group-hover:text-verde-claro transition">
+                        ${category.name}
+                    </h3>
+                </div>
+            </div>
+        `;
+
+        // Evento click
+        article.addEventListener('click', () => {
+            this.showActivitiesBySubcategoria(category.slug, category.name, {
+                subcategoriasContainer: document.getElementById('subcategorias-container'),
+                actividadesContainer: document.getElementById('actividades-container'),
+                breadcrumbContainer: document.getElementById('breadcrumb-container'),
+                breadcrumbTitle: document.getElementById('breadcrumb-title'),
+                template: document.getElementById('actividad-card-template'),
+                pagContainer: document.getElementById('actividades-paginacion')
+            });
+        });
+
+        return article;
+    },
+
+    async showActivitiesBySubcategoria(subcategoriaSlug, subcategoriaName, elements) {
+        const { subcategoriasContainer, actividadesContainer, breadcrumbContainer, breadcrumbTitle, template, pagContainer } = elements;
+        
+        this.currentSubcategoria = subcategoriaSlug;
+        
+        // Ocultar subcategorías y mostrar actividades
+        if (subcategoriasContainer) subcategoriasContainer.classList.add('hidden');
+        if (actividadesContainer) {
+            actividadesContainer.classList.remove('hidden');
+            
+            // Mostrar loading
+            const loadingPlaceholder = document.getElementById('actividades-loading-placeholder');
+            if (loadingPlaceholder) loadingPlaceholder.classList.remove('hidden');
+            
+            // Limpiar actividades anteriores
+            const oldCards = actividadesContainer.querySelectorAll('.actividad-card');
+            oldCards.forEach(card => card.remove());
+        }
+        
+        // Mostrar breadcrumb
+        if (breadcrumbContainer) breadcrumbContainer.classList.remove('hidden');
+        if (breadcrumbTitle) {
+            breadcrumbTitle.textContent = subcategoriaName || subcategoriaSlug;
+        }
+        
+        // Scroll suave al inicio de la sección
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Cargar actividades desde la API
+        await this.loadActivitiesByCategory(subcategoriaSlug, actividadesContainer, template, pagContainer);
+    },
+
+    async loadActivitiesByCategory(categorySlug, container, template, pagContainer) {
+        const loadingPlaceholder = document.getElementById('actividades-loading-placeholder');
+        
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/activity-categories/${encodeURIComponent(categorySlug)}`);
+            
+            if (!response.ok) {
+                throw new Error('No se pudieron cargar las actividades');
+            }
+
+            const json = await response.json();
+            const activities = json.data.activities || [];
+            
+            // Transformar los datos de la API al formato esperado
+            const transformedActivities = activities.map(activity => ({
+                id: activity.id,
+                title: activity.name,
+                slug: activity.slug,
+                excerpt: activity.description,
+                image: {
+                    url: activity.image_preview || null,
+                    preview_url: activity.image_preview || null
+                },
+                published_at: activity.published_at,
+                subcategoria: categorySlug
+            }));
+            
+            this.renderList(transformedActivities, container, template);
+            
+        } catch (error) {
+            this._log('error', 'Error al cargar actividades:', error);
+            
+            // Fallback a mock si falla la API
+            const mockActivities = this.mockDataBySubcategoria[categorySlug] || [];
+            this.renderList(mockActivities, container, template);
+        } finally {
+            // Ocultar loading
+            if (loadingPlaceholder) loadingPlaceholder.classList.add('hidden');
+            
+            // Limpiar paginación (por ahora no hay paginación)
+            if (pagContainer) pagContainer.innerHTML = '';
+        }
+    },
+
+    showSubcategorias(elements) {
+        const { subcategoriasContainer, actividadesContainer, breadcrumbContainer, pagContainer } = elements;
+        
+        this.currentSubcategoria = null;
+        
+        // Mostrar subcategorías y ocultar actividades
+        if (subcategoriasContainer) subcategoriasContainer.classList.remove('hidden');
+        if (actividadesContainer) actividadesContainer.classList.add('hidden');
+        
+        // Ocultar breadcrumb
+        if (breadcrumbContainer) breadcrumbContainer.classList.add('hidden');
+        
+        // Limpiar paginación
         if (pagContainer) pagContainer.innerHTML = '';
+        
+        // Scroll suave al inicio de la sección
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     },
 
     renderList(items, container, template) {
@@ -144,7 +455,7 @@ window.activitiesManager = {
         if (!Array.isArray(items) || items.length === 0) {
             const empty = document.createElement('div');
             empty.className = 'col-span-full text-center py-12 text-gray-500';
-            empty.textContent = 'No hay actividades disponibles en este momento.';
+            empty.textContent = 'No hay actividades disponibles en esta categoría.';
             container.appendChild(empty);
             return;
         }
@@ -166,7 +477,12 @@ window.activitiesManager = {
             const cardEl = clone.querySelector('.actividad-card');
             if (cardEl) cardEl.addEventListener('click', () => {
                 try {
-                    sessionStorage.setItem('actividad-detail', JSON.stringify(item));
+                    // Guardamos el detalle con la subcategoría actual
+                    const detailData = {
+                        ...item,
+                        currentSubcategoria: this.currentSubcategoria
+                    };
+                    sessionStorage.setItem('actividad-detail', JSON.stringify(detailData));
                 } catch (e) {
                     this._log('warn', 'activitiesManager: no se pudo guardar el detalle en sessionStorage');
                 }
@@ -189,12 +505,24 @@ window.activitiesManager = {
         const pdfContainer = document.getElementById('actividad-pdf-container');
         const pdfLinks = document.getElementById('actividad-pdf-links');
 
-        // Intentamos fetch a un endpoint (si existe), si no usamos mock
+        // Intentamos fetch a la API
         try {
-            const res = await fetch(`/api/activities/${encodeURIComponent(slug)}`);
+            const res = await fetch(`${this.apiBaseUrl}/other-activities/${encodeURIComponent(slug)}`);
             if (res.ok) {
                 const json = await res.json();
-                this.renderDetail(json.data || json, {
+                const activityData = json.data;
+                
+                // Transformar datos de la API al formato esperado
+                const transformedData = {
+                    id: activityData.id,
+                    title: activityData.name,
+                    slug: activityData.slug,
+                    content: activityData.description,
+                    image: activityData.image,
+                    published_at: activityData.meta?.created_at || new Date().toISOString()
+                };
+                
+                this.renderDetail(transformedData, {
                     heroImg,
                     heroTitle,
                     imagesContainer,
@@ -210,6 +538,7 @@ window.activitiesManager = {
             }
             // no OK -> fallback a mock
         } catch (e) {
+            this._log('warn', 'Error al cargar detalle desde API, usando fallback', e);
             // ignore and fallback
         }
 
