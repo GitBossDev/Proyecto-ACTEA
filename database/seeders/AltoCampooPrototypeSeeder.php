@@ -103,7 +103,143 @@ class AltoCampooPrototypeSeeder extends Seeder
     }
 
     /**
-     * Crear 10 noticias
+     * Parse GPX file to extract route data
+     * 
+     * @param string $gpxFilename Nombre del archivo GPX (ej: route_01_tres_mares.gpx)
+     * @return array Datos extraídos: start_lat, start_lng, distance_km, elevation_positive, elevation_negative, max_altitude, min_altitude
+     */
+    private function parseGPXFile(string $gpxFilename): array
+    {
+        // Ruta al archivo GPX en Recursos/
+        $gpxPath = base_path("Recursos/routes/gpxs/{$gpxFilename}");
+        
+        // Valores por defecto si el archivo no existe
+        $defaults = [
+            'start_latitude' => 43.03000000,
+            'start_longitude' => -4.37000000,
+            'distance_km' => 5.0,
+            'elevation_positive' => 200,
+            'elevation_negative' => 200,
+            'max_altitude' => 1800,
+            'min_altitude' => 1600,
+        ];
+
+        if (!file_exists($gpxPath)) {
+            $this->command->warn("  ⚠️  Archivo GPX no encontrado: {$gpxFilename}. Usando datos estimados.");
+            return $defaults;
+        }
+
+        try {
+            // Cargar XML del GPX
+            $xml = simplexml_load_file($gpxPath);
+            if ($xml === false) {
+                throw new \Exception("No se pudo parsear el XML");
+            }
+
+            // Registrar namespace GPX
+            $xml->registerXPathNamespace('gpx', 'http://www.topografix.com/GPX/1/1');
+            
+            // Obtener todos los trackpoints
+            $trackpoints = $xml->xpath('//gpx:trkpt');
+            
+            if (empty($trackpoints)) {
+                throw new \Exception("No se encontraron trackpoints en el GPX");
+            }
+
+            // Extraer primer trackpoint para coordenadas de inicio
+            $firstPoint = $trackpoints[0];
+            $startLat = (float) $firstPoint['lat'];
+            $startLng = (float) $firstPoint['lon'];
+
+            // Arrays para almacenar datos
+            $elevations = [];
+            $coordinates = [];
+            
+            foreach ($trackpoints as $trkpt) {
+                $lat = (float) $trkpt['lat'];
+                $lon = (float) $trkpt['lon'];
+                $ele = isset($trkpt->ele) ? (float) $trkpt->ele : null;
+                
+                $coordinates[] = ['lat' => $lat, 'lon' => $lon];
+                
+                if ($ele !== null) {
+                    $elevations[] = $ele;
+                }
+            }
+
+            // Calcular distancia total usando fórmula de Haversine
+            $totalDistance = 0.0;
+            for ($i = 0; $i < count($coordinates) - 1; $i++) {
+                $totalDistance += $this->haversineDistance(
+                    $coordinates[$i]['lat'],
+                    $coordinates[$i]['lon'],
+                    $coordinates[$i + 1]['lat'],
+                    $coordinates[$i + 1]['lon']
+                );
+            }
+
+            // Calcular ganancias y pérdidas de elevación
+            $elevationGain = 0;
+            $elevationLoss = 0;
+            
+            for ($i = 0; $i < count($elevations) - 1; $i++) {
+                $diff = $elevations[$i + 1] - $elevations[$i];
+                if ($diff > 0) {
+                    $elevationGain += $diff;
+                } else {
+                    $elevationLoss += abs($diff);
+                }
+            }
+
+            // Calcular altitudes máxima y mínima
+            $maxAltitude = !empty($elevations) ? max($elevations) : $defaults['max_altitude'];
+            $minAltitude = !empty($elevations) ? min($elevations) : $defaults['min_altitude'];
+
+            $this->command->info("  ✓ GPX parseado: {$gpxFilename} - {$totalDistance}km, +{$elevationGain}m");
+
+            return [
+                'start_latitude' => round($startLat, 8),
+                'start_longitude' => round($startLng, 8),
+                'distance_km' => round($totalDistance, 2),
+                'elevation_positive' => round($elevationGain),
+                'elevation_negative' => round($elevationLoss),
+                'max_altitude' => round($maxAltitude),
+                'min_altitude' => round($minAltitude),
+            ];
+
+        } catch (\Exception $e) {
+            $this->command->warn("  ⚠️  Error al parsear GPX {$gpxFilename}: {$e->getMessage()}");
+            return $defaults;
+        }
+    }
+
+    /**
+     * Calcular distancia entre dos puntos GPS usando fórmula de Haversine
+     * 
+     * @param float $lat1 Latitud punto 1
+     * @param float $lon1 Longitud punto 1
+     * @param float $lat2 Latitud punto 2
+     * @param float $lon2 Longitud punto 2
+     * @return float Distancia en kilómetros
+     */
+    private function haversineDistance(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371; // Radio de la Tierra en km
+
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+
+        $a = sin($dLat / 2) * sin($dLat / 2) +
+             cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+             sin($dLon / 2) * sin($dLon / 2);
+
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        return $earthRadius * $c; // Distancia en km
+    }
+
+    /**
+     * Crear 10 noticias con fechas únicas y secuenciales
      */
     private function seedNews(): void
     {
@@ -195,7 +331,13 @@ class AltoCampooPrototypeSeeder extends Seeder
             ],
         ];
 
+        // Generar fechas únicas: empezar hace 60 días y distribuir cada 6 días
+        $baseDate = now()->subDays(60);
+        
         foreach ($newsData as $index => $data) {
+            // Calcular fecha única para cada noticia (60, 54, 48, 42... días atrás)
+            $publishedAt = $baseDate->copy()->addDays($index * 6);
+            
             $news = News::create([
                 'title' => $data['title'],
                 'title_en' => $data['title_en'],
@@ -203,7 +345,7 @@ class AltoCampooPrototypeSeeder extends Seeder
                 'content' => $data['content'],
                 'content_en' => $data['content_en'],
                 'status' => 'publicado',
-                'published_at' => now()->subDays(rand(1, 60)),
+                'published_at' => $publishedAt,
                 'user_id' => $this->admin->id,
             ]);
 
@@ -243,7 +385,7 @@ class AltoCampooPrototypeSeeder extends Seeder
     }
 
     /**
-     * Crear 7 rutas
+     * Crear 10 rutas con datos extraídos de archivos GPX
      */
     private function seedRoutes(): array
     {
@@ -252,15 +394,8 @@ class AltoCampooPrototypeSeeder extends Seeder
                 'name' => 'Ruta Circular Pico Tres Mares',
                 'description' => '<p>Ascenso al emblemático Pico Tres Mares (2.175m), desde donde nacen tres vertientes fluviales.</p><p><strong>Características:</strong></p><ul><li>Desnivel: +850m</li><li>Vistas panorámicas espectaculares</li><li>Observación de fauna de alta montaña</li><li>Paso por el refugio de Cebolleda</li></ul>',
                 'description_en' => '<p>Ascent to the emblematic Pico Tres Mares (2,175m), from where three river basins originate.</p><p><strong>Features:</strong></p><ul><li>Elevation gain: +850m</li><li>Spectacular panoramic views</li><li>High mountain wildlife observation</li><li>Pass through Cebolleda refuge</li></ul>',
-                'distance_km' => 11.2,
                 'duration_minutes' => 280,
                 'difficulty' => 'dificil',
-                'elevation_positive' => 850,
-                'elevation_negative' => 850,
-                'max_altitude' => 2175,
-                'min_altitude' => 1650,
-                'start_latitude' => 43.03150589,
-                'start_longitude' => -4.37075558,
                 'google_maps_url' => 'https://maps.app.goo.gl/cH82au4NWjcXDjG87',
                 'image' => 'route_01_tres_mares.jpg',
                 'gpx' => 'route_01_tres_mares.gpx',
@@ -270,15 +405,8 @@ class AltoCampooPrototypeSeeder extends Seeder
                 'name' => 'Sendero del Río Híjar',
                 'description' => '<p>Ruta tranquila siguiendo el curso del río Híjar a través de bosques de hayas y robledales.</p><p>Perfecta para familias con niños. Área de picnic en el km 3.</p>',
                 'description_en' => '<p>Quiet route following the course of the Híjar river through beech and oak forests.</p><p>Perfect for families with children. Picnic area at km 3.</p>',
-                'distance_km' => 8.5,
                 'duration_minutes' => 150,
                 'difficulty' => 'facil',
-                'elevation_positive' => 180,
-                'elevation_negative' => 180,
-                'max_altitude' => 1720,
-                'min_altitude' => 1650,
-                'start_latitude' => 43.02845612,
-                'start_longitude' => -4.36234567,
                 'google_maps_url' => 'https://maps.app.goo.gl/cH82au4NWjcXDjG87',
                 'image' => 'route_02_rio_hijar.jpg',
                 'gpx' => 'route_02_rio_hijar.gpx',
@@ -288,15 +416,8 @@ class AltoCampooPrototypeSeeder extends Seeder
                 'name' => 'Ruta de los Miradores',
                 'description' => '<p>Seis miradores naturales con vistas al valle de Campoo y los Picos de Europa.</p><p><strong>Puntos destacados:</strong></p><ul><li>Mirador del Águila (km 2)</li><li>Balcón de Cantabria (km 5)</li><li>Mirador de las Nieves (km 8)</li></ul>',
                 'description_en' => '<p>Six natural viewpoints with views of the Campoo valley and the Picos de Europa.</p><p><strong>Highlights:</strong></p><ul><li>Eagle Viewpoint (km 2)</li><li>Cantabria Balcony (km 5)</li><li>Snow Viewpoint (km 8)</li></ul>',
-                'distance_km' => 9.8,
                 'duration_minutes' => 210,
                 'difficulty' => 'moderada',
-                'elevation_positive' => 420,
-                'elevation_negative' => 420,
-                'max_altitude' => 1890,
-                'min_altitude' => 1650,
-                'start_latitude' => 43.03456789,
-                'start_longitude' => -4.38123456,
                 'google_maps_url' => 'https://maps.app.goo.gl/cH82au4NWjcXDjG87',
                 'image' => 'route_03_miradores.jpg',
                 'gpx' => 'route_03_miradores.gpx',
@@ -432,20 +553,23 @@ class AltoCampooPrototypeSeeder extends Seeder
 
         $routes = [];
         foreach ($routesData as $data) {
+            // Parsear archivo GPX para obtener datos reales
+            $gpxData = $this->parseGPXFile($data['gpx']);
+            
             $route = Route::create([
                 'name' => $data['name'],
                 'slug' => \Illuminate\Support\Str::slug($data['name']),
                 'description' => $data['description'],
                 'description_en' => $data['description_en'],
-                'distance_km' => $data['distance_km'],
+                'distance_km' => $gpxData['distance_km'],
                 'duration_minutes' => $data['duration_minutes'],
                 'difficulty' => $data['difficulty'],
-                'elevation_positive' => $data['elevation_positive'],
-                'elevation_negative' => $data['elevation_negative'],
-                'max_altitude' => $data['max_altitude'],
-                'min_altitude' => $data['min_altitude'],
-                'start_latitude' => $data['start_latitude'],
-                'start_longitude' => $data['start_longitude'],
+                'elevation_positive' => $gpxData['elevation_positive'],
+                'elevation_negative' => $gpxData['elevation_negative'],
+                'max_altitude' => $gpxData['max_altitude'],
+                'min_altitude' => $gpxData['min_altitude'],
+                'start_latitude' => $gpxData['start_latitude'],
+                'start_longitude' => $gpxData['start_longitude'],
                 'google_maps_url' => $data['google_maps_url'],
                 'views_count' => rand(100, 1500),
                 'status' => 'publicado',

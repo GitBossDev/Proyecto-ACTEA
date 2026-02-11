@@ -52,6 +52,7 @@ class PointOfInterestResource extends Resource
                             ->disabled()
                             ->dehydrated()
                             ->maxLength(255)
+                            ->unique(ignoreRecord: true)
                             ->helperText('Se genera automáticamente del nombre'),
                     ])
                     ->columns(2),
@@ -338,7 +339,7 @@ class PointOfInterestResource extends Resource
                                             return;
                                         }
                                         
-                                        $translatedDescription = $translationService->translateToEnglish($description, 'html');
+                                        $translatedDescription = $translationService->translateToEnglish($description, 'text');
                                         
                                         if ($translatedDescription) {
                                             $set('description_en', $translatedDescription);
@@ -414,7 +415,7 @@ class PointOfInterestResource extends Resource
                     ->label('Nombre')
                     ->searchable()
                     ->sortable()
-                    ->description(fn (PointOfInterest $record): string => \Illuminate\Support\Str::limit(strip_tags($record->description), 50)),
+                    ->description(fn (PointOfInterest $record): string => \Illuminate\Support\Str::limit($record->description, 50)),
                 
                 Tables\Columns\TextColumn::make('routes.name')
                     ->label('Rutas')
