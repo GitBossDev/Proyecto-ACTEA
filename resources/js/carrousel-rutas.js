@@ -147,6 +147,9 @@ Object.assign(window.carrouselRutasManager, {
             wrap.appendChild(clone);
             track.appendChild(wrap);
         });
+
+        // Hacer que carrousel.js actualice la visibilidad de prev/next (se ejecutó con el track vacío en DOMContentLoaded).
+        window.dispatchEvent(new Event('resize'));
     },
 
     init() {
