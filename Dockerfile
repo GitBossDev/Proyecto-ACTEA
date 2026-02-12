@@ -68,7 +68,17 @@ RUN { \
 
 WORKDIR /var/www/html
 
-# 5. Copiar Código y Assets
+# 5.0 Copiamos la aplicación y los assets compilados
+COPY --chown=www-data:www-data . .
+COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
+
+# ===================================================================
+# EL BÚNKER DE SEGURIDAD (Añade esta línea obligatoriamente)
+# Guardamos una copia de 'build' en una carpeta que NO sea volumen (/app/)
+# ===================================================================
+RUN mkdir -p /app/assets_backup && cp -r ./public/build/* /app/assets_backup/
+
+# 5.1 Copiar Código y Assets
 COPY --from=composer --chown=www-data:www-data /app/vendor ./vendor
 COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
 
