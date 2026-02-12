@@ -24,13 +24,12 @@ RUN npm run build
 # Stage 3: Imagen Final de Producción (APACHE + PHP + LDAP)
 # ==========================================
 FROM php:8.2-apache
-
 ARG APP_ENV
 ARG APP_DEBUG
 ENV APP_ENV=${APP_ENV:-production}
 ENV APP_DEBUG=${APP_DEBUG:-false}
 
-# 1. Instalar librerías del sistema (Debian)
+# 1. Instalar librerías del sistema
 RUN apt-get update && apt-get install -y \
     libldap2-dev \
     libpng-dev \
@@ -45,11 +44,10 @@ RUN apt-get update && apt-get install -y \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. Habilitar módulos de Apache
-RUN a2enmod ldap authnz_ldap rewrite
+# 2. Habilitar módulos de Apache necesarios para LDAP
+RUN a2enmod ldap authnz_ldap rewrite headers
 
 # 3. Instalar extensiones PHP
-# NOTA: docker-php-ext-configure ldap es vital en Debian/Ubuntu
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
     && docker-php-ext-install -j$(nproc) \
@@ -76,53 +74,54 @@ COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
 COPY --chown=www-data:www-data . .
 COPY --from=node --chown=www-data:www-data /app/public ./public
 
-# 6. Permisos
+# 6. Permisos y Directorios
 RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     /var/log/supervisor \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache \
     && chmod -R 755 /var/log/supervisor
 
-# Copiar script de entrypoint
+# 7. Configurar Entrypoint (Laravel Setup)
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-# Añado esta línea para curar el archivo de "virus" Windows:
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
+# 8. Script de inicio de Apache (Runtime Config)
+# Creamos un script limpio que configure Apache al arrancar
+RUN echo '#!/bin/bash' > /start_apache.sh && \
+    echo 'set -e' >> /start_apache.sh && \
+    echo 'echo "🔧 Configurando Apache con LDAP..."' >> /start_apache.sh && \
+    echo 'cat > /etc/apache2/sites-available/000-default.conf <<EOF' >> /start_apache.sh && \
+    echo '<VirtualHost *:80>' >> /start_apache.sh && \
+    echo '    DocumentRoot /var/www/html/public' >> /start_apache.sh && \
+    echo '    <Directory "/var/www/html/public">' >> /start_apache.sh && \
+    echo '        Options Indexes FollowSymLinks' >> /start_apache.sh && \
+    echo '        AllowOverride All' >> /start_apache.sh && \
+    echo '        # --- Bloque LDAP ---' >> /start_apache.sh && \
+    echo '        AuthType Basic' >> /start_apache.sh && \
+    echo '        AuthName "Acceso Restringido Actea"' >> /start_apache.sh && \
+    echo '        AuthBasicProvider ldap' >> /start_apache.sh && \
+    echo '        AuthLDAPURL "${LDAP_URL}"' >> /start_apache.sh && \
+    echo '        AuthLDAPBindDN "${LDAP_BIND_DN}"' >> /start_apache.sh && \
+    echo '        AuthLDAPBindPassword "${LDAP_BIND_PASSWORD}"' >> /start_apache.sh && \
+    echo '        Require valid-user' >> /start_apache.sh && \
+    echo '    </Directory>' >> /start_apache.sh && \
+    echo '    ErrorLog \${APACHE_LOG_DIR}/error.log' >> /start_apache.sh && \
+    echo '    CustomLog \${APACHE_LOG_DIR}/access.log combined' >> /start_apache.sh && \
+    echo '</VirtualHost>' >> /start_apache.sh && \
+    echo 'EOF' >> /start_apache.sh && \
+    echo 'echo "🚀 Iniciando Apache en primer plano..."' >> /start_apache.sh && \
+    echo 'exec apache2-foreground' >> /start_apache.sh && \
+    chmod +x /start_apache.sh
+
+# Publicar assets de Filament (Opcional, mejor en entrypoint, pero seguro aquí)
 USER www-data
 RUN APP_ENV=testing php artisan filament:assets || true
 USER root
 
-# 7. GENERACIÓN SEGURA DE START.SH
-# Usamos 'cat <<EOF' que es mucho más limpio y seguro que múltiples 'echo'.
-# Este script se ejecuta CADA VEZ que inicia el contenedor, leyendo las variables actuales.
-RUN echo '#!/bin/sh' > /start.sh && \
-    echo 'echo "Configurando Apache con LDAP..."' >> /start.sh && \
-    echo 'cat > /etc/apache2/sites-available/000-default.conf <<EOF' >> /start.sh && \
-    echo '<VirtualHost *:80>' >> /start.sh && \
-    echo '    DocumentRoot /var/www/html/public' >> /start.sh && \
-    echo '    <Directory "/var/www/html/public">' >> /start.sh && \
-    echo '        Options Indexes FollowSymLinks' >> /start.sh && \
-    echo '        AllowOverride All' >> /start.sh && \
-    echo '        # --- Bloque LDAP Inyectado ---' >> /start.sh && \
-    echo '        AuthType Basic' >> /start.sh && \
-    echo '        AuthName "Acceso Restringido Actea"' >> /start.sh && \
-    echo '        AuthBasicProvider ldap' >> /start.sh && \
-    echo '        # Usamos comillas dobles para que la shell expanda la variable pero proteja los caracteres' >> /start.sh && \
-    echo '        AuthLDAPURL "$LDAP_URL"' >> /start.sh && \
-    echo '        AuthLDAPBindDN "$LDAP_BIND_DN"' >> /start.sh && \
-    echo '        AuthLDAPBindPassword "$LDAP_BIND_PASSWORD"' >> /start.sh && \
-    echo '        Require valid-user' >> /start.sh && \
-    echo '    </Directory>' >> /start.sh && \
-    echo '</VirtualHost>' >> /start.sh && \
-    echo 'EOF' >> /start.sh && \
-    echo 'echo "Iniciando Apache..."' >> /start.sh && \
-    echo 'exec apache2-foreground' >> /start.sh && \
-    chmod +x /start.sh
-
 EXPOSE 80
 
-CMD ["/start.sh"]
-# Exponer puerto 80
-EXPOSE 80
-
-CMD ["/start.sh"]
+# === PUNTO CRÍTICO ===
+# Usamos ENTRYPOINT para ejecutar las tareas de Laravel (migraciones, cache, bunker)
+# Usamos CMD para indicar qué comando debe correr el entrypoint al terminar (Apache)
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["/start_apache.sh"]
