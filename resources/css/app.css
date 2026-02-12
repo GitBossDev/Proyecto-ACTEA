@@ -1,10 +1,50 @@
 @import 'tailwindcss';
 @config "../../tailwind.config.js";
 
+/* ==========================================================================
+   DEFINICIÓN DE TIPOGRAFÍAS (LOCALES)
+   ==========================================================================
+   Aquí "registramos" los archivos .ttf para que el navegador los entienda.
+   Asegúrate de que los archivos existan en /public/assets/fonts/
+*/
+
+/* 1. ROBOTO (Cuerpo de texto) */
+@font-face {
+    font-family: 'Roboto';
+    src: url('/assets/fonts/Roboto-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Roboto';
+    src: url('/assets/fonts/Roboto-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Roboto';
+    src: url('/assets/fonts/Roboto-Italic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+}
+
+/* Si necesitas más pesos (Black, Thin, etc), añádelos aquí siguiendo este patrón */
+
+/* 2. ALUMNI SANS (Títulos - Fuente Variable) */
+@font-face {
+    font-family: 'Alumni Sans';
+    /* Nota: Al ser variable, un solo archivo cubre varios pesos */
+    src: url('/assets/fonts/AlumniSans-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║                         HOJA DE ESTILOS GLOBAL (ACTEA)                        ║
-║  Este archivo es el punto de entrada de CSS del front. Incluye:               ║
+║                         HOJA DE ESTILOS GLOBAL (ACTEA)                       ║
+║  Este archivo es el punto de entrada de CSS del front. Incluye:              ║
 ║  - Importación de Tailwind y referencia al tailwind.config.js                ║
 ║  - Animaciones y utilidades propias que no vienen en Tailwind por defecto    ║
 ║  - Estilos para componentes compartidos (mapa Leaflet, carruseles, hero)     ║

@@ -52,7 +52,6 @@ el contenido propio de su seccion.
     <meta name="backDev" content="Diego Chuchón">
     <meta name="fronDev" content="Alio de Cos">
     <meta name="devOps" content="Jonathan Menocal">
-
     <!--
        Token CSRF usado por Laravel para proteger peticiones de escritura.
     Cualquier formulario o llamada fetch de tipo POST, PUT, PATCH o DELETE

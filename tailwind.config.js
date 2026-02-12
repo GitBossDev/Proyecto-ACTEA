@@ -31,6 +31,7 @@ module.exports = {
         "./resources/views/**/*.blade.php",
         "./resources/js/**/*.js",
         "./public/js/**/*.js",
+        "./resources/css/**/*.css",
     ],
     theme: {
         extend: {
@@ -43,7 +44,7 @@ module.exports = {
 
             // sm: 640px (Móviles grandes)
 
-            // md: 768px (Tablets 📱)
+            // md: 768px (Tablets)
 
             // lg: 1024px (Laptops/PCs)
 
