@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ActivityCategoryResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     * Categorías predeterminadas sin imágenes
+     */
+    public function toArray(Request $request): array
+    {
+        $lang = $request->input('lang', 'es');
+
+        return [
+            'id' => $this->id,
+            'name' => $lang === 'en' && !empty($this->name_en) ? $this->name_en : $this->name,
+            'slug' => $this->slug,
+            'order' => $this->order,
+        ];
+    }
+}

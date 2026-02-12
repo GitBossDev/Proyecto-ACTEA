@@ -70,48 +70,46 @@ RUN { \
 
 WORKDIR /var/www/html
 
-# 5. Copiar Código y Assets
-COPY --from=composer --chown=www-data:www-data /app/vendor ./vendor
-COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
-COPY --chown=www-data:www-data . .
-COPY --from=node --chown=www-data:www-data /app/public ./public
+# 1. Copiamos los assets normalmente
+COPY --from=node --chown=actea:actea /app/public/build ./public/build
 
-# 6. Permisos
-RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
+# 2. NUEVO: Creamos el Búnker (copia de seguridad en una ruta que NO es un volumen)
+RUN mkdir -p /app/assets_backup && cp -r ./public/build/* /app/assets_backup/
 
-USER www-data
-RUN APP_ENV=testing php artisan filament:assets || true
-USER root
+# 3. Copiar código fuente PRIMERO
+COPY --chown=actea:actea . .
 
-# 7. GENERACIÓN SEGURA DE START.SH
-# Usamos 'cat <<EOF' que es mucho más limpio y seguro que múltiples 'echo'.
-# Este script se ejecuta CADA VEZ que inicia el contenedor, leyendo las variables actuales.
-RUN echo '#!/bin/sh' > /start.sh && \
-    echo 'echo "Configurando Apache con LDAP..."' >> /start.sh && \
-    echo 'cat > /etc/apache2/sites-available/000-default.conf <<EOF' >> /start.sh && \
-    echo '<VirtualHost *:80>' >> /start.sh && \
-    echo '    DocumentRoot /var/www/html/public' >> /start.sh && \
-    echo '    <Directory "/var/www/html/public">' >> /start.sh && \
-    echo '        Options Indexes FollowSymLinks' >> /start.sh && \
-    echo '        AllowOverride All' >> /start.sh && \
-    echo '        # --- Bloque LDAP Inyectado ---' >> /start.sh && \
-    echo '        AuthType Basic' >> /start.sh && \
-    echo '        AuthName "Acceso Restringido Actea"' >> /start.sh && \
-    echo '        AuthBasicProvider ldap' >> /start.sh && \
-    echo '        # Usamos comillas dobles para que la shell expanda la variable pero proteja los caracteres' >> /start.sh && \
-    echo '        AuthLDAPURL "$LDAP_URL"' >> /start.sh && \
-    echo '        AuthLDAPBindDN "$LDAP_BIND_DN"' >> /start.sh && \
-    echo '        AuthLDAPBindPassword "$LDAP_BIND_PASSWORD"' >> /start.sh && \
-    echo '        Require valid-user' >> /start.sh && \
-    echo '    </Directory>' >> /start.sh && \
-    echo '</VirtualHost>' >> /start.sh && \
-    echo 'EOF' >> /start.sh && \
-    echo 'echo "Iniciando Apache..."' >> /start.sh && \
-    echo 'exec apache2-foreground' >> /start.sh && \
-    chmod +x /start.sh
+# 4. Copiar dependencias de Composer
+COPY --from=composer --chown=actea:actea /app/vendor ./vendor
 
+# Asegurar permisos y directorios
+RUN mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache \
+    && chown -R actea:actea storage bootstrap/cache
+
+# Asegurar que public/ tenga los assets correctos
+COPY --from=node --chown=actea:actea /app/public ./public
+
+# Publicar assets de Filament
+RUN php artisan filament:assets || true
+
+# Crear directorios necesarios con permisos correctos
+RUN mkdir -p \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    /var/log/supervisor \
+    && chown -R actea:actea storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache \
+    && chmod -R 755 /var/log/supervisor
+
+# Copiar script de entrypoint
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+# Añado esta línea para curar el archivo de "virus" Windows:
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
+
+# Exponer puerto 80
 EXPOSE 80
 
 CMD ["/start.sh"]

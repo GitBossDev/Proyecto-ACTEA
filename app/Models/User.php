@@ -58,6 +58,14 @@ class User extends Authenticatable implements FilamentUser
     // Métodos auxiliares
 
     /**
+     * Verificar si el usuario tiene un rol específico
+     */
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
+    /**
      * Verificar si el usuario es administrador
      */
     public function isAdmin(): bool

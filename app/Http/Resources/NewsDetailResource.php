@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Resource para detalle completo de una noticia
  * 
  * Devuelve todos los campos necesarios para la vista de detalle
- * incluyendo contenido completo y metadatos
+ * incluyendo contenido completo con HTML y archivos adjuntos
  */
 class NewsDetailResource extends JsonResource
 {
@@ -24,9 +24,9 @@ class NewsDetailResource extends JsonResource
     {
         $locale = $request->query('lang', 'es');
         
-        // Obtener imagen principal y PDFs desde la relación precargada
-        $mainImage = $this->resources->firstWhere('pivot.type', 'main');
-        $pdf = $this->resources->firstWhere('pivot.type', 'pdf');
+        // Obtener imagen principal y PDF
+        $mainImage = $this->mainImage();
+        $pdfFile = $this->pdfFile();
         
         return [
             'id' => $this->id,
@@ -42,20 +42,18 @@ class NewsDetailResource extends JsonResource
                 'preview_url' => $mainImage->preview_url,
                 'description' => $mainImage->description,
             ] : null,
-            'pdf' => $pdf ? [
-                'url' => $pdf->url,
-                'filename' => $pdf->filename,
-                'size' => $pdf->formatted_size,
+            'pdf' => $pdfFile ? [
+                'url' => $pdfFile->url,
+                'filename' => $pdfFile->filename,
+                'size_formatted' => $pdfFile->formatted_size,
+                'size_bytes' => $pdfFile->size,
             ] : null,
-            'published_at' => $this->published_at?->toIso8601String(),
-            'author' => [
-                'id' => $this->user->id,
-                'name' => $this->user->name,
-            ],
+            'published_at' => $this->published_at?->format('Y-m-d'),
+            'published_at_formatted' => $this->published_at?->format('d/m/Y'),
             'meta' => [
-                'created_at' => $this->created_at->toIso8601String(),
-                'updated_at' => $this->updated_at->toIso8601String(),
+                'locale' => $locale,
                 'available_languages' => $this->getAvailableLanguages(),
+                'has_english' => !empty($this->title_en) && !empty($this->content_en),
             ],
         ];
     }

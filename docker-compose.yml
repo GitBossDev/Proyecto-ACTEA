@@ -139,7 +139,43 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 25s # Más tiempo inicial para MySQL
+      start_period: 40s  # Más tiempo inicial para MySQL
+    
+    networks:
+      - actea_network
+  # Servicio de traducción LibreTranslate
+  libretranslate:
+    # CAMBIO IMPORTANTE: Usamos la v1.5.2 en lugar de latest
+    image: libretranslate/libretranslate:v1.5.2
+    container_name: actea_libretranslate
+    restart: unless-stopped
+    # Nota: Puerto interno. Coolify gestiona acceso externo si es necesario
+    # ports:
+    #   - "5000:5000"
+    environment:
+      # Host y puerto del servicio
+      LT_HOST: "0.0.0.0"
+      LT_PORT: "5000"
+      
+      # Solo cargar modelos español-inglés (optimización)
+      LT_LOAD_ONLY: "es,en"
+      
+      # Deshabilitar límite de caracteres
+      LT_CHAR_LIMIT: "10000"
+      
+      # Opcional: Habilitar modo API solamente (sin interfaz web)
+      # LT_API_KEYS: "true"
+      
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 20s  # 3 minutos para que LibreTranslate inicie completamente
+    volumes:
+      - lt_data:/home/libretranslate/.local
+    networks:
+      - actea_network
 
     networks:
       - actea_network
@@ -188,38 +224,6 @@ services:
         condition: service_started # No esperar healthy, solo que inicie
     entrypoint: >
       /bin/sh -c " sleep 5; mc alias set myminio http://minio:9000 actea_admin ActeaSecure2026!; mc mb myminio/actea --ignore-existing; mc anonymous set download myminio/actea; exit 0; "
-    networks:
-      - actea_network
-
-  libretranslate:
-    image: libretranslate/libretranslate:v1.5.2
-    container_name: actea_libretranslate
-    restart: unless-stopped
-    # Nota: Puerto interno. Coolify gestiona acceso externo si es necesario
-    # ports:
-    #   - "5000:5000"
-    environment:
-      # Host y puerto del servicio
-      LT_HOST: "0.0.0.0"
-      LT_PORT: "5000"
-
-      # Solo cargar modelos español-inglés (optimización)
-      LT_LOAD_ONLY: "es,en"
-
-      # Deshabilitar límite de caracteres
-      LT_CHAR_LIMIT: "10000"
-      # Opcional: Habilitar modo API solamente (sin interfaz web)
-      # LT_API_KEYS: "true"
-
-    healthcheck:
-      test: [ "CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1" ]
-      interval: 30s
-      timeout: 15s
-      retries: 5
-      start_period: 30s # 30 segundos para que LibreTranslate inicie completamente
-    volumes:
-      - lt_data:/home/libretranslate/.local
-
     networks:
       - actea_network
 

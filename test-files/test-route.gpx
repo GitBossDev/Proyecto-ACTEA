@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="ACTEA Test" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Ruta de Prueba ACTEA</name>
+    <desc>Ruta de prueba para el sistema ACTEA</desc>
+    <time>2026-02-04T00:00:00Z</time>
+  </metadata>
+  <trk>
+    <name>Ruta de Prueba</name>
+    <desc>Una ruta de prueba simple</desc>
+    <trkseg>
+      <trkpt lat="40.416775" lon="-3.703790">
+        <ele>650</ele>
+        <time>2026-02-04T08:00:00Z</time>
+      </trkpt>
+      <trkpt lat="40.417775" lon="-3.704790">
+        <ele>655</ele>
+        <time>2026-02-04T08:05:00Z</time>
+      </trkpt>
+      <trkpt lat="40.418775" lon="-3.705790">
+        <ele>660</ele>
+        <time>2026-02-04T08:10:00Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>

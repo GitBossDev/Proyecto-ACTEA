@@ -9,6 +9,7 @@ use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
 use App\Helpers\DebugLogger;
+use Illuminate\Support\Facades\Auth;
 
 class CreateNews extends CreateRecord
 {
@@ -114,14 +115,23 @@ class CreateNews extends CreateRecord
         // Asignar usuario automáticamente
         $data['user_id'] = auth()->id();
         
-        // Si es borrador, no asignar fecha de publicación
+        // Gestión de fecha de publicación según el estado
         if ($data['status'] === 'borrador') {
+            // Borrador: sin fecha de publicación
             $data['published_at'] = null;
-        }
-        
-        // Si es pendiente, tampoco asignar fecha (la asigna el admin al aprobar)
-        if ($data['status'] === 'pendiente') {
+        } elseif ($data['status'] === 'pendiente') {
+            // Pendiente: sin fecha (se asigna cuando el admin aprueba)
             $data['published_at'] = null;
+        } elseif ($data['status'] === 'publicado') {
+            // Publicado: asegurar que tenga fecha de publicación
+            if (empty($data['published_at'])) {
+                $data['published_at'] = now();
+            }
+            
+            DebugLogger::info('Noticia publicada directamente', [
+                'title' => $data['title'],
+                'published_at' => $data['published_at'],
+            ]);
         }
 
         return $data;
@@ -233,6 +243,27 @@ class CreateNews extends CreateRecord
                         ->send();
                 }),
 
+            // Botón: Publicar Ahora
+            Actions\Action::make('publish')
+                ->label('Publicar Ahora')
+                ->icon('heroicon-o-globe-alt')
+                ->color('success')
+                ->visible(fn () => Auth::user()?->role === 'admin')
+                ->requiresConfirmation()
+                ->modalHeading('Publicar noticia ahora')
+                ->modalDescription('Esta noticia será publicada inmediatamente y visible para todos los usuarios.')
+                ->modalSubmitActionLabel('Sí, publicar')
+                ->action(function () {
+                    $this->data['status'] = 'publicado';
+                    $this->data['published_at'] = now();
+                    $this->create();
+                    
+                    Notification::make()
+                        ->success()
+                        ->title('Noticia publicada')
+                        ->body('La noticia fue publicada exitosamente')
+                        ->send();
+                }),
             // Botón: Cancelar
             Actions\Action::make('cancel')
                 ->label('Cancelar')
@@ -290,7 +321,7 @@ class CreateNews extends CreateRecord
                 'pdfs' => $allPdfs->take(3)->toArray(),
             ]);
             
-            // Buscar imagen más reciente (subida en los últimos 30 minutos)
+            // Buscar imagen más reciente 
             $recentImage = $allImages->first(function ($file) {
                 return $file['age_seconds'] < 1800; // 30 minutos
             });

@@ -143,7 +143,7 @@ class News extends Model
     {
         return $this->resources()
             ->wherePivot('type', 'gallery')
-            ->where('type', 'image')
+            ->where('resources.type', 'image')
             ->get();
     }
 
@@ -154,8 +154,19 @@ class News extends Model
     {
         return $this->resources()
             ->wherePivot('type', 'pdf')
-            ->where('type', 'document')
+            ->where('resources.type', 'document')
             ->get();
+    }
+            
+    /**
+     * Obtener el primer archivo PDF (más común para noticias con un solo PDF)
+     */
+    public function pdfFile(): ?Resource
+    {
+        return $this->resources()
+            ->wherePivot('type', 'pdf')
+            ->where('resources.type', 'document')
+            ->first();
     }
 
     /**

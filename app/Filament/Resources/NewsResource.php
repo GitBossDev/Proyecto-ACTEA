@@ -67,6 +67,7 @@ class NewsResource extends Resource
                             ->toolbarButtons([
                                 'bold',
                                 'italic',
+                                'underline',
                                 'link',
                                 'bulletList',
                                 'orderedList',
@@ -97,18 +98,22 @@ class NewsResource extends Resource
                                 $imageUrl = $mainImage->url;
                                 
                                 return new \Illuminate\Support\HtmlString(
-                                    '<div class="space-y-2">
+                                    '<div class="space-y-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
                                         <a href="' . $imageUrl . '" target="_blank" class="block">
                                             <img src="' . $previewUrl . '" 
                                                  alt="Imagen actual" 
-                                                 class="rounded-lg shadow-md max-w-xs hover:opacity-90 transition"
+                                                 class="rounded-lg shadow-md w-full hover:opacity-90 transition"
                                                  onerror="this.onerror=null; this.src=\'/images/placeholder.jpg\'; this.alt=\'Error al cargar imagen\';">
                                         </a>
-                                        <p class="text-xs text-gray-500">
-                                            <a href="' . $imageUrl . '" target="_blank" class="text-primary-600 hover:underline">
-                                                Ver imagen completa
-                                            </a>
-                                        </p>
+                                        <a href="' . $imageUrl . '" 
+                                           target="_blank" 
+                                           class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                            Ver Imagen Completa
+                                        </a>
                                     </div>'
                                 );
                             })
@@ -125,13 +130,13 @@ class NewsResource extends Resource
                                 '1:1',
                             ])
                             ->required(fn (string $operation): bool => $operation === 'create')
-                            ->maxSize(5120) // 5MB
+                            ->maxSize(10240) // 10MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
                             ->disk('minio-temp')
                             ->directory('images')
                             ->visibility('public')
                             ->preserveFilenames(false)
-                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 5MB. Se generará versión optimizada (1920x1080) y preview (500px).')
+                            ->helperText('Formatos: JPG, PNG, WebP, HEIC. Máximo 10MB.')
                             ->dehydrated(false)
                             ->live()
                             ->columnSpan(1),
@@ -143,22 +148,68 @@ class NewsResource extends Resource
                             ->visible(fn (Forms\Get $get): bool => filled($get('main_image_temp')))
                             ->columnSpan(1),
 
+                        // Mostrar PDF actual en edición
+                        Forms\Components\Placeholder::make('current_pdf_preview')
+                            ->label('Documento PDF Actual')
+                            ->content(function ($record) {
+                                if (!$record) {
+                                    return null;
+                                }
+                                
+                                $pdfResource = $record->pdfFile();
+                                if (!$pdfResource) {
+                                    return new \Illuminate\Support\HtmlString('<p class="text-sm text-gray-500">Sin documento PDF adjunto</p>');
+                                }
+                                
+                                $pdfUrl = $pdfResource->url;
+                                $filename = $pdfResource->filename ?? 'Documento.pdf';
+                                $filesize = $pdfResource->filesize 
+                                    ? number_format($pdfResource->filesize / 1024, 0) . ' KB' 
+                                    : 'Tamaño desconocido';
+                                
+                                return new \Illuminate\Support\HtmlString(
+                                    '<div class="space-y-2 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                                        <div class="flex items-center gap-3">
+                                            <svg class="w-10 h-10 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/>
+                                                <path d="M8 10h4M8 14h4"/>
+                                            </svg>
+                                            <div class="flex-1">
+                                                <p class="font-medium text-gray-900 dark:text-gray-100">' . htmlspecialchars($filename) . '</p>
+                                                <p class="text-xs text-gray-500">' . $filesize . '</p>
+                                            </div>
+                                        </div>
+                                        <a href="' . $pdfUrl . '" 
+                                           target="_blank" 
+                                           class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                            Ver PDF
+                                        </a>
+                                    </div>'
+                                );
+                            })
+                            ->visible(fn (string $operation, $record) => $operation === 'edit' && $record?->pdfFile())
+                            ->columnSpanFull(),
+
                         Forms\Components\FileUpload::make('pdf_file')
-                            ->label('Documento PDF (Opcional)')
+                            ->label(fn (string $operation) => $operation === 'edit' ? 'Cambiar Documento PDF' : 'Documento PDF (Opcional)')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240) // 10MB
                             ->disk('minio-temp')
                             ->directory('pdfs')
                             ->visibility('public')
                             ->preserveFilenames(false)
-                            ->helperText('Formato: PDF. Máximo 10MB. Almacenado en MinIO.')
+                            ->helperText('Formato: PDF. Máximo 10MB.')
                             ->dehydrated(false)
                             ->live()
                             ->columnSpan(1),
 
                         Forms\Components\TextInput::make('pdf_filename')
-                            ->label('Nombre del Documento')
-                            ->maxLength(255)
+                            ->label('Nombre del PDF')
+                            ->maxLength(500)
                             ->helperText('Nombre descriptivo para el PDF (ej: "Reglamento 2026")')
                             ->visible(fn (Forms\Get $get): bool => filled($get('pdf_file')))
                             ->columnSpan(1),
@@ -167,7 +218,7 @@ class NewsResource extends Resource
 
                 // Sección de traducción al inglés
                 Forms\Components\Section::make('Traducción al Inglés')
-                    ->description('Traducción automática con LibreTranslate (puede editarse)')
+                    ->description('Traducción automática del contenido (editable)')
                     ->schema([
                         Forms\Components\Placeholder::make('translation_notice')
                             ->label('')
@@ -246,6 +297,7 @@ class NewsResource extends Resource
                             ->toolbarButtons([
                                 'bold',
                                 'italic',
+                                'underline',
                                 'link',
                                 'bulletList',
                                 'orderedList',
