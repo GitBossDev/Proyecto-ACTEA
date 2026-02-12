@@ -1,100 +1,37 @@
 #!/bin/bash
 
-# Entrypoint script para Laravel en Docker
-# Ejecuta tareas de inicialización antes de iniciar la aplicación
-
+# Entrypoint script PRO para Laravel en Docker
 set -e
 
 echo "=========================================="
-echo "🚀 Iniciando aplicación ACTEA..."
+echo "🚀 Iniciando aplicación ACTEA (Modo Producción)"
 echo "=========================================="
 
-# Debug: Mostrar variables de entorno de base de datos (sin passwords)
-echo "🔍 Variables de entorno:"
-echo "   DB_HOST: ${DB_HOST:-'NO CONFIGURADO'}"
-echo "   DB_PORT: ${DB_PORT:-3306}"
-echo "   DB_DATABASE: ${DB_DATABASE:-'NO CONFIGURADO'}"
-echo "   DB_USERNAME: ${DB_USERNAME:-'NO CONFIGURADO'}"
-echo "   APP_ENV: ${APP_ENV:-'NO CONFIGURADO'}"
-echo "   APP_URL: ${APP_URL:-'NO CONFIGURADO'}"
-echo "   LOG_CHANNEL: ${LOG_CHANNEL:-'NO CONFIGURADO'}"
-echo ""
-
-# Esperar a que MySQL esté disponible (más tiempo para Coolify)
-if [ -n "$DB_HOST" ]; then
-    echo "⏳ Esperando conexión con base de datos..."
+# -----------------------------------------------------------------------------
+# 1. RESTAURACIÓN DEL BÚNKER (ESTILOS Y ASSETS) - CRÍTICO EJECUTARLO PRIMERO
+# -----------------------------------------------------------------------------
+# Esto recupera los archivos compilados en el build y machaca cualquier
+# volumen vacío o viejo que Docker haya montado encima.
+if [ -d "/app/assets_backup" ]; then
+    echo "🎨 Restaurando estilos CSS/JS desde el Búnker de seguridad..."
     
-    timeout=120  # 2 minutos para que el servicio DB inicie
-    counter=0
+    # Crear directorio si no existe
+    mkdir -p /var/www/html/public/build
     
-    until nc -z "$DB_HOST" "${DB_PORT:-3306}" 2>/dev/null || [ $counter -eq $timeout ]; do
-        counter=$((counter + 1))
-        if [ $((counter % 10)) -eq 0 ]; then
-            echo "   Esperando DB... ($counter/$timeout segundos)"
-        fi
-        sleep 1
-    done
+    # Copiar forzosamente (-f) y recursivamente (-r)
+    cp -rf /app/assets_backup/* /var/www/html/public/build/
     
-    if [ $counter -eq $timeout ]; then
-        echo "⚠️  ADVERTENCIA: No se pudo conectar a la base de datos después de $timeout segundos"
-        echo "⚠️  Continuando de todos modos... la aplicación intentará reconectar"
-        # NO salir con error - dejar que Laravel maneje la reconexión
-    else
-        echo "✅ Conexión con base de datos establecida"
-    fi
-fi
-
-# Esperar a que MinIO esté disponible (NO BLOQUEANTE)
-if [ -n "$AWS_ENDPOINT" ] && echo "$AWS_ENDPOINT" | grep -q "minio"; then
-    echo "⏳ Verificando conexión con MinIO..."
-    
-    # Extraer host y puerto de AWS_ENDPOINT (formato: http://minio:9000)
-    MINIO_HOST=$(echo "$AWS_ENDPOINT" | sed -E 's|https?://([^:/]+).*|\1|')
-    MINIO_PORT=$(echo "$AWS_ENDPOINT" | sed -E 's|https?://[^:]+:([0-9]+).*|\1|')
-    MINIO_PORT=${MINIO_PORT:-9000}  # Default a 9000 si no se encontró puerto
-    
-    timeout=30  # Solo 30 segundos para no bloquear mucho
-    counter=0
-    
-    until nc -z "$MINIO_HOST" "$MINIO_PORT" 2>/dev/null || [ $counter -eq $timeout ]; do
-        counter=$((counter + 1))
-        if [ $((counter % 10)) -eq 0 ]; then
-            echo "   Esperando MinIO... ($counter/$timeout segundos)"
-        fi
-        sleep 1
-    done
-    
-    if [ $counter -eq $timeout ]; then
-        echo "⚠️  ADVERTENCIA: MinIO no responde en $MINIO_HOST:$MINIO_PORT"
-        echo "⚠️  Las funcionalidades de carga de archivos NO funcionarán"
-        echo "⚠️  Continuando de todos modos..."
-    else
-        echo "✅ Puerto de MinIO accesible en $MINIO_HOST:$MINIO_PORT"
-        # NO ejecutar minio:check aquí - puede fallar y matar el contenedor
-    fi
-fi
-
-# Ejecutar migraciones PRIMERO (solo si AUTO_MIGRATE=true)
-if [ "$AUTO_MIGRATE" = "true" ]; then
-    echo "🔄 Ejecutando migraciones..."
-    # Usar migrate normal, no fresh (fresh borra todo)
-    php artisan migrate --force --no-interaction || echo "⚠️  Migraciones fallaron pero continuando..."
-    
-    # Ejecutar seeders solo si no existe el usuario admin
-    if ! php artisan tinker --execute="echo \App\Models\User::where('email', 'admin@actea.com')->exists() ? 'yes' : 'no';" | grep -q "yes"; then
-        echo "🌱 Ejecutando seeders (primera vez)..."
-        php artisan db:seed --class=AdminUserSeeder --force || echo "⚠️  Seeder falló"
-    else
-        echo "ℹ️  Usuario admin ya existe, omitiendo seeder"
-    fi
-    
-    echo "✅ Migraciones completadas"
+    # Asegurar permisos inmediatamente
+    chown -R actea:actea /var/www/html/public/build
+    echo "✅ Assets restaurados correctamente."
 else
-    echo "ℹ️  Migraciones omitidas (AUTO_MIGRATE no está activado)"
+    echo "⚠️ ADVERTENCIA: No se encontró el backup de assets (/app/assets_backup)."
 fi
 
-# Arreglar permisos de storage (crítico para producción)
-echo "🔒 Configurando permisos de storage..."
+# -----------------------------------------------------------------------------
+# 2. PERMISOS Y ESTRUCTURA
+# -----------------------------------------------------------------------------
+echo "🔒 Configurando permisos de storage y caché..."
 
 # Crear directorios necesarios
 mkdir -p storage/app/public \
@@ -102,100 +39,91 @@ mkdir -p storage/app/public \
          storage/framework/cache \
          storage/framework/sessions \
          storage/framework/views \
-         storage/logs
+         storage/logs \
+         bootstrap/cache
 
-# Configurar permisos (SIN public/storage porque aún no existe)
+# Permisos generales (usamos actea porque es tu usuario de sistema)
 chown -R actea:actea storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
+
+# Permisos especiales para carpetas temporales
 chmod -R 777 storage/app/livewire-tmp storage/logs storage/framework
 
-# Verificar que public/build exista
-if [ ! -d "public/build" ]; then
-    echo "⚠️  WARNING: public/build no existe - los assets de Vite no están compilados"
-else
-    echo "✅ Assets de Vite encontrados en public/build"
-    ls -la public/build | head -10
+# -----------------------------------------------------------------------------
+# 3. ESPERAR SERVICIOS (DB y MinIO)
+# -----------------------------------------------------------------------------
+if [ -n "$DB_HOST" ]; then
+    echo "⏳ Esperando conexión con base de datos ($DB_HOST)..."
+    timeout=120
+    counter=0
+    until nc -z "$DB_HOST" "${DB_PORT:-3306}" 2>/dev/null || [ $counter -eq $timeout ]; do
+        counter=$((counter + 1))
+        if [ $((counter % 5)) -eq 0 ]; then echo "   ...esperando DB ($counter s)"; fi
+        sleep 1
+    done
 fi
 
-# Verificar estructura de storage
-echo "📁 Verificando estructura de storage..."
-ls -la storage/app/ | head -10 || echo "⚠️  Error listando storage/app"
+if [ -n "$AWS_ENDPOINT" ] && echo "$AWS_ENDPOINT" | grep -q "minio"; then
+    echo "⏳ Verificando conexión con MinIO..."
+    # Lógica simplificada de espera para no bloquear mucho
+    MINIO_HOST=$(echo "$AWS_ENDPOINT" | sed -E 's|https?://([^:/]+).*|\1|')
+    MINIO_PORT=$(echo "$AWS_ENDPOINT" | sed -E 's|https?://[^:]+:([0-9]+).*|\1|')
+    timeout 5 bash -c "until nc -z $MINIO_HOST ${MINIO_PORT:-9000}; do sleep 0.5; done" || echo "⚠️ MinIO no responde rápido, continuando..."
+fi
 
-# Verificar permisos de livewire-tmp
-if [ -d "storage/app/livewire-tmp" ]; then
-    echo "✅ Directorio livewire-tmp existe"
-    ls -ld storage/app/livewire-tmp
-    echo "   Archivos en livewire-tmp:"
-    ls -la storage/app/livewire-tmp | head -5 || echo "   (vacío)"
+# -----------------------------------------------------------------------------
+# 4. MIGRACIONES Y SEEDS
+# -----------------------------------------------------------------------------
+if [ "$AUTO_MIGRATE" = "true" ]; then
+    echo "🔄 Ejecutando migraciones..."
+    php artisan migrate --force --no-interaction
     
-    # Probar escritura en livewire-tmp
-    if touch storage/app/livewire-tmp/.test 2>/dev/null; then
-        echo "✅ Escritura en livewire-tmp funciona"
-        rm storage/app/livewire-tmp/.test
+    # Seeder condicional (solo si no existe admin)
+    # Nota: Usamos una comprobación más segura para no romper el script si falla
+    if php artisan tinker --execute="echo \App\Models\User::where('email', 'admin@actea.com')->exists() ? 'yes' : 'no';" 2>/dev/null | grep -q "yes"; then
+        echo "ℹ️  Usuario admin ya existe, omitiendo seed."
     else
-        echo "❌ ERROR: No se puede escribir en livewire-tmp"
+        echo "🌱 Creando usuario admin inicial..."
+        php artisan db:seed --class=AdminUserSeeder --force || true
     fi
-else
-    echo "⚠️  ERROR: storage/app/livewire-tmp no existe!"
 fi
 
-# Crear archivo para logs de PHP
-touch storage/logs/php-errors.log
-chmod 666 storage/logs/php-errors.log
-echo "✅ Log de PHP creado en storage/logs/php-errors.log"
+# -----------------------------------------------------------------------------
+# 5. ASSETS DE LIBRERÍAS (FILAMENT)
+# -----------------------------------------------------------------------------
+echo "📦 Publicando assets de Filament..."
+# Usamos --force para asegurar que se actualicen si cambiaste de versión
+php artisan filament:assets --quiet || true
 
-# Publicar assets de Filament si no existen
-if [ ! -d "public/vendor/filament" ]; then
-    echo "📦 Publicando assets de Filament..."
-    php artisan filament:assets || echo "⚠️  No se pudieron publicar assets de Filament (continuando)"
-else
-    echo "✅ Assets de Filament ya publicados"
+# -----------------------------------------------------------------------------
+# 6. ENLACE SIMBÓLICO STORAGE
+# -----------------------------------------------------------------------------
+if [ ! -L public/storage ]; then
+    echo "🔗 Creando enlace simbólico..."
+    php artisan storage:link
+    chown -h actea:actea public/storage 2>/dev/null || true
 fi
 
-# Limpiar cache DESPUÉS de crear las tablas
-echo "🧹 Limpiando cache..."
-php artisan config:clear
-php artisan cache:clear || echo "⚠️  Cache no disponible todavía"
-php artisan view:clear
-php artisan route:clear
+# -----------------------------------------------------------------------------
+# 7. OPTIMIZACIÓN FINAL (SOLUCIÓN AL ERROR .ENV / LDAP)
+# -----------------------------------------------------------------------------
+echo "❄️  CONGELANDO CONFIGURACIÓN PARA PRODUCCIÓN..."
 
-# Cachear configuración para producción
-echo "📦 Optimizando aplicación..."
+# 1. Borrar cualquier caché vieja que pueda causar conflictos
+php artisan optimize:clear
+
+# 2. Generar nuevas cachés (ESTO ES LO QUE EVITA LEER EL .ENV)
+# Al ejecutar config:cache, Laravel guarda todo en un archivo PHP y deja de mirar el .env
 php artisan config:cache
+php artisan event:cache
 php artisan route:cache
 php artisan view:cache
 
-# Crear enlace simbólico de storage (si no existe)
-if [ ! -L public/storage ]; then
-    echo "🔗 Creando enlace simbólico de storage..."
-    php artisan storage:link
-    # Cambiar ownership del symlink después de crearlo
-    chown -h actea:actea public/storage 2>/dev/null || true
-else
-    echo "✅ Enlace simbólico de storage ya existe"
-fi
+echo "✅ Configuración cacheada. El archivo .env ya no será leído en tiempo de ejecución."
 
+# -----------------------------------------------------------------------------
+# 8. ARRANQUE
+# -----------------------------------------------------------------------------
 echo ""
-echo "=========================================="
-echo "✅ Aplicación lista. Iniciando servicios..."
-echo "   Los logs de Laravel aparecerán aquí (stderr)"
-echo "=========================================="
-echo ""
-
-# Restaurar Assets desde el Búnker
-# Esto sobreescribe lo que sea que el volumen haya montado (vacío o viejo)
-if [ -d "/app/assets_backup" ]; then
-    echo "🎨 Restaurando estilos CSS/JS compilados..."
-    # Crear directorio si no existe
-    mkdir -p /var/www/html/public/build
-    
-    # Copiar forzando sobreescritura
-    cp -rf /app/assets_backup/* /var/www/html/public/build/
-    
-    # Asegurar que el usuario 'actea' sea el dueño
-    chown -R actea:actea /var/www/html/public/build
-fi
-
-echo "🚀 Iniciando aplicación..."
-# Ejecutar comando especificado (usualmente supervisord)
+echo "🚀 INICIANDO SUPERVISORD..."
 exec "$@"
