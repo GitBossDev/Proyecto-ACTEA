@@ -115,7 +115,7 @@ CLASES PRINCIPALES:
         #tarjeta-duracion, #tarjeta-distancia, #tarjeta-descripcion, #btn-cerrar-tarjeta,
         #btn-ver-detalle-ruta (href a /rutas/{slug}).
         --}}
-        <div id="ruta-tarjeta" class="absolute top-4 right-4 z-[1000] hidden w-72 md:w-80 lg:w-96 max-w-[90vw]" aria-labelledby="tarjeta-titulo" role="dialog" aria-modal="true">
+        <div id="ruta-tarjeta" class="absolute top-4 right-4 z-[10] hidden w-72 md:w-80 lg:w-96 max-w-[90vw]" aria-labelledby="tarjeta-titulo" role="dialog" aria-modal="true">
             <div class="overflow-hidden rounded-xl bg-white shadow-2xl border border-gray-200">
                 <div class="relative h-28 bg-gray-200">
                     <img id="tarjeta-img" src="" alt="Imagen Ruta" class="w-full h-full object-cover">

@@ -53,7 +53,7 @@
             <h3 class="font-titulos text-xl text-verde-bosque font-bold uppercase tracking-widest">Interactive Viewer</h3>
         </div>
         <div id="map" class="w-full h-full z-10" aria-label="Alto Campoo trails map"></div>
-        <div id="ruta-tarjeta" class="absolute top-4 right-4 z-[1000] hidden w-72 md:w-80 lg:w-96 max-w-[90vw]" aria-labelledby="tarjeta-titulo" role="dialog" aria-modal="true">
+        <div id="ruta-tarjeta" class="absolute top-4 right-4 z-[10] hidden w-72 md:w-80 lg:w-96 max-w-[90vw]" aria-labelledby="tarjeta-titulo" role="dialog" aria-modal="true">
             <div class="overflow-hidden rounded-xl bg-white shadow-2xl border border-gray-200">
                 <div class="relative h-28 bg-gray-200">
                     <img id="tarjeta-img" src="" alt="Trail image" class="w-full h-full object-cover">
