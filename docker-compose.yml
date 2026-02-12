@@ -178,7 +178,7 @@ services:
       - actea_network
 
     # Servicio de almacenamiento MinIO (S3-compatible)
-minio:
+  minio:
     image: minio/minio:latest
     container_name: actea_minio
     restart: unless-stopped
