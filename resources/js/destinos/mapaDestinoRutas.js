@@ -78,19 +78,19 @@
         return {
             facil: L.divIcon({
                 className: 'custom-marker',
-                html: '<div class="w-8 h-8 rounded-full border-2 border-white shadow-lg bg-verde-bosque"></div>',
+                  html: '<div class="w-8 h-8 rounded-full border-2 border-white shadow-lg bg-verde-montania"></div>',
                 iconSize: [32, 32],
                 iconAnchor: [16, 16],
             }),
             moderada: L.divIcon({
                 className: 'custom-marker',
-                html: '<div class="w-8 h-8 rounded-full border-2 border-white shadow-lg bg-red-500"></div>',
+                html: '<div class="w-8 h-8 rounded-full border-2 border-white shadow-lg bg-yellow-500"></div>',
                 iconSize: [32, 32],
                 iconAnchor: [16, 16],
             }),
             dificil: L.divIcon({
                 className: 'custom-marker',
-                html: '<div class="w-8 h-8 rounded-full border-2 border-white shadow-lg bg-negro-profundo"></div>',
+                html: '<div class="w-8 h-8 rounded-full border-2 border-white shadow-lg bg-red-500"></div>',
                 iconSize: [32, 32],
                 iconAnchor: [16, 16],
             }),
