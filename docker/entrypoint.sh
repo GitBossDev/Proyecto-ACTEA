@@ -22,7 +22,7 @@ if [ -d "/app/assets_backup" ]; then
     cp -rf /app/assets_backup/* /var/www/html/public/build/
     
     # Asegurar permisos inmediatamente
-    chown -R actea:actea /var/www/html/public/build
+    chown -R www-data:www-data /var/www/html/public/build
     echo "✅ Assets restaurados correctamente."
 else
     echo "⚠️ ADVERTENCIA: No se encontró el backup de assets (/app/assets_backup)."
@@ -43,7 +43,7 @@ mkdir -p storage/app/public \
          bootstrap/cache
 
 # Permisos generales (usamos actea porque es tu usuario de sistema)
-chown -R actea:actea storage bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 
 # Permisos especiales para carpetas temporales
@@ -101,7 +101,7 @@ php artisan filament:assets --quiet || true
 if [ ! -L public/storage ]; then
     echo "🔗 Creando enlace simbólico..."
     php artisan storage:link
-    chown -h actea:actea public/storage 2>/dev/null || true
+    chown -h www-data:www-data public/storage 2>/dev/null || true
 fi
 
 # -----------------------------------------------------------------------------
