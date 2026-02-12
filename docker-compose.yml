@@ -177,10 +177,6 @@ services:
     networks:
       - actea_network
 
-    networks:
-      - actea_network
-    # CAMBIO IMPORTANTE: Usamos la v1.5.2 en lugar de latest
-
     # Servicio de almacenamiento MinIO (S3-compatible)
   minio:
     image: minio/minio:latest
