@@ -24,13 +24,12 @@ RUN npm run build
 # Stage 3: Imagen Final de Producción (APACHE + PHP + LDAP)
 # ==========================================
 FROM php:8.2-apache
-
 ARG APP_ENV
 ARG APP_DEBUG
 ENV APP_ENV=${APP_ENV:-production}
 ENV APP_DEBUG=${APP_DEBUG:-false}
 
-# 1. Instalar librerías del sistema (Debian)
+# 1. Instalar librerías del sistema
 RUN apt-get update && apt-get install -y \
     libldap2-dev \
     libpng-dev \
@@ -45,11 +44,10 @@ RUN apt-get update && apt-get install -y \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. Habilitar módulos de Apache
-RUN a2enmod ldap authnz_ldap rewrite
+# 2. Habilitar módulos de Apache necesarios para LDAP
+RUN a2enmod ldap authnz_ldap rewrite headers
 
 # 3. Instalar extensiones PHP
-# NOTA: docker-php-ext-configure ldap es vital en Debian/Ubuntu
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
     && docker-php-ext-install -j$(nproc) \
@@ -70,46 +68,76 @@ RUN { \
 
 WORKDIR /var/www/html
 
-# 1. Copiamos los assets normalmente
-COPY --from=node --chown=actea:actea /app/public/build ./public/build
+# 5.0 Copiamos la aplicación y los assets compilados
+COPY --chown=www-data:www-data . .
+COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
 
-# 2. NUEVO: Creamos el Búnker (copia de seguridad en una ruta que NO es un volumen)
+# ===================================================================
+# EL BÚNKER DE SEGURIDAD (Añade esta línea obligatoriamente)
+# Guardamos una copia de 'build' en una carpeta que NO sea volumen (/app/)
+# ===================================================================
 RUN mkdir -p /app/assets_backup && cp -r ./public/build/* /app/assets_backup/
 
-# 3. Copiar código fuente PRIMERO
-COPY --chown=actea:actea . .
+# 5.1 Copiar Código y Assets
+COPY --from=composer --chown=www-data:www-data /app/vendor ./vendor
+COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
 
-# 4. Copiar dependencias de Composer
-COPY --from=composer --chown=actea:actea /app/vendor ./vendor
+# === AQUÍ ESTÁ LA MAGIA DEL BÚNKER (AÑADIR ESTO) ===
+# Hacemos una copia de seguridad de los assets compilados en una ruta segura
+RUN mkdir -p /app/assets_backup && cp -r ./public/build/* /app/assets_backup/
+# ===================================================
 
-# Asegurar permisos y directorios
-RUN mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache \
-    && chown -R actea:actea storage bootstrap/cache
+COPY --chown=www-data:www-data . .
+COPY --from=node --chown=www-data:www-data /app/public ./public
 
-# Asegurar que public/ tenga los assets correctos
-COPY --from=node --chown=actea:actea /app/public ./public
-
-# Publicar assets de Filament
-RUN php artisan filament:assets || true
-
-# Crear directorios necesarios con permisos correctos
-RUN mkdir -p \
-    storage/framework/cache \
-    storage/framework/sessions \
-    storage/framework/views \
-    storage/logs \
-    bootstrap/cache \
+# 6. Permisos
+RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     /var/log/supervisor \
-    && chown -R actea:actea storage bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache \
     && chmod -R 755 /var/log/supervisor
 
-# Copiar script de entrypoint
+# 7. Configurar Entrypoint (Laravel Setup)
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-# Añado esta línea para curar el archivo de "virus" Windows:
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
-# Exponer puerto 80
+# 8. Script de inicio de Apache (Runtime Config)
+# Creamos un script limpio que configure Apache al arrancar
+RUN echo '#!/bin/bash' > /start_apache.sh && \
+    echo 'set -e' >> /start_apache.sh && \
+    echo 'echo "🔧 Configurando Apache con LDAP..."' >> /start_apache.sh && \
+    echo 'cat > /etc/apache2/sites-available/000-default.conf <<EOF' >> /start_apache.sh && \
+    echo '<VirtualHost *:80>' >> /start_apache.sh && \
+    echo '    DocumentRoot /var/www/html/public' >> /start_apache.sh && \
+    echo '    <Directory "/var/www/html/public">' >> /start_apache.sh && \
+    echo '        Options Indexes FollowSymLinks' >> /start_apache.sh && \
+    echo '        AllowOverride All' >> /start_apache.sh && \
+    echo '        # --- Bloque LDAP ---' >> /start_apache.sh && \
+    echo '        AuthType Basic' >> /start_apache.sh && \
+    echo '        AuthName "Acceso Restringido Actea"' >> /start_apache.sh && \
+    echo '        AuthBasicProvider ldap' >> /start_apache.sh && \
+    echo '        AuthLDAPURL "${LDAP_URL}"' >> /start_apache.sh && \
+    echo '        AuthLDAPBindDN "${LDAP_BIND_DN}"' >> /start_apache.sh && \
+    echo '        AuthLDAPBindPassword "${LDAP_BIND_PASSWORD}"' >> /start_apache.sh && \
+    echo '        Require valid-user' >> /start_apache.sh && \
+    echo '    </Directory>' >> /start_apache.sh && \
+    echo '    ErrorLog \${APACHE_LOG_DIR}/error.log' >> /start_apache.sh && \
+    echo '    CustomLog \${APACHE_LOG_DIR}/access.log combined' >> /start_apache.sh && \
+    echo '</VirtualHost>' >> /start_apache.sh && \
+    echo 'EOF' >> /start_apache.sh && \
+    echo 'echo "🚀 Iniciando Apache en primer plano..."' >> /start_apache.sh && \
+    echo 'exec apache2-foreground' >> /start_apache.sh && \
+    chmod +x /start_apache.sh
+
+# Publicar assets de Filament (Opcional, mejor en entrypoint, pero seguro aquí)
+USER www-data
+RUN APP_ENV=testing php artisan filament:assets || true
+USER root
+
 EXPOSE 80
 
-CMD ["/start.sh"]
+# === PUNTO CRÍTICO ===
+# Usamos ENTRYPOINT para ejecutar las tareas de Laravel (migraciones, cache, bunker)
+# Usamos CMD para indicar qué comando debe correr el entrypoint al terminar (Apache)
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["/start_apache.sh"]
