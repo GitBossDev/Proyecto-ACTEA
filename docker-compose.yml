@@ -94,6 +94,8 @@ services:
       LDAP_DOMAIN: "actea.local"
       # Definir en Coolify
       LDAP_ADMIN_PASSWORD: '${LDAP_ADMIN_PASSWORD}'
+      # Forzar nivel de log para depurar si falla
+      LDAP_LOG_LEVEL: "256"
     volumes:
       - ldap_data:/var/lib/ldap
       - ldap_config:/etc/ldap/slapd.d
@@ -110,6 +112,8 @@ services:
       PHPLDAPADMIN_HTTPS: "false"
     # Para acceder a este panel en Coolify, tendrás que añadirle un Dominio 
     # en la configuración del servicio dentro de Coolify (ej: ldap.tu-dominio.com)
+    # CRÍTICO: Ignorar errores de certificado SSL autofirmado
+      PHPLDAPADMIN_LDAP_CLIENT_TLS_REQCERT: "never"
     ports:
       - "8081:80"
     depends_on:
