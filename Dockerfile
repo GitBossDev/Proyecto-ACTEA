@@ -71,10 +71,16 @@ WORKDIR /var/www/html
 # 5. Copiar Código y Assets
 COPY --from=composer --chown=www-data:www-data /app/vendor ./vendor
 COPY --from=node --chown=www-data:www-data /app/public/build ./public/build
+
+# === AQUÍ ESTÁ LA MAGIA DEL BÚNKER (AÑADIR ESTO) ===
+# Hacemos una copia de seguridad de los assets compilados en una ruta segura
+RUN mkdir -p /app/assets_backup && cp -r ./public/build/* /app/assets_backup/
+# ===================================================
+
 COPY --chown=www-data:www-data . .
 COPY --from=node --chown=www-data:www-data /app/public ./public
 
-# 6. Permisos y Directorios
+# 6. Permisos
 RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     /var/log/supervisor \
     && chown -R www-data:www-data storage bootstrap/cache \
