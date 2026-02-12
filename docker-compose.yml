@@ -178,37 +178,38 @@ services:
       - actea_network
 
     # Servicio de almacenamiento MinIO (S3-compatible)
-  minio:
+minio:
     image: minio/minio:latest
     container_name: actea_minio
     restart: unless-stopped
-    # Nota: Coolify gestiona puertos. Descomentar solo para desarrollo local
-    # ports:
-    #   - "${MINIO_API_PORT:-9000}:9000"  # API
-    #   - "${MINIO_CONSOLE_PORT:-9001}:9001"  # Console Web UI
     environment:
-      # Credenciales de acceso (usar variables o valores por defecto)
       MINIO_ROOT_USER: "${AWS_ACCESS_KEY_ID:-actea_admin}"
       MINIO_ROOT_PASSWORD: "${AWS_SECRET_ACCESS_KEY:-ActeaSecure2026!}"
-
-      # Configuración regional
       MINIO_REGION: "${AWS_DEFAULT_REGION:-us-east-1}"
-
+      # IMPORTANTE: Para que MinIO sepa su dominio público (evita errores de redirección)
+      MINIO_SERVER_URL: "https://storage.proyectoactea.com"
+      MINIO_BROWSER_REDIRECT_URL: "https://storageadmin.proyectoactea.com"
     command: server /data --console-address ":9001"
-
     volumes:
-      # Almacenamiento persistente de archivos
       - minio_data:/data
-
     healthcheck:
       test: [ "CMD", "mc", "ready", "local" ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
-
     networks:
       - actea_network
+    
+    # --- AQUI ESTÁ LA MAGIA ---
+    labels:
+      # Configuración 1: La Consola Gráfica (Puerto 9001)
+      - "caddy=storageadmin.proyectoactea.com"
+      - "caddy.reverse_proxy={{upstreams 9001}}"
+      
+      # Configuración 2: La API S3 (Puerto 9000) - Opcional pero recomendada para producción
+      - "caddy_1=storage.proyectoactea.com"
+      - "caddy_1.reverse_proxy={{upstreams 9000}}"
 
   # Cliente MinIO para crear bucket inicial
   minio_setup:
