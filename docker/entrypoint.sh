@@ -36,20 +36,28 @@ echo "=========================================="
 # -----------------------------------------------------------------------------
 # Esto recupera los archivos compilados en el build y machaca cualquier
 # volumen vacío o viejo que Docker haya montado encima.
+# =======================================================
+# RESTAURAR ASSETS Y ARREGLAR MANIFEST
+# =======================================================
 if [ -d "/app/assets_backup" ]; then
-    echo "🎨 Restaurando estilos CSS/JS desde el Búnker de seguridad..."
-    
-    # Crear directorio si no existe
+    echo "🎨 Restaurando estilos desde el Búnker..."
     mkdir -p /var/www/html/public/build
     
-    # Copiar forzosamente (-f) y recursivamente (-r)
+    # 1. Restaurar todo lo que haya
     cp -rf /app/assets_backup/* /var/www/html/public/build/
     
-    # Asegurar permisos inmediatamente
+    # 2. CORRECCIÓN VITE 5: Sacar el manifest.json de la carpeta oculta .vite
+    if [ -f "/var/www/html/public/build/.vite/manifest.json" ]; then
+        echo "🔧 Moviendo manifest.json de .vite a la raíz de build..."
+        cp /var/www/html/public/build/.vite/manifest.json /var/www/html/public/build/manifest.json
+    fi
+
+    # 3. Asegurar permisos
     chown -R www-data:www-data /var/www/html/public/build
-    echo "✅ Assets restaurados correctamente."
+    
+    echo "✅ Assets listos."
 else
-    echo "⚠️ ADVERTENCIA: No se encontró el backup de assets (/app/assets_backup)."
+    echo "⚠️ ADVERTENCIA: No se encontró el backup /app/assets_backup."
 fi
 
 # -----------------------------------------------------------------------------
