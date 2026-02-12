@@ -1,7 +1,31 @@
 #!/bin/bash
-
 # Entrypoint script PRO para Laravel en Docker
 set -e
+
+echo "🚀 Iniciando despliegue..."
+
+# ===================================================================
+# RESTAURACIÓN DE ASSETS (El antídoto al Error 500)
+# ===================================================================
+if [ -d "/app/assets_backup" ]; then
+    echo "🎨 El volumen borró los estilos. Restaurando desde el Búnker..."
+    
+    # 1. Crear el directorio si no existe
+    mkdir -p /var/www/html/public/build
+    
+    # 2. Copiar machacando lo que haya (forzar la versión nueva)
+    cp -rf /app/assets_backup/* /var/www/html/public/build/
+    
+    # 3. Asegurar que el dueño es www-data (CRUCIAL para que Laravel lo lea)
+    chown -R www-data:www-data /var/www/html/public/build
+    
+    echo "✅ Manifest.json y estilos restaurados correctamente."
+else
+    echo "⚠️ ERROR CRÍTICO: No se encontró la copia de seguridad /app/assets_backup."
+    echo "   Asegúrate de que 'npm run build' se ejecutó en el Dockerfile."
+fi
+
+# ... (Resto de tu script: permisos storage, migraciones, apache, etc.) ...
 
 echo "=========================================="
 echo "🚀 Iniciando aplicación ACTEA (Modo Producción)"
