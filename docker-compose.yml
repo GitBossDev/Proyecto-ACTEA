@@ -7,7 +7,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: actea_app
+    #container_name: actea_app
     restart: unless-stopped
     # Nota: Coolify maneja puertos automáticamente con su proxy
     # Descomentar solo para desarrollo local
@@ -87,7 +87,7 @@ services:
   # --- Servidor LDAP (Imprescindible para guardar usuarios) ---
   openldap:
     image: osixia/openldap:latest
-    container_name: actea_ldap
+    #container_name: actea_ldap
     restart: unless-stopped
     command: --copy-service
     environment:
@@ -106,7 +106,7 @@ services:
   # --- Panel para crear usuarios (PhpLDAPAdmin) ---
   phpldapadmin:
     image: osixia/phpldapadmin:latest
-    container_name: actea_ldap_admin
+    #container_name: actea_ldap_admin
     restart: unless-stopped
     environment:
       PHPLDAPADMIN_LDAP_HOSTS: openldap
@@ -129,7 +129,7 @@ services:
   # Base de datos MySQL
   mysql:
     image: mysql:8.0
-    container_name: actea_mysql
+    #container_name: actea_mysql
     restart: unless-stopped
     environment:
       # Soporta ambas convenciones de variables
@@ -156,7 +156,7 @@ services:
   libretranslate:
     # CAMBIO IMPORTANTE: Usamos la v1.5.2 en lugar de latest
     image: libretranslate/libretranslate:v1.5.2
-    container_name: actea_libretranslate
+    #container_name: actea_libretranslate
     restart: unless-stopped
     # Nota: Puerto interno. Coolify gestiona acceso externo si es necesario
     # ports:
@@ -196,7 +196,7 @@ services:
     # Servicio de almacenamiento MinIO (S3-compatible)
   minio:
     image: minio/minio:latest
-    container_name: actea_minio
+    #container_name: actea_minio
     restart: unless-stopped
     environment:
       MINIO_ROOT_USER: "${AWS_ACCESS_KEY_ID:-actea_admin}"
@@ -232,7 +232,7 @@ services:
   # Cliente MinIO para crear bucket inicial
   minio_setup:
     image: minio/mc:latest
-    container_name: actea_minio_setup
+    #container_name: actea_minio_setup
     restart: "no" # CRÍTICO: Solo ejecutar una vez
     depends_on:
       minio:
