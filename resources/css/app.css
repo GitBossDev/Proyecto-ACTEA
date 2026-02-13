@@ -9,7 +9,7 @@
 */
 
 /* 1. ROBOTO (Cuerpo de texto) */
-@font-face {
+/* @font-face {
     font-family: 'Roboto';
     src: url('/assets/fonts/Roboto-Regular.ttf') format('truetype');
     font-weight: 400;
@@ -28,6 +28,14 @@
     src: url('/assets/fonts/Roboto-Italic.ttf') format('truetype');
     font-weight: 400;
     font-style: italic;
+} */
+
+@font-face {
+    font-family: 'Roboto';
+    /* Nota: Al ser variable, un solo archivo cubre varios pesos */
+    src: url('/assets/fonts/roboto/Roboto-VariableFont_wdth,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
 }
 
 /* Si necesitas más pesos (Black, Thin, etc), añádelos aquí siguiendo este patrón */
@@ -36,7 +44,7 @@
 @font-face {
     font-family: 'Alumni Sans';
     /* Nota: Al ser variable, un solo archivo cubre varios pesos */
-    src: url('/assets/fonts/AlumniSans-VariableFont_wght.ttf') format('truetype');
+    src: url('/assets/fonts/alumni-sans/AlumniSans-VariableFont_wght.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
 }
