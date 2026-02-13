@@ -75,7 +75,7 @@ services:
       #- actea_network
       #- default
     networks:
-      - public
+      - coolify
 
     volumes:
       # NOTA: Código fuente viene del Dockerfile (build), no montar en producción
@@ -105,7 +105,7 @@ services:
     #networks:
       #- actea_network
     networks:
-      - public
+      - coolify
 
   # --- Panel para crear usuarios (PhpLDAPAdmin) ---
   phpldapadmin:
@@ -125,7 +125,7 @@ services:
       #- actea_network
       #- default
     networks:
-      - public
+      - coolify
     # --- CORRECCION LDAP ADMIN ---
     # Quitamos 'ports' para que no pelee con el host y usamos labels
     labels:
@@ -159,7 +159,7 @@ services:
     #networks:
       #- actea_network
     networks:
-      - public
+      - coolify
   # Servicio de traducción LibreTranslate
   libretranslate:
     # CAMBIO IMPORTANTE: Usamos la v1.5.2 en lugar de latest
@@ -197,7 +197,7 @@ services:
       #- actea_network
       #- default
     networks:
-      - public
+      - coolify
     labels:
       # <--- Cambia esto por tu dominio real
       - caddy=translate.proyectoactea.com
@@ -230,7 +230,7 @@ services:
       #- actea_network
       #- default
     networks:
-      - public
+      - coolify
     
     # --- AQUI ESTÁ LA MAGIA ---
     labels:
@@ -252,11 +252,11 @@ services:
     #networks:
       #- actea_network
     networks:
-      - public
+      - coolify
 
 # Redes
 networks:
-  public:
+  coolify:
     external: true
 
 # Volúmenes persistentes
