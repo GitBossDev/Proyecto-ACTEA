@@ -73,6 +73,7 @@ services:
 
     networks:
       - actea_network
+      - default
 
     volumes:
       # NOTA: Código fuente viene del Dockerfile (build), no montar en producción
@@ -118,6 +119,7 @@ services:
       - openldap
     networks:
       - actea_network
+      - default
     # --- CORRECCION LDAP ADMIN ---
     # Quitamos 'ports' para que no pelee con el host y usamos labels
     labels:
@@ -185,6 +187,7 @@ services:
       - lt_data:/home/libretranslate/.local
     networks:
       - actea_network
+      - default
     labels:
       # <--- Cambia esto por tu dominio real
       - caddy=translate.proyectoactea.com 
@@ -214,6 +217,7 @@ services:
       #retries: 3
     networks:
       - actea_network
+      - default
     
     # --- AQUI ESTÁ LA MAGIA ---
     labels:
