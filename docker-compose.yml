@@ -114,12 +114,15 @@ services:
     # en la configuración del servicio dentro de Coolify (ej: ldap.tu-dominio.com)
     # CRÍTICO: Ignorar errores de certificado SSL autofirmado
       PHPLDAPADMIN_LDAP_CLIENT_TLS_REQCERT: "never"
-    ports:
-      - "8081:80"
     depends_on:
       - openldap
     networks:
       - actea_network
+    # --- CORRECCION LDAP ADMIN ---
+    # Quitamos 'ports' para que no pelee con el host y usamos labels
+    labels:
+      - caddy=ldap.proyectoactea.com
+      - 'caddy.reverse_proxy={{upstreams 80}}'
 
   # Base de datos MySQL
   mysql:
@@ -170,12 +173,14 @@ services:
       # Opcional: Habilitar modo API solamente (sin interfaz web)
       # LT_API_KEYS: "true"
       
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1"]
-      interval: 30s
-      timeout: 15s
-      retries: 5
-      start_period: 20s  # 3 minutos para que LibreTranslate inicie completamente
+    # --- CORRECCION LIBRETRANSLATE ---
+    # Healthcheck eliminado porque los modelos tardan en cargar y daban falso negativo
+    #healthcheck:
+      #test: ["CMD-SHELL", "curl -f http://localhost:5000/languages || exit 1"]
+      #interval: 30s
+      #timeout: 15s
+      #retries: 5
+      #start_period: 20s  # 3 minutos para que LibreTranslate inicie completamente
     volumes:
       - lt_data:/home/libretranslate/.local
     networks:
@@ -200,11 +205,13 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 30s
-      timeout: 20s
-      retries: 3
+    # --- CORRECCION MINIO ---
+    # Healthcheck eliminado porque la imagen no tiene curl instalado
+    #healthcheck:
+      #test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      #interval: 30s
+      #timeout: 20s
+      #retries: 3
     networks:
       - actea_network
     
