@@ -124,7 +124,7 @@ services:
     # Quitamos 'ports' para que no pelee con el host y usamos labels
     labels:
       - caddy=ldap.proyectoactea.com
-      - 'caddy.reverse_proxy={{upstreams 80}}'
+      - 'caddy.reverse_proxy=phpldapadmin:80' # Forzamos el nombre del servicio
 
   # Base de datos MySQL
   mysql:
@@ -190,8 +190,9 @@ services:
       #- default
     labels:
       # <--- Cambia esto por tu dominio real
-      - caddy=translate.proyectoactea.com 
-      - 'caddy.reverse_proxy={{upstreams 5000}}'
+      - caddy=translate.proyectoactea.com
+      # Forzamos el nombre del servicio
+      - 'caddy.reverse_proxy=libretranslate:5000'
 
     # Servicio de almacenamiento MinIO (S3-compatible)
   minio:
@@ -221,13 +222,10 @@ services:
     
     # --- AQUI ESTÁ LA MAGIA ---
     labels:
-      # Configuración 1: Ver Admin para API y Fotos (Puerto 9000)
-      - "caddy=storage.proyectoactea.com"
-      - "caddy.reverse_proxy={{upstreams 9000}}"
-      
-      # Configuración 2: La API S3 Panel Admin (Puerto 9001) - Opcional pero recomendada para producción
-      - "caddy_1=storageadmin.proyectoactea.com"
-      - "caddy_1.reverse_proxy={{upstreams 9001}}"
+      - caddy=storage.proyectoactea.com
+      - 'caddy.reverse_proxy=minio:9000'
+      - caddy_1=storageadmin.proyectoactea.com
+      - 'caddy_1.reverse_proxy=minio:9001' # Forzamos el nombre del servicio
 
   # Cliente MinIO para crear bucket inicial
   minio_setup:
