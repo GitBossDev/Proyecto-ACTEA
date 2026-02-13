@@ -74,6 +74,8 @@ services:
     #networks:
       #- actea_network
       #- default
+    networks:
+      - public
 
     volumes:
       # NOTA: Código fuente viene del Dockerfile (build), no montar en producción
@@ -102,6 +104,8 @@ services:
       - ldap_config:/etc/ldap/slapd.d
     #networks:
       #- actea_network
+    networks:
+      - public
 
   # --- Panel para crear usuarios (PhpLDAPAdmin) ---
   phpldapadmin:
@@ -120,6 +124,8 @@ services:
     #networks:
       #- actea_network
       #- default
+    networks:
+      - public
     # --- CORRECCION LDAP ADMIN ---
     # Quitamos 'ports' para que no pelee con el host y usamos labels
     labels:
@@ -152,6 +158,8 @@ services:
     
     #networks:
       #- actea_network
+    networks:
+      - public
   # Servicio de traducción LibreTranslate
   libretranslate:
     # CAMBIO IMPORTANTE: Usamos la v1.5.2 en lugar de latest
@@ -188,6 +196,8 @@ services:
     #networks:
       #- actea_network
       #- default
+    networks:
+      - public
     labels:
       # <--- Cambia esto por tu dominio real
       - caddy=translate.proyectoactea.com
@@ -219,6 +229,8 @@ services:
     #networks:
       #- actea_network
       #- default
+    networks:
+      - public
     
     # --- AQUI ESTÁ LA MAGIA ---
     labels:
@@ -239,11 +251,13 @@ services:
       /bin/sh -c " sleep 5; mc alias set myminio http://minio:9000 actea_admin ActeaSecure2026!; mc mb myminio/actea --ignore-existing; mc anonymous set download myminio/actea; exit 0; "
     #networks:
       #- actea_network
+    networks:
+      - public
 
 # Redes
-#networks:
-  #actea_network:
-    #driver: bridge
+networks:
+  public:
+    external: true
 
 # Volúmenes persistentes
 volumes:
