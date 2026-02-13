@@ -86,7 +86,7 @@ chmod -R 777 storage/app/livewire-tmp storage/logs storage/framework
 # -----------------------------------------------------------------------------
 if [ -n "$DB_HOST" ]; then
     echo "⏳ Esperando conexión con base de datos ($DB_HOST)..."
-    timeout=120
+    timeout=20
     counter=0
     until nc -z "$DB_HOST" "${DB_PORT:-3306}" 2>/dev/null || [ $counter -eq $timeout ]; do
         counter=$((counter + 1))
